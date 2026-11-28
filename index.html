@@ -49,6 +49,7 @@
     .buff-badge { color: #ff9f43; font-weight: 800; font-size: 11.5px; display: none; }
     .gp-badge { color: #1dd1a1; font-weight: 800; font-size: 12px; display: none; }
     .icon-btn { background: rgba(255,255,255,0.14); border: none; color: #fff; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; touch-action: manipulation; }
+    .icon-btn.ultra-on { background: linear-gradient(135deg,#feca57,#ff9f43); color: #090d16; font-weight: 900; box-shadow: 0 0 12px rgba(254,202,87,0.7); }
     #pc-controls { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(12,16,26,0.78); backdrop-filter: blur(12px); padding: 8px 16px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.1); font-size: 12px; color: #c8d6e5; display: flex; gap: 12px; z-index: 10; pointer-events: none; white-space: nowrap; }
     .k { background: rgba(255,255,255,0.18); padding: 2px 6px; border-radius: 5px; color: #fff; font-weight: 700; }
     #mobile-ui { position: fixed; inset: 0; pointer-events: none; z-index: 12; display: none; }
@@ -130,7 +131,7 @@
   </div>
   <div id="hud">
     <div class="pill"><span id="time-ui">☀️ 12:00</span><span class="money">💵 <span id="money-ui">200</span>kz</span><span class="zone-badge" id="zone-ui">📍 Centro</span><span class="buff-badge" id="buff-ui">⚡ Energia</span><span class="gp-badge" id="gp-ui">🎮 Comando</span><span class="online-badge">👥 <span id="online-ui">1</span></span></div>
-    <div class="pill"><button class="icon-btn" onclick="openPlayerSayBox()">💬 Comentar</button><button class="icon-btn" id="perf-btn" onclick="togglePerfMode()">⚖️ Médio</button><button class="icon-btn" onclick="openAdminModal()">🔐 Admin</button><button class="icon-btn" onclick="toggleMobileUI()">📱 Controlos</button></div>
+    <div class="pill"><button class="icon-btn" onclick="openPlayerSayBox()">💬 Comentar</button><button class="icon-btn" id="perf-btn" onclick="togglePerfMode()">⚡ Ultra: OFF</button><button class="icon-btn" onclick="openAdminModal()">🔐 Admin</button><button class="icon-btn" onclick="toggleMobileUI()">📱 Controlos</button></div>
   </div>
   <div id="toast"></div><div id="lotador-calls"></div><div id="npc-bubble"></div>
   <div id="player-say-box"><input id="player-say-input" type="text" maxlength="100" placeholder="Escreve o teu comentário..." autocomplete="off" /><button class="npc-send-btn" style="padding:9px 14px;font-size:13px;" onclick="sendPlayerSay()">Mostrar</button><button class="npc-close" onclick="closePlayerSayBox()">✕</button></div>
@@ -150,7 +151,7 @@ function initGame() {
 try {
   const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
   const isMobilePhone = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (isTouchDevice && Math.min(window.innerWidth, window.innerHeight) <= 900);
-  if (isMobilePhone) document.body.classList.add('mobile-light');
+  document.body.classList.add('mobile-light');
   const mobileUI = document.getElementById('mobile-ui');
   if (isTouchDevice) mobileUI.style.display = 'block';
   window.toggleMobileUI = () => { mobileUI.style.display = mobileUI.style.display === 'block' ? 'none' : 'block'; };
@@ -225,27 +226,27 @@ try {
   }
   window.refreshAdminNow = () => isCloudMode ? fetchCloudAdminData() : updateAdminUI();
 
-  let baseFogDensity = isMobilePhone ? 0.0033 : 0.0023, winW = Math.max(1, window.innerWidth), winH = Math.max(1, window.innerHeight);
+  let ultraMode = false, baseFogDensity = isMobilePhone ? 0.0046 : 0.0032, winW = Math.max(1, window.innerWidth), winH = Math.max(1, window.innerHeight);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x74b9ff); scene.fog = new THREE.FogExp2(0x74b9ff, baseFogDensity);
-  const camera = new THREE.PerspectiveCamera(62, winW / winH, 0.25, isMobilePhone ? 235 : 310);
-  let renderer; try { renderer = new THREE.WebGLRenderer({ antialias: !isMobilePhone, powerPreference: 'high-performance' }); } catch { renderer = new THREE.WebGLRenderer(); }
-  renderer.setPixelRatio(isMobilePhone ? Math.min(window.devicePixelRatio || 1, 1.0) : Math.min(window.devicePixelRatio || 1, 1.1));
+  const camera = new THREE.PerspectiveCamera(62, winW / winH, 0.25, isMobilePhone ? 165 : 220);
+  let renderer; try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch { renderer = new THREE.WebGLRenderer(); }
+  renderer.setPixelRatio(isMobilePhone ? 0.76 : 0.88);
   renderer.setSize(winW, winH);
-  renderer.shadowMap.enabled = !isMobilePhone;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.enabled = false;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   document.body.appendChild(renderer.domElement);
   const onResize = () => { winW = Math.max(1, window.innerWidth); winH = Math.max(1, window.innerHeight); camera.aspect = winW / winH; camera.updateProjectionMatrix(); renderer.setSize(winW, winH); };
   window.addEventListener('resize', onResize); window.addEventListener('load', onResize);
 
-  const hemiLight = new THREE.HemisphereLight(0x87ceeb, 0x27ae60, isMobilePhone ? 0.80 : 0.68); scene.add(hemiLight);
-  const sun = new THREE.DirectionalLight(0xfff5e4, 0.95); sun.position.set(120, 180, 90); sun.castShadow = !isMobilePhone; sun.shadow.mapSize.set(512, 512);
-  sun.shadow.camera.left = -180; sun.shadow.camera.right = 180; sun.shadow.camera.top = 180; sun.shadow.camera.bottom = -180; sun.shadow.camera.far = 380; scene.add(sun);
+  const hemiLight = new THREE.HemisphereLight(0x87ceeb, 0x27ae60, isMobilePhone ? 0.80 : 0.72); scene.add(hemiLight);
+  const sun = new THREE.DirectionalLight(0xfff5e4, 0.95); sun.position.set(120, 180, 90); sun.castShadow = false; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0005;
+  sun.shadow.camera.left = -150; sun.shadow.camera.right = 150; sun.shadow.camera.top = 150; sun.shadow.camera.bottom = -150; sun.shadow.camera.far = 420; scene.add(sun); scene.add(sun.target);
 
   const _matCache = new Map(), _lambertCache = new Map(), _basicCache = new Map(), _texCache = new Map();
-  const mkMat = (c, o = {}) => { const k = `${c}|${o.shininess||0}|${o.transparent?1:0}|${o.opacity??1}`; let m = _matCache.get(k); if (!m) { m = isMobilePhone ? new THREE.MeshLambertMaterial({ color: c, ...o }) : new THREE.MeshPhongMaterial({ color: c, ...o }); _matCache.set(k, m); } return m; };
+  const mkMat = (c, o = {}) => { const k = `${c}|${o.shininess||0}|${o.transparent?1:0}|${o.opacity??1}`; let m = _matCache.get(k); if (!m) { m = new THREE.MeshPhongMaterial({ color: c, ...o }); _matCache.set(k, m); } return m; };
   const mkLambert = c => { let m = _lambertCache.get(c); if (!m) { m = new THREE.MeshLambertMaterial({ color: c }); _lambertCache.set(c, m); } return m; };
   const mkBasic = c => { let m = _basicCache.get(c); if (!m) { m = new THREE.MeshBasicMaterial({ color: c }); _basicCache.set(c, m); } return m; };
-  function mkBox(p, w, h, d, m, x, y, z, c = false, r = false) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); if (c && !isMobilePhone) o.castShadow = true; if (r && !isMobilePhone) o.receiveShadow = true; p.add(o); return o; }
+  function mkBox(p, w, h, d, m, x, y, z, c = false, r = false) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); if (c) o.castShadow = true; if (r) o.receiveShadow = true; p.add(o); return o; }
   function mkTex(w, h, fn) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); return new THREE.CanvasTexture(c); }
   const cachedTex = (k, w, h, fn) => { let t = _texCache.get(k); if (!t) { t = mkTex(w, h, fn); _texCache.set(k, t); } return t; };
   const mkBldTex = (b, w) => cachedTex(`bld_${b}_${w}`, 128, 256, ctx => { ctx.fillStyle = b; ctx.fillRect(0, 0, 128, 256); ctx.fillStyle = w; for (let y = 14; y < 245; y += 22) for (let x = 10; x < 118; x += 24) ctx.fillRect(x, y, 14, 14); });
@@ -270,13 +271,13 @@ try {
   const pushSolidCircle = c => { solidCircles.push(c); addCircleToGrid(c); };
   const pushStaticVehicle = (x, z, angle, hw, hl) => staticVehicles.push({ x, z, angle, cosA: Math.cos(angle), sinA: Math.sin(angle), hw, hl });
 
-  let arreiouDoorL = null, arreiouDoorR = null, doorOpenFactor = 0;
+  let arreiouDoorL = null, arreiouDoorR = null, doorOpenFactor = 0, arreiouInteriorLight = null;
   function createArreiouSupermarket(x, z) {
     const g = new THREE.Group(), w = 26, h = 11, d = 20, mO = mkLambert(0x5a6065), mI = mkLambert(0xf7f9f9), mR = mkLambert(0xf5b915), mC = mkLambert(0xe5e8e8);
     mkBox(g, w + 8, 0.14, d + 10, mkLambert(0xb2bec3), 0, 0.07, 3, false, true);
     const tileTex = mkTex(256, 256, ctx => { ctx.fillStyle = '#eef2f3'; ctx.fillRect(0, 0, 256, 256); ctx.strokeStyle = '#cfd8dc'; ctx.lineWidth = 2; for (let i = 0; i <= 256; i += 32) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke(); } ctx.fillStyle = 'rgba(245,185,21,0.14)'; ctx.fillRect(0, 0, 32, 32); ctx.fillRect(128, 128, 32, 32); });
     tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping; tileTex.repeat.set(5, 4);
-    const flr = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.8, d - 0.8), new THREE.MeshLambertMaterial({ map: tileTex })); flr.rotation.x = -Math.PI / 2; flr.position.set(0, 0.16, 0); g.add(flr);
+    const flr = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.8, d - 0.8), new THREE.MeshLambertMaterial({ map: tileTex })); flr.rotation.x = -Math.PI / 2; flr.position.set(0, 0.16, 0); flr.receiveShadow = true; g.add(flr);
     mkBox(g, 5.6, 0.04, 2.2, mkLambert(0xd35400), 2, 0.17, d / 2 - 0.2);
     mkBox(g, 0.6, h, d, [mI, mO, mR, mO, mO, mO], -w / 2 + 0.3, h / 2, 0, true, true);
     mkBox(g, 0.6, h, d, [mO, mI, mR, mO, mO, mO], w / 2 - 0.3, h / 2, 0, true, true);
@@ -295,7 +296,7 @@ try {
     const armM = mkLambert(0x2f3640), lampM = mkBasic(0xfff5c0), ledM = mkBasic(0xffffff);
     for (let lx = -10; lx <= 10; lx += 5) { const arm = mkBox(g, 0.2, 0.2, 1.8, armM, lx, h + 0.3, d / 2 + 0.7); arm.rotation.x = -0.35; mkBox(g, 0.7, 0.4, 0.5, armM, lx, h + 0.6, d / 2 + 1.5); mkBox(g, 0.5, 0.15, 0.4, lampM, lx, h + 0.42, d / 2 + 1.5); }
     [-6, 0, 6].forEach(lx => [-4, 4].forEach(lz => mkBox(g, 2.6, 0.12, 0.9, ledM, lx, h - 0.55, lz)));
-    if (!isMobilePhone) { const il = new THREE.PointLight(0xfff9e6, 1.15, 36); il.position.set(0, 7.5, 0); g.add(il); }
+    arreiouInteriorLight = new THREE.PointLight(0xfff9e6, 0, 42); arreiouInteriorLight.position.set(0, 7.5, 0); g.add(arreiouInteriorLight);
     const rkM = mkLambert(0x34495e), shM = mkLambert(0xecf0f1), pdM = [0xe74c3c, 0x3498db, 0xf1c40f, 0x2ecc71, 0xe67e22, 0x9b59b6].map(mkLambert);
     [-4.5, 1.5].forEach(gx => { const gg = new THREE.Group(); mkBox(gg, 0.2, 2.8, 7.2, rkM, 0, 1.55, 0); [0.4, 1.15, 1.9, 2.65].forEach((sy, sI) => { mkBox(gg, 1.5, 0.1, 7.2, shM, 0, sy, 0, true); for (let pz = -3.1; pz <= 3.1; pz += isMobilePhone ? 1.56 : 0.78) [-0.45, 0.45].forEach((px, pS) => mkBox(gg, 0.38, 0.42, 0.48, pdM[Math.abs(Math.round(pz * 3 + sI + pS)) % pdM.length], px, sy + 0.26, pz)); }); gg.position.set(gx, 0.15, -0.5); g.add(gg); });
     const cFM = mkLambert(0x2c3e50), cGM = mkBasic(0x81ecec);
@@ -398,7 +399,7 @@ try {
   const ROAD_XS = [-295, -195, -130, -65, 0, 65, 130, 200, 290, 380], ROAD_ZS = [-195, -130, -65, 0, 65, 130, 195];
   function isOnRoad(x, z) { for (const rx of ROAD_XS) if (Math.abs(x - rx) <= 7.5 && Math.abs(z) <= 270) return true; for (const rz of ROAD_ZS) if (Math.abs(z - rz) <= 7.5 && Math.abs(x) <= 425) return true; return false; }
 
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), mkLambert(0x2ecc71)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = !isMobilePhone; scene.add(ground);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), mkLambert(0x2ecc71)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   const sidewalkMat = mkLambert(0x95a5a6), roadMat = mkLambert(0x1e272e);
   function addRoad(x, z, w, l) { mkBox(scene, w + 5, 0.1, l + 5, sidewalkMat, x, 0.05, z, false, true); mkBox(scene, w, 0.14, l, roadMat, x, 0.07, z, false, true); }
   addRoad(0, 0, 14, 720); addRoad(0, 0, 860, 14);
@@ -408,7 +409,7 @@ try {
   createArreiouSupermarket(ARREIOU_CX, ARREIOU_CZ);
 
   mkBox(scene, 24, 0.16, 24, mkLambert(0xdcdde1), 22, 0.08, 22, false, true);
-  const fb = new THREE.Mesh(new THREE.CylinderGeometry(4, 4.5, 0.8, isMobilePhone ? 10 : 18), mkMat(0x7f8fa6)); fb.position.set(22, 0.5, 22); scene.add(fb);
+  const fb = new THREE.Mesh(new THREE.CylinderGeometry(4, 4.5, 0.8, isMobilePhone ? 10 : 18), mkMat(0x7f8fa6)); fb.position.set(22, 0.5, 22); fb.castShadow = fb.receiveShadow = true; scene.add(fb);
   const fw = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.9, isMobilePhone ? 10 : 18), mkMat(0x00d2d3, { shininess: 100 })); fw.position.set(22, 0.55, 22); scene.add(fw);
   pushSolidCircle({ x: 22, z: 22, r: 4.5 });
 
@@ -417,7 +418,7 @@ try {
 
   const trunkMat = mkLambert(0x6d4c41), leafMat1 = mkLambert(0x10ac84), leafMat2 = mkLambert(0x1dd1a1);
   const trunkGeo = new THREE.CylinderGeometry(0.32, 0.42, 2.4, isMobilePhone ? 5 : 8), leafGeo1 = new THREE.SphereGeometry(1.8, isMobilePhone ? 6 : 10, isMobilePhone ? 5 : 9), leafGeo2 = new THREE.SphereGeometry(1.3, isMobilePhone ? 6 : 9, isMobilePhone ? 5 : 9);
-  function createTree(x, z) { const g = new THREE.Group(), tr = new THREE.Mesh(trunkGeo, trunkMat); tr.position.y = 1.2; const l1 = new THREE.Mesh(leafGeo1, leafMat1); l1.position.y = 3.2; const l2 = new THREE.Mesh(leafGeo2, leafMat2); l2.position.y = 4.3; if (!isMobilePhone) { tr.castShadow = l1.castShadow = true; } g.add(tr, l1, l2); g.position.set(x, 0, z); scene.add(g); pushSolidCircle({ x, z, r: 0.55 }); }
+  function createTree(x, z) { const g = new THREE.Group(), tr = new THREE.Mesh(trunkGeo, trunkMat); tr.position.y = 1.2; const l1 = new THREE.Mesh(leafGeo1, leafMat1); l1.position.y = 3.2; const l2 = new THREE.Mesh(leafGeo2, leafMat2); l2.position.y = 4.3; tr.castShadow = l1.castShadow = true; g.add(tr, l1, l2); g.position.set(x, 0, z); scene.add(g); pushSolidCircle({ x, z, r: 0.55 }); }
   [[-12,12],[45,-14],[-45,14],[14,45],[-14,-45],[-78,-78],[78,-78],[-78,78],[78,78],[-145,14],[-145,-14]].forEach(t => createTree(t[0], t[1]));
 
   const balconyGeo = new THREE.BoxGeometry(2.3, 2.2, 3.6), railGeo = new THREE.BoxGeometry(1.4, 0.9, 2.8), kilBalconies = [], kilRails = [];
@@ -531,7 +532,7 @@ try {
   function createCalembaNeighborhood() {
     const dirtTex = mkTex(256, 256, ctx => { ctx.fillStyle = '#a86b42'; ctx.fillRect(0, 0, 256, 256); for (let i = 0; i < 1600; i++) { const px = ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1 * 256, py = ((Math.sin(i * 78.233) * 43758.5453) % 1 + 1) % 1 * 256, m = i % 4; ctx.fillStyle = m === 0 ? 'rgba(72,42,20,0.30)' : (m === 1 ? 'rgba(218,172,125,0.24)' : (m === 2 ? 'rgba(55,58,42,0.22)' : 'rgba(130,82,44,0.25)')); ctx.fillRect(px, py, 3 + (i % 5), 3 + ((i * 3) % 4)); } ctx.fillStyle = 'rgba(65,42,24,0.22)'; ctx.fillRect(42, 0, 12, 256); ctx.fillRect(72, 0, 12, 256); ctx.fillRect(182, 0, 10, 256); });
     dirtTex.wrapS = dirtTex.wrapT = THREE.RepeatWrapping; dirtTex.repeat.set(14, 18);
-    const dirtCalemba = new THREE.Mesh(new THREE.PlaneGeometry(195, 255), new THREE.MeshLambertMaterial({ map: dirtTex })); dirtCalemba.rotation.x = -Math.PI / 2; dirtCalemba.position.set(-273, 0.02, 0); scene.add(dirtCalemba);
+    const dirtCalemba = new THREE.Mesh(new THREE.PlaneGeometry(195, 255), new THREE.MeshLambertMaterial({ map: dirtTex })); dirtCalemba.rotation.x = -Math.PI / 2; dirtCalemba.position.set(-273, 0.02, 0); dirtCalemba.receiveShadow = true; scene.add(dirtCalemba);
     const sandMat = new THREE.MeshLambertMaterial({ color: 0xb97a4b, transparent: true, opacity: 0.72 });
     [[4.5, 255, -287.5, 0], [4.5, 255, -302.5, 0], [195, 4.5, -273, -7.5]].forEach(s => { const m = new THREE.Mesh(new THREE.PlaneGeometry(s[0], s[1]), sandMat); m.rotation.x = -Math.PI / 2; m.position.set(s[2], 0.142, s[3]); scene.add(m); });
     createCalembaSign(-172, 0);
@@ -551,8 +552,8 @@ try {
     const roofMats = [['#767e82','#4c5458','rgba(122,58,20,0.65)'],['#7c4322','#4d2812','rgba(60,30,12,0.55)'],['#8a3329','#5a1e16','rgba(110,55,22,0.60)'],['#8d7c68','#5e5042','rgba(128,62,24,0.60)']].map(a => new THREE.MeshLambertMaterial({ map: zincRoofTex(...a) }));
     const unitBox = new THREE.BoxGeometry(1, 1, 1), wB = [[],[],[],[]], rB = [[],[],[],[]], dummy = new THREE.Object3D();
     lots.forEach(l => { wB[l.wallType].push(l); rB[l.roofType].push(l); });
-    wB.forEach((arr, bI) => { if (!arr.length) return; const im = new THREE.InstancedMesh(unitBox, wallMats[bI], arr.length); im.frustumCulled = false; im.castShadow = im.receiveShadow = !isMobilePhone; arr.forEach((l, i) => { dummy.position.set(l.x, l.h / 2, l.z); dummy.rotation.set(0, l.rotY, 0); dummy.scale.set(l.w, l.h, l.d); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); }); im.instanceMatrix.needsUpdate = true; scene.add(im); });
-    rB.forEach((arr, bI) => { if (!arr.length) return; const im = new THREE.InstancedMesh(unitBox, roofMats[bI], arr.length); im.frustumCulled = false; im.castShadow = im.receiveShadow = !isMobilePhone; arr.forEach((l, i) => { dummy.position.set(l.x, l.h + 0.16, l.z); dummy.rotation.set(0.10, l.rotY, (l.seed % 0.08) - 0.04); dummy.scale.set(l.w + 0.65, 0.24, l.d + 0.65); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); }); im.instanceMatrix.needsUpdate = true; scene.add(im); });
+    wB.forEach((arr, bI) => { if (!arr.length) return; const im = new THREE.InstancedMesh(unitBox, wallMats[bI], arr.length); im.frustumCulled = false; im.castShadow = im.receiveShadow = true; arr.forEach((l, i) => { dummy.position.set(l.x, l.h / 2, l.z); dummy.rotation.set(0, l.rotY, 0); dummy.scale.set(l.w, l.h, l.d); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); }); im.instanceMatrix.needsUpdate = true; scene.add(im); });
+    rB.forEach((arr, bI) => { if (!arr.length) return; const im = new THREE.InstancedMesh(unitBox, roofMats[bI], arr.length); im.frustumCulled = false; im.castShadow = im.receiveShadow = true; arr.forEach((l, i) => { dummy.position.set(l.x, l.h + 0.16, l.z); dummy.rotation.set(0.10, l.rotY, (l.seed % 0.08) - 0.04); dummy.scale.set(l.w + 0.65, 0.24, l.d + 0.65); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); }); im.instanceMatrix.needsUpdate = true; scene.add(im); });
     const fenceIM = new THREE.InstancedMesh(unitBox, mkLambert(0x9b8f82), lots.length * 3); fenceIM.frustumCulled = false; let fi = 0;
     lots.forEach((l, idx) => { const fw = l.w + 3.4, fd = l.d + 3.2, h1 = 0.85 + ((idx % 4) * 0.2), h2 = 0.70 + (((idx + 2) % 4) * 0.22); dummy.position.set(l.x - Math.sin(l.rotY) * (fd / 2), h1 / 2, l.z - Math.cos(l.rotY) * (fd / 2)); dummy.rotation.set(0, l.rotY, 0); dummy.scale.set(fw, h1, 0.28); dummy.updateMatrix(); fenceIM.setMatrixAt(fi++, dummy.matrix); if (idx % 5 !== 0) { dummy.position.set(l.x - Math.cos(l.rotY) * (fw / 2), h2 / 2, l.z + Math.sin(l.rotY) * (fw / 2)); dummy.scale.set(0.28, h2, fd * 0.88); dummy.updateMatrix(); fenceIM.setMatrixAt(fi++, dummy.matrix); } if (idx % 4 !== 0) { dummy.position.set(l.x + Math.cos(l.rotY) * (fw / 2), h1 / 2, l.z - Math.sin(l.rotY) * (fw / 2)); dummy.scale.set(0.28, h1, fd * 0.92); dummy.updateMatrix(); fenceIM.setMatrixAt(fi++, dummy.matrix); } });
     fenceIM.count = fi; fenceIM.instanceMatrix.needsUpdate = true; scene.add(fenceIM);
@@ -566,18 +567,18 @@ try {
     const dLeafM = mkLambert(0x5c6b32), dPalmM = mkLambert(0x4b632c), tLots = lots.filter(l => l.hasTree && !l.isPalm), pmLots = lots.filter(l => l.hasTree && l.isPalm);
     if (tLots.length) { const trIM = new THREE.InstancedMesh(trunkGeo, trunkMat, tLots.length), lfIM = new THREE.InstancedMesh(leafGeo1, dLeafM, tLots.length); trIM.frustumCulled = lfIM.frustumCulled = false; tLots.forEach((l, i) => { const tx = l.x + Math.cos(l.rotY) * (l.w / 2 + 1.1), tz = l.z + Math.sin(l.rotY) * (l.d / 2 + 0.8); pushSolidCircle({ x: tx, z: tz, r: 0.45 }); dummy.position.set(tx, 1.2, tz); dummy.rotation.set(0, 0, 0); dummy.scale.set(0.85, 1, 0.85); dummy.updateMatrix(); trIM.setMatrixAt(i, dummy.matrix); dummy.position.set(tx, 3.2, tz); dummy.scale.set(0.95, 0.88, 0.95); dummy.updateMatrix(); lfIM.setMatrixAt(i, dummy.matrix); }); trIM.instanceMatrix.needsUpdate = lfIM.instanceMatrix.needsUpdate = true; scene.add(trIM, lfIM); }
     if (pmLots.length) { const pTrIM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.3, 5.2, 5), trunkMat, pmLots.length), pTpIM = new THREE.InstancedMesh(new THREE.ConeGeometry(2.1, 1.5, 5), dPalmM, pmLots.length); pTrIM.frustumCulled = pTpIM.frustumCulled = false; pmLots.forEach((l, i) => { const px = l.x - Math.cos(l.rotY) * (l.w / 2 + 1.0), pz = l.z + Math.sin(l.rotY) * (l.d / 2 + 0.8); pushSolidCircle({ x: px, z: pz, r: 0.4 }); dummy.position.set(px, 2.6, pz); dummy.rotation.set(0.08, 0, 0.06); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); pTrIM.setMatrixAt(i, dummy.matrix); dummy.position.set(px + 0.18, 5.3, pz + 0.18); dummy.rotation.set(0, i * 0.7, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); pTpIM.setMatrixAt(i, dummy.matrix); }); pTrIM.instanceMatrix.needsUpdate = pTpIM.instanceMatrix.needsUpdate = true; scene.add(pTrIM, pTpIM); }
-    const dustCount = isMobilePhone ? 140 : 240, dustPos = new Float32Array(dustCount * 3); calembaDustSpeeds = new Float32Array(dustCount * 2);
+    const dustCount = isMobilePhone ? 160 : 320, dustPos = new Float32Array(dustCount * 3); calembaDustSpeeds = new Float32Array(dustCount * 2);
     for (let i = 0; i < dustCount; i++) { dustPos[i * 3] = -370 + Math.random() * 196; dustPos[i * 3 + 1] = 0.25 + Math.random() * 8.2; dustPos[i * 3 + 2] = -126 + Math.random() * 252; calembaDustSpeeds[i * 2] = 0.03 + Math.random() * 0.06; calembaDustSpeeds[i * 2 + 1] = (Math.random() - 0.5) * 0.03; }
     const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-    calembaDustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xd9a773, size: isMobilePhone ? 0.6 : 0.45, transparent: true, opacity: 0.55, depthWrite: false })); calembaDustPoints.frustumCulled = false; scene.add(calembaDustPoints);
+    calembaDustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xd9a773, size: isMobilePhone ? 0.6 : 0.45, transparent: true, opacity: 0.55, depthWrite: false })); calembaDustPoints.frustumCulled = false; calembaDustPoints.visible = false; scene.add(calembaDustPoints);
   }
   createCalembaNeighborhood();
-   const MARKET_CX = -245, MARKET_CZ = 162.5;
+    const MARKET_CX = -245, MARKET_CZ = 162.5;
   function createCalembaInformalMarket() {
     const g = new THREE.Group();
     const marketFloorTex = mkTex(256, 256, ctx => { ctx.fillStyle = '#5c554c'; ctx.fillRect(0, 0, 256, 256); for (let i = 0; i < 1800; i++) { const px = ((Math.sin(i * 19.7) * 43758.5) % 1 + 1) % 1 * 256, py = ((Math.sin(i * 67.3) * 43758.5) % 1 + 1) % 1 * 256; ctx.fillStyle = i % 5 === 0 ? 'rgba(180,140,100,0.22)' : (i % 4 === 0 ? 'rgba(30,28,25,0.34)' : (i % 13 === 0 ? 'rgba(235,235,235,0.28)' : 'rgba(105,94,82,0.25)')); ctx.fillRect(px, py, 2 + (i % 4), 2 + ((i * 2) % 3)); } ctx.fillStyle = 'rgba(42,38,34,0.35)'; ctx.fillRect(0, 60, 256, 18); ctx.fillRect(90, 0, 22, 256); });
     marketFloorTex.wrapS = marketFloorTex.wrapT = THREE.RepeatWrapping; marketFloorTex.repeat.set(8, 5);
-    const mFloor = new THREE.Mesh(new THREE.PlaneGeometry(88, 52), new THREE.MeshLambertMaterial({ map: marketFloorTex })); mFloor.rotation.x = -Math.PI / 2; mFloor.position.set(0, 0.03, 0); g.add(mFloor);
+    const mFloor = new THREE.Mesh(new THREE.PlaneGeometry(88, 52), new THREE.MeshLambertMaterial({ map: marketFloorTex })); mFloor.rotation.x = -Math.PI / 2; mFloor.position.set(0, 0.03, 0); mFloor.receiveShadow = true; g.add(mFloor);
     const pWood = mkLambert(0x6d4c41);
     mkBox(g, 0.45, 4.8, 0.45, pWood, -6.5, 2.4, -24.5, true); mkBox(g, 0.45, 4.8, 0.45, pWood, 6.5, 2.4, -24.5, true);
     const signTex = mkTex(512, 128, ctx => { ctx.fillStyle = '#1e272e'; ctx.fillRect(0, 0, 512, 128); ctx.strokeStyle = '#f39c12'; ctx.lineWidth = 8; ctx.strokeRect(4, 4, 504, 120); ctx.fillStyle = '#feca57'; ctx.font = 'bold 34px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('PRAÇA DE CALEMBA 2', 256, 54); ctx.fillStyle = '#1dd1a1'; ctx.font = 'bold 20px Arial, sans-serif'; ctx.fillText('MERCADO INFORMAL • ZUNGUEIRAS', 256, 94); });
@@ -587,14 +588,14 @@ try {
     const blockWallMat = new THREE.MeshLambertMaterial({ map: roughBlockTex }), metalPostMat = mkLambert(0x222629), darkZincMat = new THREE.MeshLambertMaterial({ map: zincRoofTex('#2d3136', '#1c1f22', 'rgba(95,46,20,0.55)'), side: THREE.DoubleSide });
     mkBox(g, 52, 5.2, 0.65, blockWallMat, -4, 2.6, 23, true, true); mkBox(g, 0.65, 5.2, 16, blockWallMat, 22, 2.6, 15, true, true); mkBox(g, 24, 4.6, 0.55, blockWallMat, 10, 2.3, 12, true, true);
     [-29, -20, -11, -2, 7, 16, 22].forEach(px => { mkBox(g, 0.42, 7.2, 0.42, metalPostMat, px, 3.6, 7.5, true); mkBox(g, 0.42, 6.2, 0.42, metalPostMat, px, 3.1, 22.8, true); addSolidBox(MARKET_CX + px, MARKET_CZ + 7.5, 0.5, 0.5); });
-    const roofLeft = new THREE.Mesh(new THREE.BoxGeometry(28, 0.25, 18.5), darkZincMat); roofLeft.position.set(-16.5, 7.7, 15.2); roofLeft.rotation.z = 0.16; g.add(roofLeft);
-    const roofRight = new THREE.Mesh(new THREE.BoxGeometry(28, 0.25, 18.5), darkZincMat); roofRight.position.set(10.5, 7.7, 15.2); roofRight.rotation.z = -0.16; g.add(roofRight);
+    const roofLeft = new THREE.Mesh(new THREE.BoxGeometry(28, 0.25, 18.5), darkZincMat); roofLeft.position.set(-16.5, 7.7, 15.2); roofLeft.rotation.z = 0.16; roofLeft.castShadow = true; g.add(roofLeft);
+    const roofRight = new THREE.Mesh(new THREE.BoxGeometry(28, 0.25, 18.5), darkZincMat); roofRight.position.set(10.5, 7.7, 15.2); roofRight.rotation.z = -0.16; roofRight.castShadow = true; g.add(roofRight);
     const sackMat = mkLambert(0x3b3834), sackLightMat = mkLambert(0xc8bca8), tarpBlueMat = mkLambert(0x2c3e50), tarpGrayMat = mkLambert(0x636e72);
     [[27, 13, 8, 3.4, 7, tarpGrayMat], [28, 5, 7, 2.8, 6, sackMat], [20, 4, 6, 2.2, 4.5, tarpBlueMat]].forEach(s => mkBox(g, s[2], s[3], s[4], s[5], s[0], s[3] / 2, s[1], true, true));
     for (let sx = 24; sx <= 32; sx += 2.2) { mkBox(g, 1.4, 1.3, 1.1, sx % 4 === 0 ? sackLightMat : sackMat, sx, 0.65, 18.5, true); mkBox(g, 1.3, 1.1, 1.0, sackMat, sx, 1.85, 18.5, true); }
     const umbrellaMats = [mkTex(128, 128, ctx => { const cols = ['#e74c3c','#ffffff','#f1c40f','#2ecc71','#3498db','#ffffff']; for (let i = 0; i < 6; i++) { ctx.fillStyle = cols[i]; ctx.fillRect(i * 22, 0, 22, 128); } }), mkTex(128, 128, ctx => { const cols = ['#0984e3','#feca57','#0984e3','#feca57','#0984e3','#feca57']; for (let i = 0; i < 6; i++) { ctx.fillStyle = cols[i]; ctx.fillRect(i * 22, 0, 22, 128); } }), mkTex(128, 128, ctx => { const cols = ['#ff4757','#ffffff','#ff4757','#ffffff','#ff4757','#ffffff']; for (let i = 0; i < 6; i++) { ctx.fillStyle = cols[i]; ctx.fillRect(i * 22, 0, 22, 128); } }), mkTex(128, 128, ctx => { const cols = ['#10ac84','#f39c12','#ee5253','#5f27cd','#0abde3','#ff9f43']; for (let i = 0; i < 6; i++) { ctx.fillStyle = cols[i]; ctx.fillRect(i * 22, 0, 22, 128); } })].map(t => new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide }));
     const umbPoleMat = mkLambert(0xbdc3c7), umbPoleGeo = new THREE.CylinderGeometry(0.05, 0.06, 3.1, 5);
-    function addUmbrella(ux, uz, matIdx, tiltX = 0.08, tiltZ = 0.06, scale = 1) { const ug = new THREE.Group(), pole = new THREE.Mesh(umbPoleGeo, umbPoleMat); pole.position.y = 1.55; ug.add(pole); const top = new THREE.Mesh(new THREE.ConeGeometry(2.3 * scale, 0.95, 7, 1, true), umbrellaMats[matIdx % umbrellaMats.length]); top.position.y = 2.95; ug.add(top); ug.position.set(ux, 0, uz); ug.rotation.set(tiltX, ux, tiltZ); g.add(ug); }
+    function addUmbrella(ux, uz, matIdx, tiltX = 0.08, tiltZ = 0.06, scale = 1) { const ug = new THREE.Group(), pole = new THREE.Mesh(umbPoleGeo, umbPoleMat); pole.position.y = 1.55; ug.add(pole); const top = new THREE.Mesh(new THREE.ConeGeometry(2.3 * scale, 0.95, 7, 1, true), umbrellaMats[matIdx % umbrellaMats.length]); top.position.y = 2.95; top.castShadow = true; ug.add(top); ug.position.set(ux, 0, uz); ug.rotation.set(tiltX, ux, tiltZ); g.add(ug); }
     const matColors = [0x1e3799, 0xb71540, 0x3c6382, 0xe58e26, 0x079992, 0x60a3bc];
     const prodColors = { pepper: 0x1e8449, tomato: 0xc0392b, sweetPotato: 0x8e44ad, pineapple: 0xd4ac0d, orange: 0xe67e22 };
     const prodBuckets = { pepper: [], tomato: [], sweetPotato: [], pineapple: [], orange: [] }, bucketMat = mkLambert(0xecf0f1);
@@ -703,18 +704,18 @@ try {
     const hHx = '#' + new THREE.Color(hairColor).getHexString(), shHx = '#' + new THREE.Color(shirtColor).getHexString(), skHx = '#' + new THREE.Color(skinColor).getHexString(), paHx = '#' + new THREE.Color(pantsColor).getHexString();
     const mSh = isM ? new THREE.MeshLambertMaterial({ map: rippedTex(shHx, skHx, false) }) : mkMat(shirtColor, { shininess: 22 }), mSk = mkMat(skinColor, { shininess: 18 }), mPa = isM ? new THREE.MeshLambertMaterial({ map: rippedTex(paHx, skHx, true) }) : mkLambert(pantsColor), mPn = isP ? new THREE.MeshLambertMaterial({ map: panoTex(shHx) }) : mPa;
     const mBl = mkLambert(0x111111), mW = mkLambert(isM ? 0x7f8c8d : 0xffffff), mK = mkLambert(0x121316), mAc = mkMat(shoeAccent, { shininess: 60 }), mHr = new THREE.MeshLambertMaterial({ map: curlyTex(hHx) }), mLc = mkLambert(0x2f3640), mEW = mkBasic(0xffffff), mEB = mkBasic(0x111111), mMt = mkLambert(isF ? 0x9b2c2c : 0x6e3219), mGd = mkMat(0xf1c40f, { shininess: 90 });
-    const mkLeg = (xo, ss) => { const p = new THREE.Group(); p.position.set(xo, 1.05, 0); const lg = new THREE.Mesh(isF ? cGeo.legFem : cGeo.leg, isP ? mSk : mPa); lg.position.y = -0.43; const sh = new THREE.Mesh(cGeo.shoeBody, mW); sh.position.set(0, -0.93, 0.075); const sl = new THREE.Mesh(cGeo.shoeSole, mAc); sl.position.set(0, -1.025, 0.075); p.add(lg, sh, sl); if (!isMobilePhone) { const to = new THREE.Mesh(cGeo.shoeToe, mW); to.position.set(0, -0.90, 0.22); const lc = new THREE.Mesh(cGeo.shoeLaces, mLc); lc.position.set(0, -0.855, 0.09); lc.rotation.x = 0.25; const sw = new THREE.Mesh(cGeo.shoeSwoosh, mAc); sw.position.set(ss * 0.125, -0.93, 0.05); sw.rotation.x = -0.2; p.add(to, lc, sw); } return p; };
+    const mkLeg = (xo, ss) => { const p = new THREE.Group(); p.position.set(xo, 1.05, 0); const lg = new THREE.Mesh(isF ? cGeo.legFem : cGeo.leg, isP ? mSk : mPa); lg.position.y = -0.43; lg.castShadow = true; const sh = new THREE.Mesh(cGeo.shoeBody, mW); sh.position.set(0, -0.93, 0.075); const sl = new THREE.Mesh(cGeo.shoeSole, mAc); sl.position.set(0, -1.025, 0.075); p.add(lg, sh, sl); if (!isMobilePhone) { const to = new THREE.Mesh(cGeo.shoeToe, mW); to.position.set(0, -0.90, 0.22); const lc = new THREE.Mesh(cGeo.shoeLaces, mLc); lc.position.set(0, -0.855, 0.09); lc.rotation.x = 0.25; const sw = new THREE.Mesh(cGeo.shoeSwoosh, mAc); sw.position.set(ss * 0.125, -0.93, 0.05); sw.rotation.x = -0.2; p.add(to, lc, sw); } return p; };
     const legL = mkLeg(isF ? -0.175 : -0.195, -1), legR = mkLeg(isF ? 0.175 : 0.195, 1);
     const pel = new THREE.Mesh(cGeo.pelvis, isP ? mPn : mPa); pel.position.y = isM ? 1.00 : 1.06; pel.scale.set(isF ? 1.10 : 1.06, 1, isF ? 0.84 : 0.78);
-    if (isP) { const sk = new THREE.Mesh(cGeo.skirt, mPn); sk.position.y = 0.80; sk.scale.set(1.06, 1, 0.9); g.add(sk); } else if (!isMobilePhone) { const bl = new THREE.Mesh(cGeo.belt, mBl); bl.position.y = isM ? 1.08 : 1.15; bl.scale.set(isF ? 1.04 : 1.06, 1, 0.79); g.add(bl); }
-    const tor = new THREE.Mesh(isF ? cGeo.torsoFem : cGeo.torso, mSh); tor.position.y = isF ? 1.54 : 1.56; tor.scale.set(isF ? 1.02 : 1.12, 1, isF ? 0.78 : 0.76);
+    if (isP) { const sk = new THREE.Mesh(cGeo.skirt, mPn); sk.position.y = 0.80; sk.scale.set(1.06, 1, 0.9); sk.castShadow = true; g.add(sk); } else if (!isMobilePhone) { const bl = new THREE.Mesh(cGeo.belt, mBl); bl.position.y = isM ? 1.08 : 1.15; bl.scale.set(isF ? 1.04 : 1.06, 1, 0.79); g.add(bl); }
+    const tor = new THREE.Mesh(isF ? cGeo.torsoFem : cGeo.torso, mSh); tor.position.y = isF ? 1.54 : 1.56; tor.scale.set(isF ? 1.02 : 1.12, 1, isF ? 0.78 : 0.76); tor.castShadow = true;
     if (!isMobilePhone && !isF && !isM) { const pl = new THREE.Mesh(cGeo.placket, mSh); pl.position.set(0, 1.78, 0.275); const b1 = new THREE.Mesh(cGeo.btn, mK); b1.rotation.x = Math.PI / 2; b1.position.set(0, 1.85, 0.295); const b2 = new THREE.Mesh(cGeo.btn, mK); b2.rotation.x = Math.PI / 2; b2.position.set(0, 1.75, 0.295); g.add(pl, b1, b2); [-1, 1].forEach(s => { const cl = new THREE.Mesh(cGeo.collarHalf, mSh); cl.position.set(s * 0.10, 1.98, 0.04); cl.rotation.set(0.28, s * 0.25, -s * 0.22); const cW = new THREE.Mesh(cGeo.collarStripe, mW); cW.position.set(s * 0.10, 2.025, 0.045); cW.rotation.copy(cl.rotation); const cB = new THREE.Mesh(cGeo.collarStripe, mK); cB.position.set(s * 0.10, 2.042, 0.048); cB.rotation.copy(cl.rotation); g.add(cl, cW, cB); }); }
     else if (isF && opts.hasBag) { const bg = new THREE.Mesh(cGeo.bag, mK); bg.position.set(0.32, 1.16, 0.04); g.add(bg); }
     if (isM) { const kn = new THREE.Group(), hn = new THREE.Mesh(cGeo.knifeHandle, mkLambert(0x3b2416)); hn.position.y = 0.07; const gd = new THREE.Mesh(cGeo.knifeGuard, mK), bl = new THREE.Mesh(cGeo.knifeBlade, mkMat(0xe5e8e8, { shininess: 150 })); bl.rotation.x = Math.PI; bl.scale.set(0.42, 1, 1.1); bl.position.y = -0.14; kn.add(hn, gd, bl); kn.position.set(-0.33, 1.10, 0.15); kn.rotation.set(0.42, 0, -0.25); g.add(kn); }
     const nk = new THREE.Mesh(cGeo.neck, mSk); nk.position.y = 2.02; nk.scale.set(isF ? 0.86 : 1, 1, isF ? 0.86 : 1);
     const mkArm = (xo, hw) => { const p = new THREE.Group(); p.position.set(xo, 1.87, 0); if (isM) { const ba = new THREE.Mesh(cGeo.bareArm, mSk); ba.position.y = -0.38; const hd = new THREE.Mesh(cGeo.hand, mSk); hd.position.y = -0.78; p.add(ba, hd); } else { const sl = new THREE.Mesh(isF ? cGeo.sleeveFem : cGeo.sleeve, mSh); sl.position.y = -0.13; p.add(sl); if (!isMobilePhone && !isF) { const cw = new THREE.Mesh(cGeo.cuffBand, mW); cw.position.y = -0.295; const cb = new THREE.Mesh(cGeo.cuffLine, mK); cb.position.y = -0.27; p.add(cw, cb); } const fa = new THREE.Mesh(isF ? cGeo.forearmFem : cGeo.forearm, mSk); fa.position.y = -0.50; const hd = new THREE.Mesh(isF ? cGeo.handFem : cGeo.hand, mSk); hd.position.y = -0.78; p.add(fa, hd); if (!isMobilePhone && hw) { const wb = new THREE.Mesh(cGeo.watchBand, mK); wb.position.y = -0.69; const wf = new THREE.Mesh(cGeo.watchFace, mLc); wf.rotation.z = Math.PI / 2; wf.position.set(0.085, -0.69, 0.02); p.add(wb, wf); } } return p; };
     const armL = mkArm(isF ? -0.37 : -0.46, false), armR = mkArm(isF ? 0.37 : 0.46, !isF && !isM);
-    const hd = new THREE.Mesh(cGeo.head, mSk); hd.position.y = 2.29; hd.scale.set(isF ? 0.89 : 0.92, 1.06, 0.95);
+    const hd = new THREE.Mesh(cGeo.head, mSk); hd.position.y = 2.29; hd.scale.set(isF ? 0.89 : 0.92, 1.06, 0.95); hd.castShadow = true;
     if (!isMobilePhone) { const jw = new THREE.Mesh(cGeo.jaw, mSk); jw.position.set(0, 2.19, 0.035); jw.scale.set(isF ? 0.80 : 0.88, 0.88, 0.90); g.add(jw); }
     [-1, 1].forEach(s => { if (!isMobilePhone) { const er = new THREE.Mesh(cGeo.ear, mSk); er.position.set(s * 0.245, 2.28, -0.01); er.scale.set(0.55, 1, 0.75); const br = new THREE.Mesh(cGeo.brow, mK); br.position.set(s * 0.088, 2.365, 0.236); br.rotation.z = s * -0.14; g.add(er, br); if (isF) { const eg = new THREE.Mesh(cGeo.earring, mGd); eg.position.set(s * 0.255, 2.21, -0.01); eg.rotation.y = Math.PI / 2; g.add(eg); } } const ew = new THREE.Mesh(cGeo.eyeWhite, mEW); ew.position.set(s * 0.088, 2.30, 0.228); ew.scale.set(1.1, 0.75, 0.6); const eb = new THREE.Mesh(cGeo.eyeIris, mEB); eb.position.set(s * 0.088, 2.30, 0.244); g.add(ew, eb); });
     if (isM) { const mSg = mkMat(0x060608, { shininess: 140 }); [-1, 1].forEach(s => { const ln = new THREE.Mesh(cGeo.lens, mSg); ln.position.set(s * 0.092, 2.305, 0.258); g.add(ln); }); }
@@ -1203,45 +1204,56 @@ try {
   window.buildHere = type => { const costs = { torre: 120, loja: 180, parque: 80 }; if (nearPlotIndex < 0 || plots[nearPlotIndex].built) return; if (player.money < costs[type]) { showToast('Dinheiro insuficiente!'); return; } player.money -= costs[type]; savedBuiltPlots[nearPlotIndex] = type; applyPlotBuild(nearPlotIndex, type); savePlayerProgress(); showToast('🏗️ Edifício 3D construído e salvo!'); };
 
   let gameTime = 12.0, lastFrameTime = performance.now(), lastZone = 'Centro', frameCount = 0;
-  let fpsFrames = 0, fpsLastCheck = performance.now(), autoQualityLevel = 1, manualQualityLock = false;
   let lastMoneyUi = -1, lastBuffText = '', lastTimeText = '', lastShopVis = false, lastBuildVis = false;
   const dayCol = new THREE.Color(0x74b9ff), duskCol = new THREE.Color(0xe17055), nightCol = new THREE.Color(0x090d16), dustHazeDayCol = new THREE.Color(0xc49a74), dustHazeNightCol = new THREE.Color(0x1f1914), skyTarget = new THREE.Color(0x74b9ff);
   const projVec = new THREE.Vector3(), camTargetVec = new THREE.Vector3(), arreiouOuterCarBox = { minX: ARREIOU_CX - 13.5, maxX: ARREIOU_CX + 13.5, minZ: ARREIOU_CZ - 10.5, maxZ: ARREIOU_CZ + 10.5 };
 
-  function applyQualityProfile(level) {
-    autoQualityLevel = level;
+  function refreshAllMaterials() {
+    scene.traverse(obj => {
+      if (obj.material) {
+        if (Array.isArray(obj.material)) obj.material.forEach(m => { m.needsUpdate = true; });
+        else obj.material.needsUpdate = true;
+      }
+    });
+  }
+  function applyUltraMode(enabled) {
+    ultraMode = Boolean(enabled);
     const btn = document.getElementById('perf-btn');
-    if (level === 0) {
-      renderer.shadowMap.enabled = !isMobilePhone; sun.castShadow = !isMobilePhone;
-      sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
-      renderer.setPixelRatio(isMobilePhone ? Math.min(window.devicePixelRatio || 1, 1.05) : Math.min(window.devicePixelRatio || 1, 1.25));
-      camera.far = isMobilePhone ? 270 : 440; camera.updateProjectionMatrix();
-      baseFogDensity = isMobilePhone ? 0.0026 : 0.0016;
+    if (ultraMode) {
+      document.body.classList.remove('mobile-light');
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.0));
+      renderer.shadowMap.enabled = true;
+      sun.castShadow = true;
+      const smSize = isMobilePhone ? 1024 : 2048;
+      sun.shadow.mapSize.set(smSize, smSize);
+      if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+      sun.shadow.camera.left = -150; sun.shadow.camera.right = 150; sun.shadow.camera.top = 150; sun.shadow.camera.bottom = -150; sun.shadow.camera.far = 420; sun.shadow.camera.updateProjectionMatrix();
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.10;
+      camera.far = 650; camera.updateProjectionMatrix();
+      baseFogDensity = 0.0010;
       if (calembaDustPoints) calembaDustPoints.visible = true;
-      if (btn) btn.innerText = '✨ Alto';
-    } else if (level === 1) {
-      renderer.shadowMap.enabled = !isMobilePhone; sun.castShadow = !isMobilePhone;
-      sun.shadow.mapSize.set(512, 512); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
-      renderer.setPixelRatio(isMobilePhone ? Math.min(window.devicePixelRatio || 1, 1.0) : Math.min(window.devicePixelRatio || 1, 1.1));
-      camera.far = isMobilePhone ? 235 : 310; camera.updateProjectionMatrix();
-      baseFogDensity = isMobilePhone ? 0.0033 : 0.0023;
-      if (calembaDustPoints) calembaDustPoints.visible = true;
-      if (btn) btn.innerText = '⚖️ Médio';
+      if (arreiouInteriorLight) arreiouInteriorLight.intensity = 1.45;
+      refreshAllMaterials();
+      if (btn) { btn.innerText = '✨ Ultra: ON'; btn.classList.add('ultra-on'); }
+      showToast('✨ Ultra ATIVADO — Máxima Qualidade e Gráficos!');
     } else {
-      renderer.shadowMap.enabled = false; sun.castShadow = false;
-      renderer.setPixelRatio(isMobilePhone ? 0.78 : 0.90);
-      camera.far = isMobilePhone ? 155 : 220; camera.updateProjectionMatrix();
-      baseFogDensity = isMobilePhone ? 0.0048 : 0.0032;
+      document.body.classList.add('mobile-light');
+      renderer.setPixelRatio(isMobilePhone ? 0.76 : 0.88);
+      renderer.shadowMap.enabled = false;
+      sun.castShadow = false;
+      renderer.toneMapping = THREE.NoToneMapping;
+      renderer.toneMappingExposure = 1.0;
+      camera.far = isMobilePhone ? 165 : 220; camera.updateProjectionMatrix();
+      baseFogDensity = isMobilePhone ? 0.0046 : 0.0032;
       if (calembaDustPoints) calembaDustPoints.visible = false;
-      if (btn) btn.innerText = '⚡ Leve';
+      if (arreiouInteriorLight) arreiouInteriorLight.intensity = 0;
+      refreshAllMaterials();
+      if (btn) { btn.innerText = '⚡ Ultra: OFF'; btn.classList.remove('ultra-on'); }
+      showToast('⚡ Ultra DESATIVADO — Gráficos leves para Máximo FPS!');
     }
   }
-  window.togglePerfMode = () => {
-    manualQualityLock = true;
-    const next = autoQualityLevel === 1 ? 2 : (autoQualityLevel === 2 ? 0 : 1);
-    applyQualityProfile(next);
-    showToast(next === 0 ? '✨ Gráfico Alto ativado!' : (next === 1 ? '⚖️ Gráfico Médio ativado!' : '⚡ Gráfico Leve (Máximo FPS)!'));
-  };
+  window.togglePerfMode = () => applyUltraMode(!ultraMode);
 
   function resolveCarCollisions(car, nX, nZ) {
     const sinA = car.sinA, cosA = car.cosA, offset = 1.15, rad = 1.22;
@@ -1277,18 +1289,6 @@ try {
     const nowPerf = performance.now(), dtSec = Math.min(0.1, Math.max(0.001, (nowPerf - lastFrameTime) / 1000)), step60 = Math.min(2.5, dtSec * 60);
     lastFrameTime = nowPerf;
 
-    if (hasJoined && !manualQualityLock && autoQualityLevel < 2) {
-      fpsFrames++;
-      if (nowPerf - fpsLastCheck >= 2500) {
-        const fps = (fpsFrames * 1000) / (nowPerf - fpsLastCheck);
-        fpsFrames = 0; fpsLastCheck = nowPerf;
-        if (fps < 25) {
-          applyQualityProfile(autoQualityLevel + 1);
-          showToast('⚡ Gráfico ajustado para manter bom FPS!');
-        }
-      }
-    }
-
     const now = Date.now(), hasSpeedBuff = now < speedBuffUntil, hasJumpBuff = now < jumpBuffUntil;
     const nextBuff = (hasSpeedBuff && hasJumpBuff) ? '⚡ Turbo + Salto' : (hasSpeedBuff ? '🥖 +Velocidade' : (hasJumpBuff ? '🥤 +Super Salto' : ''));
     if (nextBuff !== lastBuffText) {
@@ -1298,7 +1298,7 @@ try {
 
     gameTime = (gameTime + dtSec * (7 / 7200)) % 24;
     const isNight = gameTime >= 19 || gameTime < 6;
-    let targetHemi = isMobilePhone ? 0.80 : 0.68, targetSun = 0.95;
+    let targetHemi = ultraMode ? 0.72 : (isMobilePhone ? 0.80 : 0.72), targetSun = ultraMode ? 1.15 : 0.95;
     if (gameTime >= 19 || gameTime < 5.5) { skyTarget.copy(nightCol); targetHemi = 0.28; targetSun = 0.12; }
     else if (gameTime >= 17.5 && gameTime < 18.4) { const t = (gameTime - 17.5) / 0.9; skyTarget.copy(dayCol).lerp(duskCol, t); targetHemi = 0.68 - 0.18 * t; targetSun = 0.95 - 0.40 * t; }
     else if (gameTime >= 18.4 && gameTime < 19.0) { const t = (gameTime - 18.4) / 0.6; skyTarget.copy(duskCol).lerp(nightCol, t); targetHemi = 0.50 - 0.22 * t; targetSun = 0.55 - 0.43 * t; }
@@ -1306,10 +1306,16 @@ try {
     else skyTarget.copy(dayCol);
 
     const inCalembaHaze = player.x <= -172 && player.x >= -372 && Math.abs(player.z) <= 130;
-    if (inCalembaHaze) skyTarget.lerp(isNight ? dustHazeNightCol : dustHazeDayCol, 0.72);
-    scene.fog.density += ((inCalembaHaze ? 0.0055 : baseFogDensity) - scene.fog.density) * 0.04;
+    if (inCalembaHaze) skyTarget.lerp(isNight ? dustHazeNightCol : dustHazeDayCol, ultraMode ? 0.55 : 0.72);
+    scene.fog.density += ((inCalembaHaze ? (ultraMode ? 0.0038 : 0.0055) : baseFogDensity) - scene.fog.density) * 0.04;
     scene.background.lerp(skyTarget, 0.05); scene.fog.color.copy(scene.background);
     hemiLight.intensity += (targetHemi - hemiLight.intensity) * 0.05; sun.intensity += (targetSun - sun.intensity) * 0.05;
+    if (ultraMode) {
+      const sx = Math.round(player.x / 4) * 4, sz = Math.round(player.z / 4) * 4;
+      sun.position.set(sx + 85, 145, sz + 65);
+      sun.target.position.set(sx, 0, sz);
+      sun.target.updateMatrixWorld();
+    }
     const nextTimeText = `${isNight ? '🌙' : '☀️'} ${Math.floor(gameTime).toString().padStart(2, '0')}:${Math.floor((gameTime % 1) * 60).toString().padStart(2, '0')}`;
     if (nextTimeText !== lastTimeText) { lastTimeText = nextTimeText; document.getElementById('time-ui').innerText = nextTimeText; }
 
@@ -1381,7 +1387,7 @@ try {
     const showShop = Boolean(hasJoined && isInsideArreiou && (Math.hypot(player.x - (ARREIOU_CX - 7.5), player.z - (ARREIOU_CZ + 3.6)) < 4.5 || Math.hypot(player.x - (ARREIOU_CX + 6.8), player.z - (ARREIOU_CZ + 2.5)) < 4.5));
     if (showShop !== lastShopVis) { lastShopVis = showShop; document.getElementById('shop-panel').style.display = showShop ? 'flex' : 'none'; }
 
-    const cullDist = autoQualityLevel === 0 ? (isMobilePhone ? 225 : 320) : (autoQualityLevel === 1 ? (isMobilePhone ? 195 : 250) : (isMobilePhone ? 140 : 190));
+    const cullDist = ultraMode ? 420 : (isMobilePhone ? 140 : 195);
 
     traffic.forEach(c => {
       const lx = c.x + c.sinA * 3.8, lz = c.z + c.cosA * 3.8;
