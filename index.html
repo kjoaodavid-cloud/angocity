@@ -226,9 +226,9 @@ try {
   }
   window.refreshAdminNow = () => isCloudMode ? fetchCloudAdminData() : updateAdminUI();
 
-  let ultraMode = false, baseFogDensity = isMobilePhone ? 0.0046 : 0.0032, winW = Math.max(1, window.innerWidth), winH = Math.max(1, window.innerHeight);
+  let ultraMode = false, baseFogDensity = isMobilePhone ? 0.0014 : 0.0011, winW = Math.max(1, window.innerWidth), winH = Math.max(1, window.innerHeight);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x74b9ff); scene.fog = new THREE.FogExp2(0x74b9ff, baseFogDensity);
-  const camera = new THREE.PerspectiveCamera(62, winW / winH, 0.25, isMobilePhone ? 165 : 220);
+  const camera = new THREE.PerspectiveCamera(62, winW / winH, 0.25, isMobilePhone ? 320 : 420);
   let renderer; try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch { renderer = new THREE.WebGLRenderer(); }
   renderer.setPixelRatio(isMobilePhone ? 0.76 : 0.88);
   renderer.setSize(winW, winH);
@@ -573,7 +573,7 @@ try {
     calembaDustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xd9a773, size: isMobilePhone ? 0.6 : 0.45, transparent: true, opacity: 0.55, depthWrite: false })); calembaDustPoints.frustumCulled = false; calembaDustPoints.visible = false; scene.add(calembaDustPoints);
   }
   createCalembaNeighborhood();
-    const MARKET_CX = -245, MARKET_CZ = 162.5;
+   const MARKET_CX = -245, MARKET_CZ = 162.5;
   function createCalembaInformalMarket() {
     const g = new THREE.Group();
     const marketFloorTex = mkTex(256, 256, ctx => { ctx.fillStyle = '#5c554c'; ctx.fillRect(0, 0, 256, 256); for (let i = 0; i < 1800; i++) { const px = ((Math.sin(i * 19.7) * 43758.5) % 1 + 1) % 1 * 256, py = ((Math.sin(i * 67.3) * 43758.5) % 1 + 1) % 1 * 256; ctx.fillStyle = i % 5 === 0 ? 'rgba(180,140,100,0.22)' : (i % 4 === 0 ? 'rgba(30,28,25,0.34)' : (i % 13 === 0 ? 'rgba(235,235,235,0.28)' : 'rgba(105,94,82,0.25)')); ctx.fillRect(px, py, 2 + (i % 4), 2 + ((i * 2) % 3)); } ctx.fillStyle = 'rgba(42,38,34,0.35)'; ctx.fillRect(0, 60, 256, 18); ctx.fillRect(90, 0, 22, 256); });
@@ -1230,8 +1230,8 @@ try {
       sun.shadow.camera.left = -150; sun.shadow.camera.right = 150; sun.shadow.camera.top = 150; sun.shadow.camera.bottom = -150; sun.shadow.camera.far = 420; sun.shadow.camera.updateProjectionMatrix();
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.10;
-      camera.far = 650; camera.updateProjectionMatrix();
-      baseFogDensity = 0.0010;
+      camera.far = 700; camera.updateProjectionMatrix();
+      baseFogDensity = 0.0007;
       if (calembaDustPoints) calembaDustPoints.visible = true;
       if (arreiouInteriorLight) arreiouInteriorLight.intensity = 1.45;
       refreshAllMaterials();
@@ -1244,8 +1244,8 @@ try {
       sun.castShadow = false;
       renderer.toneMapping = THREE.NoToneMapping;
       renderer.toneMappingExposure = 1.0;
-      camera.far = isMobilePhone ? 165 : 220; camera.updateProjectionMatrix();
-      baseFogDensity = isMobilePhone ? 0.0046 : 0.0032;
+      camera.far = isMobilePhone ? 320 : 420; camera.updateProjectionMatrix();
+      baseFogDensity = isMobilePhone ? 0.0014 : 0.0011;
       if (calembaDustPoints) calembaDustPoints.visible = false;
       if (arreiouInteriorLight) arreiouInteriorLight.intensity = 0;
       refreshAllMaterials();
@@ -1306,8 +1306,8 @@ try {
     else skyTarget.copy(dayCol);
 
     const inCalembaHaze = player.x <= -172 && player.x >= -372 && Math.abs(player.z) <= 130;
-    if (inCalembaHaze) skyTarget.lerp(isNight ? dustHazeNightCol : dustHazeDayCol, ultraMode ? 0.55 : 0.72);
-    scene.fog.density += ((inCalembaHaze ? (ultraMode ? 0.0038 : 0.0055) : baseFogDensity) - scene.fog.density) * 0.04;
+    if (inCalembaHaze) skyTarget.lerp(isNight ? dustHazeNightCol : dustHazeDayCol, ultraMode ? 0.35 : 0.45);
+    scene.fog.density += ((inCalembaHaze ? (ultraMode ? 0.0018 : 0.0024) : baseFogDensity) - scene.fog.density) * 0.04;
     scene.background.lerp(skyTarget, 0.05); scene.fog.color.copy(scene.background);
     hemiLight.intensity += (targetHemi - hemiLight.intensity) * 0.05; sun.intensity += (targetSun - sun.intensity) * 0.05;
     if (ultraMode) {
@@ -1387,7 +1387,7 @@ try {
     const showShop = Boolean(hasJoined && isInsideArreiou && (Math.hypot(player.x - (ARREIOU_CX - 7.5), player.z - (ARREIOU_CZ + 3.6)) < 4.5 || Math.hypot(player.x - (ARREIOU_CX + 6.8), player.z - (ARREIOU_CZ + 2.5)) < 4.5));
     if (showShop !== lastShopVis) { lastShopVis = showShop; document.getElementById('shop-panel').style.display = showShop ? 'flex' : 'none'; }
 
-    const cullDist = ultraMode ? 420 : (isMobilePhone ? 140 : 195);
+    const cullDist = ultraMode ? 450 : (isMobilePhone ? 185 : 250);
 
     traffic.forEach(c => {
       const lx = c.x + c.sinA * 3.8, lz = c.z + c.cosA * 3.8;
