@@ -1,9 +1,10 @@
+html
 <!DOCTYPE html>
 <html lang="pt">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NeoCity 3D — Centro, Centralidade do Kilamba & Calemba 2</title>
+  <title>NeoCity 3D — Bairro, Epic Sana, Kilamba & Calemba 2</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
     body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #090d16; color: #fff; }
@@ -95,7 +96,7 @@
   </style>
 </head>
 <body>
-  <div id="loading-screen"><div style="font-size:32px;">🏙️</div><div style="font-weight:800; color:#00d2d3;">A carregar NeoCity 3D, Centralidade do Kilamba & Calemba 2...</div><div style="font-size:12px; color:#a4b0be;">A preparar os bairros, esquadra, praça informal e paragens</div></div>
+  <div id="loading-screen"><div style="font-size:32px;">🏨🎉</div><div style="font-weight:800; color:#00d2d3;">A carregar NeoCity 3D, Epic Sana, Kilamba & Calemba 2...</div><div style="font-size:12px; color:#a4b0be;">A preparar o bairro, Epic Sana Hospedaria & Salão de Festa</div></div>
   <div id="login-screen">
     <div class="modal-card">
       <div style="font-size:32px; text-align:center;">🏙️🚐</div><h2>NeoCity — Luanda 3D</h2>
@@ -137,7 +138,7 @@
   <div id="player-say-box"><input id="player-say-input" type="text" maxlength="100" placeholder="Escreve o teu comentário..." autocomplete="off" /><button class="npc-send-btn" style="padding:9px 14px;font-size:13px;" onclick="sendPlayerSay()">Mostrar</button><button class="npc-close" onclick="closePlayerSayBox()">✕</button></div>
   <div id="pc-controls"><span><span class="k">WASD</span> Mover</span><span><span class="k">Espaço</span> Saltar</span><span><span class="k">Shift</span> Correr/Nitro</span><span><span class="k">E</span> Conversar</span><span><span class="k">T</span> Comentar</span><span><span class="k">F</span> Carro</span><span>🎮 L3 Mover • R3 Câmara • ✕ Saltar • △ Carro • ◻️ Falar</span></div>
   <div id="mobile-ui"><div id="joystick-zone"><div id="joystick-knob"></div></div><div id="mobile-actions"><div class="m-row"><button class="m-btn" onclick="openPlayerSayBox()">💬</button><button class="m-btn" onclick="toggleCar()">🚗</button><button class="m-btn" id="btn-nitro">⚡</button></div><button class="m-btn" id="btn-jump" style="width:66px; height:66px; font-size:24px;">⬆️</button></div></div>
-  <div id="build-panel"><strong style="color:#00d2d3; font-size:13px;">🏗️ Terreno Disponível</strong><button onclick="buildHere('torre')" style="background:#2e86de;">🏢 Torre Vidro (120kz)</button><button onclick="buildHere('loja')" style="background:#5f27cd;">🏪 Shopping (180kz)</button><button onclick="buildHere('parque')" style="background:#10ac84;">🌳 Parque 3D (80kz)</button></div>
+  <div id="build-panel"><strong style="color:#00d2d3; font-size:13px;">🏗️ Terreno Disponível</strong><button onclick="buildHere('torre')" style="background:#2e86de;">🏡 Vivenda Térrea (120kz)</button><button onclick="buildHere('loja')" style="background:#5f27cd;">🏪 Mini-Mercado Baixo (180kz)</button><button onclick="buildHere('parque')" style="background:#10ac84;">🌳 Parque 3D (80kz)</button></div>
   <div id="shop-panel"><strong style="color:#f5b915; font-size:13.5px;">🛒 Supermercado Arreiou</strong><span style="font-size:11px; color:#c8d6e5;">Tá Barato! Escolhe o que levar:</span><button onclick="buyArreiouItem('pao')" style="background:#d35400;"><span>🥖 Pão Quente (+Veloc.)</span><span>15kz</span></button><button onclick="buyArreiouItem('sumo')" style="background:#10ac84;"><span>🥤 Sumo (+Super Salto)</span><span>25kz</span></button><button onclick="buyArreiouItem('arroz')" style="background:#2e86de;"><span>🍚 Arroz & Feijão</span><span>60kz</span></button><button onclick="buyArreiouItem('cesta')" style="background:#8e44ad;"><span>🛒 Cesta Completa</span><span>100kz</span></button></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -249,13 +250,13 @@ try {
   function mkBox(p, w, h, d, m, x, y, z, c = false, r = false) { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); if (c) o.castShadow = true; if (r) o.receiveShadow = true; p.add(o); return o; }
   function mkTex(w, h, fn) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); return new THREE.CanvasTexture(c); }
   const cachedTex = (k, w, h, fn) => { let t = _texCache.get(k); if (!t) { t = mkTex(w, h, fn); _texCache.set(k, t); } return t; };
-  const mkBldTex = (b, w) => cachedTex(`bld_${b}_${w}`, 128, 256, ctx => { ctx.fillStyle = b; ctx.fillRect(0, 0, 128, 256); ctx.fillStyle = w; for (let y = 14; y < 245; y += 22) for (let x = 10; x < 118; x += 24) ctx.fillRect(x, y, 14, 14); });
-  const glassTex1 = mkBldTex('#1e272e', '#00d2d3'), glassTex2 = mkBldTex('#2f3640', '#feca57'), glassTex3 = mkBldTex('#222f3e', '#70a1ff');
 
   const kilambaWallMat = new THREE.MeshLambertMaterial({ map: mkTex(256, 512, ctx => { ctx.fillStyle = '#f2e8cf'; ctx.fillRect(0, 0, 256, 422); ctx.fillStyle = '#e1b12c'; ctx.fillRect(0, 0, 24, 422); ctx.fillRect(232, 0, 24, 422); ctx.fillStyle = '#5c4033'; ctx.fillRect(0, 422, 256, 90); ctx.fillStyle = '#3d2920'; ctx.fillRect(0, 420, 256, 5); for (let y = 20; y < 420; y += 34) { ctx.fillStyle = 'rgba(0,0,0,0.06)'; ctx.fillRect(24, y, 208, 2); } for (let y = 28; y < 405; y += 34) for (let x = 36; x < 210; x += 34) { ctx.fillStyle = '#2d3436'; ctx.fillRect(x, y, 22, 20); ctx.fillStyle = '#74b9ff'; ctx.fillRect(x + 2, y + 2, 8, 16); ctx.fillRect(x + 12, y + 2, 8, 16); } for (let x = 22; x < 225; x += 38) { ctx.fillStyle = '#2b1d17'; ctx.fillRect(x, 444, 24, 38); ctx.fillStyle = '#485460'; ctx.fillRect(x + 3, 447, 18, 22); } }) });
   const kilambaRoofMat = mkLambert(0xc86d3b), kilambaBalconyMat = mkLambert(0xeab543), kilambaRailMat = mkLambert(0x3b2f2f);
 
   const ARREIOU_CX = -26, ARREIOU_CZ = -26, GRID_CELL = 32;
+  const EPIC_HALL = { minX: 13.4, maxX: 40.6, minZ: -36.6, maxZ: -15.4 };
+  const EPIC_COMPOUND = { minX: 11.5, maxX: 54.0, minZ: -54.0, maxZ: -11.0 };
   const solidBoxes = [], solidCircles = [], staticVehicles = [], calembaMotos = [], boxGrid = new Map(), circleGrid = new Map();
   const gridKey = (cx, cz) => cx * 1000 + cz;
   function addBoxToGrid(b) {
@@ -308,6 +309,227 @@ try {
     const ctM = mkLambert(0xbdc3c7); [-2.2, -3.3].forEach(cx => mkBox(g, 0.75, 0.7, 1.05, ctM, cx, 0.65, 8.1));
     g.position.set(x, 0, z); scene.add(g);
     [{ minX: x-13.3, maxX: x-12.1, minZ: z-10.3, maxZ: z+10.3 }, { minX: x+12.1, maxX: x+13.3, minZ: z-10.3, maxZ: z+10.3 }, { minX: x-13.3, maxX: x+13.3, minZ: z-10.3, maxZ: z-9.1 }, { minX: x-13.3, maxX: x-1.0, minZ: z+9.1, maxZ: z+10.3 }, { minX: x+5.0, maxX: x+13.3, minZ: z+9.1, maxZ: z+10.3 }, { minX: x-5.3, maxX: x-3.7, minZ: z-4.25, maxZ: z+3.25 }, { minX: x+0.7, maxX: x+2.3, minZ: z-4.25, maxZ: z+3.25 }, { minX: x+8.0, maxX: x+11.0, minZ: z-0.75, maxZ: z+5.75 }, { minX: x-9.75, maxX: x-5.25, minZ: z+5.2, maxZ: z+6.8 }, { minX: x-10.5, maxX: x+10.5, minZ: z-9.3, maxZ: z-7.7 }].forEach(pushSolidBox);
+  }
+
+  let epicDoorL = null, epicDoorR = null, epicDoorOpen = 0, epicDiscoBall = null, epicPartyLight = null;
+  const epicDanceTiles = [], epicSpotBeams = [];
+  function createEpicSanaComplex() {
+    const g = new THREE.Group();
+    const hallCX = 27, hallCZ = -26, hallW = 28, hallD = 22, hallH = 7.6;
+    const mStone = mkLambert(0xdcd6c8), mDark = mkLambert(0x1b222c), mGold = mkMat(0xf5b915, { shininess: 90 }), mWarm = mkMat(0xffbe55, { shininess: 70 });
+    const mWhite = mkLambert(0xf5f6fa), mGlass = new THREE.MeshLambertMaterial({ color: 0x81ecec, transparent: true, opacity: 0.42 });
+
+    mkBox(g, 43, 0.14, 43, mkLambert(0x3a322d), 33, 0.07, -32.5, false, true);
+    mkBox(g, 6.2, 0.04, 5.2, mkLambert(0xc0392b), hallCX, 0.15, -13.2);
+
+    const floorTex = mkTex(256, 256, ctx => {
+      ctx.fillStyle = '#1c1824'; ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = 'rgba(245,185,21,0.22)'; ctx.lineWidth = 3;
+      for (let i = 0; i <= 256; i += 64) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(255,255,255,0.04)'; ctx.fillRect(0, 0, 64, 64); ctx.fillRect(128, 128, 64, 64);
+    });
+    floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(5, 4);
+    const hallFloor = new THREE.Mesh(new THREE.PlaneGeometry(hallW - 0.8, hallD - 0.8), new THREE.MeshLambertMaterial({ map: floorTex }));
+    hallFloor.rotation.x = -Math.PI / 2; hallFloor.position.set(hallCX, 0.16, hallCZ); hallFloor.receiveShadow = true; g.add(hallFloor);
+
+    const mWallIn = mkLambert(0x251d33), mWallOut = mkLambert(0xe8dfc8);
+    mkBox(g, 0.65, hallH, hallD, [mWallIn, mWallOut, mStone, mDark, mWallOut, mWallOut], hallCX - hallW / 2 + 0.3, hallH / 2, hallCZ, true, true);
+    mkBox(g, 0.65, hallH, 7.2, [mWallOut, mWallIn, mStone, mDark, mWallOut, mWallOut], hallCX + hallW / 2 - 0.3, hallH / 2, hallCZ - 7.4, true, true);
+    mkBox(g, 0.65, hallH, 9.2, [mWallOut, mWallIn, mStone, mDark, mWallOut, mWallOut], hallCX + hallW / 2 - 0.3, hallH / 2, hallCZ + 6.4, true, true);
+    mkBox(g, 0.65, 2.8, 5.6, [mWallOut, mWallIn, mStone, mDark, mWallOut, mWallOut], hallCX + hallW / 2 - 0.3, 6.2, hallCZ - 1.0, true);
+    mkBox(g, hallW, hallH, 0.65, [mWallOut, mWallOut, mStone, mDark, mWallIn, mWallOut], hallCX, hallH / 2, hallCZ - hallD / 2 + 0.3, true, true);
+    mkBox(g, 11.2, hallH, 0.65, [mWallOut, mWallOut, mStone, mDark, mWallOut, mWallIn], hallCX - 8.4, hallH / 2, hallCZ + hallD / 2 - 0.3, true, true);
+    mkBox(g, 11.2, hallH, 0.65, [mWallOut, mWallOut, mStone, mDark, mWallOut, mWallIn], hallCX + 8.4, hallH / 2, hallCZ + hallD / 2 - 0.3, true, true);
+    mkBox(g, 6.0, 2.9, 0.7, [mGold, mGold, mStone, mDark, mWallOut, mWallIn], hallCX, 6.15, hallCZ + hallD / 2 - 0.3, true);
+    mkBox(g, hallW + 0.6, 0.55, hallD + 0.6, [mStone, mStone, mStone, mWallIn, mStone, mStone], hallCX, hallH + 0.2, hallCZ, true);
+
+    const mkEDoor = dx => { const dg = new THREE.Group(); mkBox(dg, 2.8, 4.4, 0.1, mGlass, 0, 0, 0); mkBox(dg, 0.12, 4.5, 0.14, mGold, -1.4, 0, 0); mkBox(dg, 0.12, 4.5, 0.14, mGold, 1.4, 0, 0); mkBox(dg, 2.9, 0.15, 0.14, mGold, 0, 2.2, 0); dg.position.set(dx, 2.4, hallCZ + hallD / 2 - 0.3); return dg; };
+    epicDoorL = mkEDoor(hallCX - 1.4); epicDoorR = mkEDoor(hallCX + 1.4); g.add(epicDoorL, epicDoorR);
+
+    mkBox(g, 15.6, 0.45, 3.6, mDark, hallCX, 5.1, hallCZ + hallD / 2 + 1.5, true);
+    [-6.6, 6.6].forEach(ox => mkBox(g, 0.42, 5.0, 0.42, mGold, hallCX + ox, 2.5, hallCZ + hallD / 2 + 2.8, true));
+    const entSignTex = mkTex(1024, 256, ctx => {
+      ctx.fillStyle = '#0c1018'; ctx.fillRect(0, 0, 1024, 256);
+      const grd = ctx.createLinearGradient(0, 0, 1024, 0);
+      grd.addColorStop(0, '#c88d12'); grd.addColorStop(0.5, '#ffe066'); grd.addColorStop(1, '#c88d12');
+      ctx.strokeStyle = grd; ctx.lineWidth = 14; ctx.strokeRect(8, 8, 1008, 240);
+      ctx.fillStyle = '#ffe58f'; ctx.font = '900 76px Arial, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('EPIC SANA', 512, 104);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 46px Arial, sans-serif';
+      ctx.fillText('HOSPEDARIA E SALÃO DE FESTA', 512, 178);
+      ctx.fillStyle = '#00d2d3'; ctx.font = 'bold 26px Arial, sans-serif';
+      ctx.fillText('★ ENTRADA PRINCIPAL • SEJA BEM-VINDO ★', 512, 224);
+    });
+    const entSignMat = new THREE.MeshBasicMaterial({ map: entSignTex });
+    mkBox(g, 15.2, 3.3, 0.5, [mGold, mGold, mDark, mDark, entSignMat, mDark], hallCX, 6.7, hallCZ + hallD / 2 + 2.9);
+
+    const towerTex = cachedTex('epic_tower', 256, 512, ctx => {
+      ctx.fillStyle = '#363b42'; ctx.fillRect(0, 0, 256, 512);
+      ctx.fillStyle = '#d4a03e';
+      ctx.fillRect(0, 0, 14, 512); ctx.fillRect(102, 0, 12, 512); ctx.fillRect(242, 0, 14, 512);
+      for (let y = 14; y < 498; y += 26) {
+        ctx.fillStyle = '#181c22'; ctx.fillRect(18, y, 80, 16);
+        ctx.fillStyle = '#ffb84d'; ctx.fillRect(18, y + 12, 80, 5);
+        ctx.fillStyle = '#ffd97d'; ctx.fillRect(118, y, 120, 15);
+        ctx.fillStyle = '#e08e1b'; ctx.fillRect(118, y + 12, 120, 4);
+      }
+    });
+    const towerSideTex = cachedTex('epic_side', 128, 512, ctx => {
+      ctx.fillStyle = '#585f66'; ctx.fillRect(0, 0, 128, 512);
+      for (let y = 14; y < 498; y += 26) {
+        ctx.fillStyle = '#1e242b'; ctx.fillRect(14, y, 100, 16);
+        ctx.fillStyle = '#f8c471'; ctx.fillRect(14, y + 13, 100, 4);
+      }
+    });
+    const tFrontM = new THREE.MeshLambertMaterial({ map: towerTex }), tSideM = new THREE.MeshLambertMaterial({ map: towerSideTex });
+    mkBox(g, 24, 58, 13, [tSideM, tSideM, mDark, mDark, tFrontM, tFrontM], 27, 29, -46, true, true);
+    mkBox(g, 25, 1.4, 14, mWarm, 27, 58.6, -46);
+    const crownTex = mkTex(512, 96, ctx => {
+      ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, 512, 96);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(222, 10, 68, 76);
+      ctx.font = 'bold 34px Arial, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('EPIC SANA', 110, 60); ctx.fillText('LUANDA', 402, 60);
+    });
+    const crownMat = new THREE.MeshBasicMaterial({ map: crownTex });
+    mkBox(g, 22, 3.2, 0.5, [mDark, mDark, mDark, mDark, crownMat, crownMat], 27, 60.4, -39.6);
+
+    const poolDeckX = 47, poolDeckZ = -25.5;
+    mkBox(g, 13, 0.35, 22, mkLambert(0x5d4938), poolDeckX, 0.18, poolDeckZ, false, true);
+    mkBox(g, 7.6, 0.15, 13.6, mkLambert(0xdcdde1), poolDeckX, 0.36, poolDeckZ);
+    const poolWater = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 12.6), new THREE.MeshBasicMaterial({ color: 0x38e8ff }));
+    poolWater.rotation.x = -Math.PI / 2; poolWater.position.set(poolDeckX, 0.45, poolDeckZ); g.add(poolWater);
+    [-19.5, -25.5, -31.5].forEach(lz => {
+      mkBox(g, 1.3, 0.25, 0.65, mWhite, 42.3, 0.55, lz);
+      mkBox(g, 0.45, 0.45, 0.65, mWhite, 41.8, 0.78, lz);
+    });
+    [[-21.5], [-29.5]].forEach(([cz]) => {
+      mkBox(g, 3.0, 0.14, 3.0, mWhite, 51.8, 2.75, cz);
+      [-1.3, 1.3].forEach(ox => [-1.3, 1.3].forEach(oz => mkBox(g, 0.12, 2.5, 0.12, mWhite, 51.8 + ox, 1.5, cz + oz)));
+      mkBox(g, 2.2, 0.38, 2.2, mkLambert(0xeae6df), 51.8, 0.62, cz);
+    });
+    mkBox(g, 13, 0.35, 3.5, mWhite, poolDeckX, 4.2, -14.8);
+    mkBox(g, 0.45, 4.0, 3.5, mWhite, 53.2, 2.1, -14.8);
+
+    mkBox(g, 4.8, 1.2, 1.4, mkLambert(0x5c3d28), hallCX - 9.4, 0.76, hallCZ + 5.5, true);
+    mkBox(g, 5.0, 0.12, 1.6, mGold, hallCX - 9.4, 1.38, hallCZ + 5.5);
+    const recTex = mkTex(256, 96, ctx => { ctx.fillStyle = '#1b1429'; ctx.fillRect(0, 0, 256, 96); ctx.strokeStyle = '#f5b915'; ctx.lineWidth = 4; ctx.strokeRect(4, 4, 248, 88); ctx.fillStyle = '#ffe58f'; ctx.font = 'bold 26px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('HOSPEDARIA', 128, 42); ctx.fillStyle = '#fff'; ctx.font = 'bold 18px Arial, sans-serif'; ctx.fillText('RECEPÇÃO EPIC SANA', 128, 72); });
+    mkBox(g, 4.4, 1.8, 0.18, [mDark, mDark, mDark, mDark, new THREE.MeshBasicMaterial({ map: recTex }), mDark], hallCX - 9.4, 3.2, hallCZ + 3.8);
+
+    mkBox(g, 8.2, 0.65, 3.6, mkLambert(0x111524), hallCX + 1.5, 0.48, hallCZ - 8.5, true);
+    mkBox(g, 3.4, 1.15, 1.2, mkLambert(0x1f2840), hallCX + 1.5, 1.35, hallCZ - 7.8, true);
+    mkBox(g, 1.8, 0.14, 0.8, mkBasic(0x00d2d3), hallCX + 1.5, 1.98, hallCZ - 7.8);
+    [-2.8, 2.8].forEach(sx => { mkBox(g, 1.2, 2.2, 1.0, mDark, hallCX + 1.5 + sx, 1.8, hallCZ - 8.4, true); mkBox(g, 0.8, 0.8, 0.12, mkBasic(0xff4757), hallCX + 1.5 + sx, 2.2, hallCZ - 7.88); });
+    const partyBanTex = mkTex(512, 96, ctx => { ctx.fillStyle = '#2d0b4e'; ctx.fillRect(0, 0, 512, 96); ctx.strokeStyle = '#ff6b81'; ctx.lineWidth = 5; ctx.strokeRect(4, 4, 504, 88); ctx.fillStyle = '#feca57'; ctx.font = 'bold 28px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('SALÃO DE FESTA • EPIC SANA', 256, 44); ctx.fillStyle = '#00d2d3'; ctx.font = 'bold 20px Arial, sans-serif'; ctx.fillText('MÚSICA • DANÇA • CELEBRAR A VIDA', 256, 76); });
+    mkBox(g, 8.2, 1.8, 0.15, [mDark, mDark, mDark, mDark, new THREE.MeshBasicMaterial({ map: partyBanTex }), mDark], hallCX + 1.5, 4.6, hallCZ - 10.2);
+
+    const tilePalette = [0xff4757, 0x00d2d3, 0xfeca57, 0x9b59b6, 0x1dd1a1, 0x3742fa];
+    for (let dx = -3; dx <= 3; dx += 2) for (let dz = -3; dz <= 3; dz += 2) {
+      const mT = new THREE.MeshBasicMaterial({ color: tilePalette[Math.abs(dx + dz) % tilePalette.length] });
+      const tile = mkBox(g, 1.88, 0.06, 1.88, mT, hallCX + 1.5 + dx, 0.20, hallCZ - 0.5 + dz);
+      epicDanceTiles.push({ mat: mT, phase: (dx + 4) * 0.7 + (dz + 4) * 0.5, mesh: tile });
+    }
+
+    epicDiscoBall = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 1), mkMat(0xeef5ff, { shininess: 160 }));
+    epicDiscoBall.position.set(hallCX + 1.5, 6.2, hallCZ - 0.5); g.add(epicDiscoBall);
+    mkBox(g, 0.08, 1.1, 0.08, mGold, hallCX + 1.5, 6.95, hallCZ - 0.5);
+    const beamColors = [0xff4757, 0x00d2d3, 0xfeca57, 0xa55eea];
+    beamColors.forEach((bc, bi) => {
+      const bMat = new THREE.MeshBasicMaterial({ color: bc, transparent: true, opacity: 0.16, depthWrite: false });
+      const beam = new THREE.Mesh(new THREE.ConeGeometry(2.4, 6.2, 8, 1, true), bMat);
+      beam.position.set(hallCX + 1.5 + Math.cos(bi * 1.57) * 2.2, 3.2, hallCZ - 0.5 + Math.sin(bi * 1.57) * 2.2);
+      beam.rotation.z = (bi % 2 === 0 ? 0.24 : -0.24);
+      g.add(beam); epicSpotBeams.push(beam);
+    });
+    epicPartyLight = new THREE.PointLight(0xff6bf2, 1.15, 36);
+    epicPartyLight.position.set(hallCX + 1.5, 5.5, hallCZ - 0.5); g.add(epicPartyLight);
+
+    const bGeo = new THREE.SphereGeometry(0.28, 6, 5), bCols = [0xff4757, 0xfeca57, 0x00d2d3, 0xe84393, 0x1dd1a1];
+    const addBalloonCluster = (bx, bz) => {
+      bCols.forEach((bc, bi) => {
+        const bl = new THREE.Mesh(bGeo, mkMat(bc, { shininess: 90 }));
+        bl.position.set(bx + Math.cos(bi * 1.25) * 0.35, 3.2 + (bi % 2) * 0.35, bz + Math.sin(bi * 1.25) * 0.35);
+        bl.scale.set(0.95, 1.15, 0.95); g.add(bl);
+      });
+    };
+    [[hallCX - 11.5, hallCZ - 8.5], [hallCX + 11.5, hallCZ - 8.5], [hallCX - 11.5, hallCZ + 8.5], [hallCX + 11.5, hallCZ + 8.5]].forEach(p => addBalloonCluster(p[0], p[1]));
+
+    const tTopGeo = new THREE.CylinderGeometry(1.35, 1.35, 0.12, 12), tBaseGeo = new THREE.CylinderGeometry(0.25, 0.45, 0.85, 8);
+    [[hallCX - 8.2, hallCZ - 2.5], [hallCX - 8.2, hallCZ - 7.5], [hallCX + 9.2, hallCZ + 4.5], [hallCX + 9.2, hallCZ - 5.5]].forEach(([tx, tz]) => {
+      const tb = new THREE.Mesh(tTopGeo, mWhite), bs = new THREE.Mesh(tBaseGeo, mGold);
+      tb.position.set(tx, 1.05, tz); bs.position.set(tx, 0.58, tz);
+      const cp = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.36, 6), mGold); cp.position.set(tx, 1.25, tz);
+      g.add(tb, bs, cp);
+      [[-1.6, 0], [1.6, 0], [0, -1.6], [0, 1.6]].forEach(([cx, cz]) => mkBox(g, 0.48, 0.52, 0.48, mkLambert(0x8e44ad), tx + cx, 0.42, tz + cz));
+      pushSolidCircle({ x: tx, z: tz, r: 1.55 });
+    });
+
+    mkBox(g, 1.3, 1.2, 6.2, mkLambert(0x3b1f47), hallCX + 12.2, 0.76, hallCZ + 2.0, true);
+    mkBox(g, 1.45, 0.12, 6.4, mGold, hallCX + 12.2, 1.40, hallCZ + 2.0);
+    [0, 1.2, 2.4].forEach((bz, bi) => mkBox(g, 0.25, 0.52, 0.25, mkMat([0xe74c3c, 0x1dd1a1, 0xfeca57][bi], { shininess: 100 }), hallCX + 12.2, 1.68, hallCZ + 0.6 + bz));
+
+    scene.add(g);
+
+    [
+      { minX: hallCX - hallW / 2 - 0.2, maxX: hallCX - hallW / 2 + 0.8, minZ: hallCZ - hallD / 2, maxZ: hallCZ + hallD / 2 },
+      { minX: hallCX + hallW / 2 - 0.8, maxX: hallCX + hallW / 2 + 0.2, minZ: hallCZ - hallD / 2, maxZ: hallCZ - 3.8 },
+      { minX: hallCX + hallW / 2 - 0.8, maxX: hallCX + hallW / 2 + 0.2, minZ: hallCZ + 1.8, maxZ: hallCZ + hallD / 2 },
+      { minX: hallCX - hallW / 2, maxX: hallCX + hallW / 2, minZ: hallCZ - hallD / 2 - 0.2, maxZ: hallCZ - hallD / 2 + 0.8 },
+      { minX: hallCX - hallW / 2, maxX: hallCX - 2.9, minZ: hallCZ + hallD / 2 - 0.8, maxZ: hallCZ + hallD / 2 + 0.2 },
+      { minX: hallCX + 2.9, maxX: hallCX + hallW / 2, minZ: hallCZ + hallD / 2 - 0.8, maxZ: hallCZ + hallD / 2 + 0.2 },
+      { minX: 15, maxX: 39, minZ: -52.5, maxZ: -39.5 },
+      { minX: hallCX - 11.9, maxX: hallCX - 6.9, minZ: hallCZ + 4.6, maxZ: hallCZ + 6.4 },
+      { minX: hallCX - 2.6, maxX: hallCX + 5.6, minZ: hallCZ - 10.3, maxZ: hallCZ - 6.7 },
+      { minX: hallCX + 11.4, maxX: hallCX + 13.0, minZ: hallCZ - 1.2, maxZ: hallCZ + 5.2 },
+      { minX: poolDeckX - 3.6, maxX: poolDeckX + 3.6, minZ: poolDeckZ - 6.5, maxZ: poolDeckZ + 6.5 },
+      { minX: 52.8, maxX: 53.7, minZ: -16.6, maxZ: -13.0 }
+    ].forEach(pushSolidBox);
+  }
+  createEpicSanaComplex();
+
+  function createLowHouse(x, z, variant = 0) {
+    const g = new THREE.Group();
+    const palettes = [
+      { wall: 0xf7f1e3, roof: 0xb33939, trim: 0xd1ccc0 },
+      { wall: 0xf8e6c8, roof: 0xcd6133, trim: 0x84817a },
+      { wall: 0xdff9fb, roof: 0x227093, trim: 0x95afc0 },
+      { wall: 0xffeaa7, roof: 0xa04000, trim: 0xd35400 },
+      { wall: 0xf5cd79, roof: 0x784212, trim: 0x596275 },
+      { wall: 0xe8f5e9, roof: 0x218c74, trim: 0xbdc3c7 }
+    ];
+    const pal = palettes[Math.abs(variant) % palettes.length];
+    const w = 13 + (variant % 3) * 1.6, d = 10 + ((variant + 1) % 3) * 1.4, h = 3.6 + (variant % 2) * 0.4;
+    const rotY = (Math.floor(variant) % 4) * (Math.PI / 2);
+    const mW = mkLambert(pal.wall), mR = mkLambert(pal.roof), mT = mkLambert(pal.trim), mWin = mkMat(0x2c3e50, { shininess: 90 }), mDr = mkLambert(0x5c3d28);
+
+    mkBox(g, w + 5.5, 0.12, d + 5.5, mkLambert(0x95a5a6), 0, 0.06, 0, false, true);
+    mkBox(g, w, h, d, mW, 0, h / 2, 0, true, true);
+    mkBox(g, w + 1.2, 0.45, d + 1.2, mR, 0, h + 0.22, 0, true);
+    mkBox(g, w - 1.4, 0.85, d - 1.4, mR, 0, h + 0.82, 0, true);
+    mkBox(g, 2.8, 0.35, 2.2, mR, 0, h - 0.1, d / 2 + 1.1, true);
+    [-1.1, 1.1].forEach(px => mkBox(g, 0.22, h - 0.2, 0.22, mT, px, (h - 0.2) / 2, d / 2 + 1.9));
+    mkBox(g, 1.4, 2.4, 0.16, mDr, 0, 1.2, d / 2 + 0.06);
+    [-w * 0.3, w * 0.3].forEach(wx => {
+      mkBox(g, 1.8, 1.3, 0.16, mWin, wx, 1.9, d / 2 + 0.06);
+      mkBox(g, 1.8, 1.3, 0.16, mWin, wx, 1.9, -d / 2 - 0.06);
+    });
+    mkBox(g, w + 5.4, 0.95, 0.3, mT, 0, 0.48, -d / 2 - 2.5);
+    mkBox(g, 0.3, 0.95, d + 5.2, mT, -w / 2 - 2.5, 0.48, 0);
+    mkBox(g, 0.3, 0.95, d + 5.2, mT, w / 2 + 2.5, 0.48, 0);
+
+    g.position.set(x, 0, z); g.rotation.y = rotY; scene.add(g);
+    const sw = Math.abs(Math.sin(rotY)) > 0.707;
+    addSolidBox(x, z, sw ? d + 0.5 : w + 0.5, sw ? w + 0.5 : d + 0.5);
+  }
+
+  function createLowShop(x, z) {
+    const g = new THREE.Group(), w = 16, d = 14, h = 4.4;
+    mkBox(g, w + 4, 0.14, d + 4, mkLambert(0xb2bec3), 0, 0.07, 0, false, true);
+    mkBox(g, w, h, d, mkLambert(0xf5f6fa), 0, h / 2, 0, true, true);
+    mkBox(g, w + 0.8, 0.5, d + 0.8, mkLambert(0x5f27cd), 0, h + 0.25, 0, true);
+    mkBox(g, 10, 2.4, 0.2, mkMat(0x81ecec, { shininess: 110 }), 0, 1.5, d / 2 + 0.05);
+    mkBox(g, 12, 1.2, 0.3, mkLambert(0x5f27cd), 0, 3.6, d / 2 + 0.15);
+    g.position.set(x, 0, z); scene.add(g);
+    addSolidBox(x, z, w, d);
   }
 
   function resolveCircleAABB(x, z, r, box) {
@@ -413,13 +635,19 @@ try {
   const fw = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.9, isMobilePhone ? 10 : 18), mkMat(0x00d2d3, { shininess: 100 })); fw.position.set(22, 0.55, 22); scene.add(fw);
   pushSolidCircle({ x: 22, z: 22, r: 4.5 });
 
-  const createSkyscraper = (x, z, w, h, d, tex) => { addSolidBox(x, z, w, d); return mkBox(scene, w, h, d, new THREE.MeshLambertMaterial({ map: tex }), x, h / 2, z, true, true); };
-  [[28,-28,20,58,18,glassTex2],[-28,28,18,38,20,glassTex3],[44,44,22,66,22,glassTex1],[-95,-28,20,50,20,glassTex2],[95,-28,18,40,22,glassTex3],[-95,28,22,54,18,glassTex1],[95,32,20,46,20,glassTex2],[-30,-95,20,48,20,glassTex1],[30,-95,22,64,20,glassTex3],[-95,-95,20,44,18,glassTex2],[95,-95,22,58,20,glassTex1],[-95,95,22,52,20,glassTex3],[95,95,20,48,22,glassTex2],[-160,-30,20,56,20,glassTex1],[-160,30,20,42,22,glassTex2],[-160,-95,22,60,18,glassTex3],[-160,95,18,46,20,glassTex1],[30,-160,22,50,20,glassTex2],[-30,-160,20,62,22,glassTex1],[95,-160,20,44,20,glassTex3],[-95,-160,22,54,18,glassTex2],[-30,160,20,48,20,glassTex3],[95,160,22,56,20,glassTex1]].forEach(b => createSkyscraper(...b));
+  [
+    [-28,28,0],[44,44,1],[-44,44,2],[-95,-28,3],[95,-28,4],[-95,28,5],[95,32,0],
+    [-30,-95,1],[30,-95,2],[-95,-95,3],[95,-95,4],[-95,95,5],[95,95,0],
+    [-160,-30,1],[-160,30,2],[-160,-95,3],[-160,95,4],[30,-160,5],[-30,-160,0],
+    [95,-160,1],[-95,-160,2],[-30,160,3],[95,160,4],[30,160,5],[-95,160,0],
+    [-160,160,1],[-160,-160,2],[160,-30,3],[160,30,4],[160,-95,5],[160,-160,0],
+    [-44,-44,1],[-110,-44,2],[-110,44,3],[110,-44,4],[110,44,5],[-44,-110,0],[44,-110,1]
+  ].forEach(h => createLowHouse(h[0], h[1], h[2]));
 
   const trunkMat = mkLambert(0x6d4c41), leafMat1 = mkLambert(0x10ac84), leafMat2 = mkLambert(0x1dd1a1);
   const trunkGeo = new THREE.CylinderGeometry(0.32, 0.42, 2.4, isMobilePhone ? 5 : 8), leafGeo1 = new THREE.SphereGeometry(1.8, isMobilePhone ? 6 : 10, isMobilePhone ? 5 : 9), leafGeo2 = new THREE.SphereGeometry(1.3, isMobilePhone ? 6 : 9, isMobilePhone ? 5 : 9);
   function createTree(x, z) { const g = new THREE.Group(), tr = new THREE.Mesh(trunkGeo, trunkMat); tr.position.y = 1.2; const l1 = new THREE.Mesh(leafGeo1, leafMat1); l1.position.y = 3.2; const l2 = new THREE.Mesh(leafGeo2, leafMat2); l2.position.y = 4.3; tr.castShadow = l1.castShadow = true; g.add(tr, l1, l2); g.position.set(x, 0, z); scene.add(g); pushSolidCircle({ x, z, r: 0.55 }); }
-  [[-12,12],[45,-14],[-45,14],[14,45],[-14,-45],[-78,-78],[78,-78],[-78,78],[78,78],[-145,14],[-145,-14]].forEach(t => createTree(t[0], t[1]));
+  [[-12,12],[46,14],[-45,14],[14,45],[-14,-45],[-78,-78],[78,-78],[-78,78],[78,78],[-145,14],[-145,-14]].forEach(t => createTree(t[0], t[1]));
 
   const balconyGeo = new THREE.BoxGeometry(2.3, 2.2, 3.6), railGeo = new THREE.BoxGeometry(1.4, 0.9, 2.8), kilBalconies = [], kilRails = [];
   function createKilambaBuilding(x, z, floors, parkSideDir) {
@@ -516,7 +744,7 @@ try {
 
   const plots = [{ x: 25, z: 92, built: false }, { x: -25, z: 92, built: false }, { x: 92, z: -92, built: false }, { x: -92, z: -92, built: false }, { x: 245, z: -160, built: false }, { x: 335, z: 160, built: false }, { x: -245, z: 42, built: false }];
   plots.forEach(p => { p.pad = mkBox(scene, 18, 0.2, 18, mkLambert(0x00d2d3), p.x, 0.1, p.z); });
-  function applyPlotBuild(idx, type) { const p = plots[idx]; if (!p || p.built) return; p.built = true; p.pad.visible = false; if (type === 'torre') createSkyscraper(p.x, p.z, 16, 58, 16, glassTex1); else if (type === 'loja') createSkyscraper(p.x, p.z, 18, 22, 18, glassTex2); else { createTree(p.x - 4, p.z - 4); createTree(p.x + 4, p.z + 4); } }
+  function applyPlotBuild(idx, type) { const p = plots[idx]; if (!p || p.built) return; p.built = true; p.pad.visible = false; if (type === 'torre') createLowHouse(p.x, p.z, idx + 2); else if (type === 'loja') createLowShop(p.x, p.z); else { createTree(p.x - 4, p.z - 4); createTree(p.x + 4, p.z + 4); } }
 
   let calembaDustPoints = null, calembaDustSpeeds = null;
   const calembaHouseTex = (wallHex, rawBlock = false) => cachedTex(`ch_${wallHex}_${rawBlock?1:0}`, 128, 128, ctx => { ctx.fillStyle = wallHex; ctx.fillRect(0, 0, 128, 128); if (rawBlock) { ctx.strokeStyle = 'rgba(40,40,40,0.28)'; ctx.lineWidth = 1.5; for (let y = 0; y < 128; y += 16) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(128, y); ctx.stroke(); for (let x = (y % 32 === 0 ? 0 : 14); x < 128; x += 28) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 16); ctx.stroke(); } } } const grad = ctx.createLinearGradient(0, 84, 0, 128); grad.addColorStop(0, 'rgba(58,42,26,0)'); grad.addColorStop(1, 'rgba(48,34,20,0.68)'); ctx.fillStyle = grad; ctx.fillRect(0, 84, 128, 44); ctx.fillStyle = 'rgba(50,40,30,0.25)'; ctx.fillRect(16, 66, 18, 28); ctx.fillRect(92, 66, 18, 32); ctx.strokeStyle = 'rgba(30,25,20,0.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(42, 18); ctx.lineTo(46, 36); ctx.lineTo(40, 52); ctx.stroke(); ctx.fillStyle = '#4e342e'; ctx.fillRect(52, 56, 24, 60); ctx.fillStyle = '#7f8c8d'; ctx.fillRect(54, 58, 20, 12); ctx.fillStyle = '#1e272e'; ctx.fillRect(14, 42, 24, 24); ctx.fillRect(90, 42, 24, 24); ctx.fillStyle = '#485460'; ctx.fillRect(17, 45, 18, 18); ctx.fillRect(93, 45, 18, 18); });
@@ -573,7 +801,7 @@ try {
     calembaDustPoints = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xd9a773, size: isMobilePhone ? 0.6 : 0.45, transparent: true, opacity: 0.55, depthWrite: false })); calembaDustPoints.frustumCulled = false; calembaDustPoints.visible = false; scene.add(calembaDustPoints);
   }
   createCalembaNeighborhood();
-   const MARKET_CX = -245, MARKET_CZ = 162.5;
+  const MARKET_CX = -245, MARKET_CZ = 162.5;
   function createCalembaInformalMarket() {
     const g = new THREE.Group();
     const marketFloorTex = mkTex(256, 256, ctx => { ctx.fillStyle = '#5c554c'; ctx.fillRect(0, 0, 256, 256); for (let i = 0; i < 1800; i++) { const px = ((Math.sin(i * 19.7) * 43758.5) % 1 + 1) % 1 * 256, py = ((Math.sin(i * 67.3) * 43758.5) % 1 + 1) % 1 * 256; ctx.fillStyle = i % 5 === 0 ? 'rgba(180,140,100,0.22)' : (i % 4 === 0 ? 'rgba(30,28,25,0.34)' : (i % 13 === 0 ? 'rgba(235,235,235,0.28)' : 'rgba(105,94,82,0.25)')); ctx.fillRect(px, py, 2 + (i % 4), 2 + ((i * 2) % 3)); } ctx.fillStyle = 'rgba(42,38,34,0.35)'; ctx.fillRect(0, 60, 256, 18); ctx.fillRect(90, 0, 22, 256); });
@@ -804,7 +1032,7 @@ try {
 
   const drivableCars = [{ name: 'Carro Desportivo', mesh: createCar3D(0xff4757), x: 5, z: 14, angle: 0, speed: 0, hw: 1.15, hl: 2.3 }, { name: 'Candongueiro', mesh: createCandongueiro3D(), x: -16, z: -8, angle: Math.PI / 2, speed: 0, hw: 1.12, hl: 2.55 }, { name: 'Candongueiro', mesh: createCandongueiro3D(), x: 10, z: 26, angle: 0, speed: 0, hw: 1.12, hl: 2.55 }, { name: 'Candongueiro Kilamba', mesh: createCandongueiro3D(), x: 205, z: 12, angle: 0, speed: 0, hw: 1.12, hl: 2.55 }, { name: 'Carro Desportivo', mesh: createCar3D(0xfeca57), x: 294, z: -14, angle: Math.PI / 2, speed: 0, hw: 1.15, hl: 2.3 }, { name: 'Candongueiro Calemba 2', mesh: createCandongueiro3D(), x: -288, z: -12, angle: Math.PI, speed: 0, hw: 1.12, hl: 2.55 }];
   drivableCars.forEach(c => { c.cosA = Math.cos(c.angle); c.sinA = Math.sin(c.angle); c.mesh.position.set(c.x, 0, c.z); c.mesh.rotation.y = c.angle; });
-  const traffic = [{ mesh: createCandongueiro3D(), x: -3.5, z: -180, vz: 0.45, vx: 0, angle: 0, hw: 1.12, hl: 2.55 }, { mesh: createCandongueiro3D(), x: 3.5, z: 190, vz: -0.44, vx: 0, angle: Math.PI, hw: 1.12, hl: 2.55 }, { mesh: createCandongueiro3D(), x: -240, z: 3.5, vz: 0, vx: 0.46, angle: Math.PI / 2, hw: 1.12, hl: 2.55 }, { mesh: createCandongueiro3D(), x: 280, z: -3.5, vz: 0, vx: -0.46, angle: -Math.PI / 2, hw: 1.12, hl: 2.55 }, { mesh: createCar3D(0xfeca57), x: 61.5, z: -120, vz: 0.48, vx: 0, angle: 0, hw: 1.15, hl: 2.3 }, { mesh: createCar3D(0xffffff), x: 196.5, z: -80, vz: 0.45, vx: 0, angle: 0, hw: 1.15, hl: 2.3 }, { create: false, mesh: createCandongueiro3D(), x: 293.5, z: 120, vz: -0.42, vx: 0, angle: Math.PI, hw: 1.12, hl: 2.55 }, { mesh: createCandongueiro3D(), x: -298.5, z: -115, vz: 0.44, vx: 0, angle: 0, hw: 1.12, hl: 2.55 }, { mesh: createCar3D(0xffffff), x: -291.5, z: 115, vz: -0.46, vx: 0, angle: Math.PI, hw: 1.15, hl: 2.3 }];
+  const traffic = [{ mesh: createCandongueiro3D(), x: -3.5, z: -180, vz: 0.45, vx: 0, angle: 0, hw: 1.12, hl: 2.55 }, { mesh: createCandongueiro3D(), x: 3.5, z: 190, vz: -0.44, vx: 0, angle: Math.PI, hw: 1.12, hl: 2.55 }, { mesh: createCandongueiro3D(), x: -240, z: 3.5, vz: 0, vx: 0.46, angle: Math.PI / 2, hw: 1.12, hl: 2.55 }, { mesh: createCandongueiro3D(), x: 280, z: -3.5, vz: 0, vx: -0.46, angle: -Math.PI / 2, hw: 1.12, hl: 2.55 }, { mesh: createCar3D(0xfeca57), x: 61.5, z: -120, vz: 0.48, vx: 0, angle: 0, hw: 1.15, hl: 2.3 }, { mesh: createCar3D(0xffffff), x: 196.5, z: -80, vz: 0.45, vx: 0, angle: 0, hw: 1.15, hl: 2.3 }, { mesh: createCandongueiro3D(), x: 293.5, z: 120, vz: -0.42, vx: 0, angle: Math.PI, hw: 1.12, hl: 2.55 }, { mesh: createCandongueiro3D(), x: -298.5, z: -115, vz: 0.44, vx: 0, angle: 0, hw: 1.12, hl: 2.55 }, { mesh: createCar3D(0xffffff), x: -291.5, z: 115, vz: -0.46, vx: 0, angle: Math.PI, hw: 1.15, hl: 2.3 }];
   traffic.forEach(c => { c.cosA = Math.cos(c.angle); c.sinA = Math.sin(c.angle); c.mesh.rotation.y = c.angle; });
   [{ x: 146, z: 120.2, angle: Math.PI / 2 }, { x: 176, z: 120.2, angle: -Math.PI / 2 }, { x: 190.8, z: 97, angle: 0 }].forEach(p => { const pc = createPoliciaNacional3D(); pc.position.set(p.x, 0, p.z); pc.rotation.y = p.angle; pc.scale.set(0.92, 0.92, 0.92); pushStaticVehicle(p.x, p.z, p.angle, 1.10, 2.65); });
 
@@ -833,6 +1061,12 @@ try {
   policePatrol.mesh.position.set(policePatrol.x, 0, policePatrol.z); policePatrol.mesh.rotation.y = policePatrol.angle;
 
   const bots = [
+    { name: 'Rececionista Cláudia', role: 'Receção — Epic Sana Hospedaria', rewarded: false, stationary: true, fixedAngle: 0, indoorEpic: true, mesh: createHuman(0xf5b915, 0xa5694f, 0x151517, 0xf5b915, 0x1b1429, { gender: 'female', style: 'casual', hairStyle: 'puff' }), x: 17.6, z: -19.2, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Bem-vindo ao Epic Sana — Hospedaria e Salão de Festa! Queres reservar um quarto ou curtir a festa?', options: [{ label: '🏨 Check-in na Hospedaria (30kz • Energia Total)', next: 'checkin' }, { label: '🎉 Trabalhar como promotor da festa (+25kz)', next: 'promo' }] }, checkin: { text: 'Suite preparada com vista para a piscina! Aproveita a festa!', buy: { cost: 30, msg: '🏨 Descansaste na Suite Epic Sana! +Velocidade e +Salto por 30s!', speedMs: 30000, jumpMs: 30000 }, options: [{ label: 'Obrigado!', next: 'start' }] }, promo: { text: 'Excelente! Ajudaste a receber os convidados. Toma 25kz!', reward: 25, options: [{ label: 'Valeu!', next: 'start' }] } } },
+    { name: 'DJ Kuduro', role: 'DJ — Salão de Festa Epic Sana', rewarded: false, stationary: true, fixedAngle: 0, indoorEpic: true, isDJ: true, shoutLines: ['🎧 A festa tá no auge no Epic Sana!', '🔥 Mão no ar pessoal!'], mesh: createHuman(0x9b59b6, 0x9c5527, 0x151517, 0x00d2d3, 0x111111), x: 28.5, z: -34.8, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Yoooo! Bem-vindo ao Salão de Festa do Epic Sana! Que som queres na pista?', options: [{ label: '🔥 Toca um Kuduro pesado!', next: 'kuduro' }, { label: '💃 Toca Semba & Kizomba!', next: 'semba' }] }, kuduro: { text: 'Aumenta o grave! Toda a gente na pista LED agora! 🎉', options: [{ label: 'Tá bater!', next: 'start' }] }, semba: { text: 'Aquele Semba clássico para dançar até amanhecer no Epic Sana! 🎶', options: [{ label: 'Show!', next: 'start' }] } } },
+    { name: 'Barman Félix', role: 'Bar VIP — Salão de Festa', rewarded: false, stationary: true, fixedAngle: -Math.PI / 2, indoorEpic: true, mesh: createHuman(0x111111, 0x8d5524, 0x151517, 0xfeca57, 0x1e272e), x: 37.8, z: -24.0, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Boa festa! O Bar VIP do Epic Sana tem bebidas frescas para aguentares a pista toda!', options: [{ label: '🍹 Sumo Tropical VIP (15kz • +Velocidade)', next: 'drink1' }, { label: '🥂 Brinde Festivo (25kz • +Super Salto)', next: 'drink2' }] }, drink1: { text: 'Sai um tropical gelado!', buy: { cost: 15, msg: '🍹 Sumo Tropical VIP! +Velocidade por 20s!', speedMs: 20000 }, options: [{ label: 'Obrigado!', next: 'start' }] }, drink2: { text: 'Um brinde à grande festa do Epic Sana!', buy: { cost: 25, msg: '🥂 Brinde VIP! +Super Salto por 20s!', jumpMs: 20000 }, options: [{ label: 'Saúde!', next: 'start' }] } } },
+    { name: 'Convidado Yuri', role: 'Convidado na Festa', rewarded: false, stationary: true, indoorEpic: true, isPartyDancer: true, shoutLines: ['🎉 Que festa incrível no Epic Sana!', '🕺 A pista LED tá pegar fogo!'], mesh: createHuman(0x00d2d3, 0xb86b35, 0x151517, 0xfeca57, 0x1e272e), x: 26.8, z: -25.2, vx: 0, vz: 0, cycle: 0.4, dialogue: { start: { text: 'Esta festa no Epic Sana tá demais! Ainda bem que este é o prédio mais bonito do bairro!', options: [{ label: 'Bora dançar!', next: 'dance' }] }, dance: { text: 'Mexe o pé na pista iluminada! 🎉', options: [{ label: 'Simbora!', next: 'start' }] } } },
+    { name: 'Convidada Vanessa', role: 'Convidada na Festa', rewarded: false, stationary: true, indoorEpic: true, isPartyDancer: true, shoutLines: ['💃 Adoro o Salão de Festa do Epic Sana!', '✨ Já viste a piscina lá fora?'], mesh: createHuman(0xe84393, 0xc66f34, 0x151517, 0xff6b81, 0x1c2a44, { gender: 'female', style: 'casual', hairStyle: 'braids', hasBag: false }), x: 30.2, z: -26.8, vx: 0, vz: 0, cycle: 1.9, dialogue: { start: { text: 'O salão de festa e a piscina do Epic Sana são top! Toma 10kz para brindares no bar!', options: [{ label: '🥂 Aceitar brinde (+10kz)', next: 'gift' }] }, gift: { text: 'Aproveita a noite no Epic Sana!', reward: 10, options: [{ label: 'Obrigado!', next: 'start' }] } } },
+    { name: 'Convidado Mauro', role: 'Convidado na Festa', rewarded: false, stationary: true, indoorEpic: true, isPartyDancer: true, shoutLines: ['🎶 Kuduro no Epic Sana!', '🥳 Feliz festa a todos!'], mesh: createHuman(0xfeca57, 0x9c5527, 0x151517, 0x00c8ff, 0x111111), x: 28.4, z: -28.6, vx: 0, vz: 0, cycle: 3.1, dialogue: { start: { text: 'O bairro todo aqui à volta é tranquilo com casas baixas, e a festa rola toda aqui no Epic Sana!', options: [{ label: 'Verdade!', next: 'ok' }] }, ok: { text: 'Bora aproveitar a música do DJ Kuduro!', options: [{ label: 'Fechado!', next: 'start' }] } } },
     { name: 'Agente Divaldo', role: 'Sentinela da Esquadra', rewarded: false, stationary: true, fixedAngle: 0, isEsquadraGuard: true, guardType: 'sentinela', homeX: 151.5, homeY: 0.72, homeZ: 108.6, approachCooldownUntil: 0, mesh: createHuman(0x74b9ff, 0x9c5527, 0x111820, 0x111820, 0x11161f), x: 151.5, z: 108.6, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Alto! Porque está a circular aqui junto à Esquadra? Quer alguma coisa?', options: [{ label: 'Estou só de passagem pelo passeio.', next: 'passar' }, { label: 'Quero denunciar marginais em Calemba 2!', next: 'denuncia' }, { label: 'Preciso de informações.', next: 'info' }] }, passar: { text: 'Certo, cidadão. Pode continuar o seu caminho, mas mantenha a ordem!', options: [{ label: 'Obrigado, agente!', next: 'start' }] }, denuncia: { text: 'Boa atitude! A nossa viatura patrulha a cidade e prende todo marginal na estrada! Toma 15kz pelo apoio cívico.', reward: 15, options: [{ label: 'Valeu!', next: 'start' }] }, info: { text: 'Esta é a Esquadra da Polícia Nacional no Kilamba. As viaturas estão aqui no passeio prontas a sair!', options: [{ label: 'Entendido!', next: 'start' }] } } },
     { name: 'Agente Bento', role: 'Polícia da Esquadra', rewarded: false, stationary: true, fixedAngle: 0, isEsquadraGuard: true, guardType: 'approach', homeX: 160, homeY: 0.16, homeZ: 113.5, approachCooldownUntil: 0, approaching: false, mesh: createHuman(0x142746, 0x8d5524, 0x111820, 0x111820, 0x182338), x: 160, z: 113.5, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Boa tarde! Porque está a circular aqui na frente da Esquadra? Precisa de alguma coisa?', options: [{ label: 'Só estou a passear pela zona.', next: 'passar' }, { label: 'Vim ver as viaturas e pedir ajuda.', next: 'ajuda' }] }, passar: { text: 'Tudo bem, cidadão. Pode seguir viagem com tranquilidade!', options: [{ label: 'Obrigado!', next: 'start' }] }, ajuda: { text: 'Se algum marginal te incomodar em Calemba 2, corre para a estrada que a nossa viatura prende-o na hora!', options: [{ label: 'Ótima dica!', next: 'start' }] } } },
     { name: 'Agente Domingas', role: 'Polícia de Ronda', rewarded: false, stationary: true, fixedAngle: 0, isEsquadraGuard: true, guardType: 'approach', homeX: 172, homeY: 0.16, homeZ: 115.2, approachCooldownUntil: 0, approaching: false, mesh: createHuman(0x142746, 0xa5694f, 0x111820, 0x111820, 0x182338, { gender: 'female', hairStyle: 'puff' }), x: 172, z: 115.2, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Olá cidadão! Porque está a circular aqui perto das viaturas no passeio? Quer alguma coisa?', options: [{ label: 'Estou só a olhar a Esquadra.', next: 'olhar' }, { label: 'Quero ajudar a manter a segurança (+10kz)', next: 'coop' }] }, olhar: { text: 'Está muito bem. Respeite as viaturas estacionadas no passeio e tenha um bom dia!', options: [{ label: 'Bom trabalho!', next: 'start' }] }, coop: { text: 'Obrigada pela colaboração com a Polícia Nacional! Toma 10kz.', reward: 10, options: [{ label: 'Obrigado!', next: 'start' }] } } },
@@ -840,18 +1074,18 @@ try {
     { name: 'Juca', role: 'Lotador — Kilamba', rewarded: false, stationary: true, fixedAngle: 0, isLotador: true, shoutLines: ['📣 KILAMBA! KILAMBA!', '🚐 Centralidade do Kilamba — Entra!'], mesh: createHuman(0x2f3640, 0xa5694f, 0x151517, 0xfeca57), x: -20.5, z: 9.5, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Kilamba! Kilamba! Centralidade do Kilamba direto! Só falta um lugar, sobe já!', options: [{ label: '🚐 Apanhar Candongueiro para Kilamba (20kz)', next: 'ride_kilamba' }, { label: 'Quanto tempo demora?', next: 'time' }] }, ride_kilamba: { text: 'Bora!', ride: { x: 245, z: 10.6, zone: 'Centralidade do Kilamba', cost: 20 } }, time: { text: 'Num instante pela avenida principal! Só 20kz a corrida.', options: [{ label: 'Fixe!', next: 'start' }] } } },
     { name: 'Puto Zéca', role: 'Lotador — Paragem Calemba 2', rewarded: false, stationary: true, fixedAngle: 0, isLotador: true, shoutLines: ['📣 CENTRO / KILAMBA!', '🚐 Paragem Calemba 2 — Sobe!'], mesh: createHuman(0x576574, 0x9c5527, 0x151517, 0x1dd1a1), x: -234.5, z: 9.5, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Centro! Arreiou! Kilamba! Sobe já para sair de Calemba 2!', options: [{ label: '🚐 Ir para o Centro / Arreiou (20kz)', next: 'ride_centro' }, { label: '🚐 Ir direto para o Kilamba (20kz)', next: 'ride_kilamba' }] }, ride_centro: { text: 'Centro!', ride: { x: -24, z: 10.6, zone: 'Centro', cost: 20 } }, ride_kilamba: { text: 'Kilamba!', ride: { x: 245, z: 10.6, zone: 'Centralidade do Kilamba', cost: 20 } } } },
     { name: 'Tchissola', role: 'Lotador — Paragem Kilamba', rewarded: false, stationary: true, fixedAngle: 0, isLotador: true, shoutLines: ['📣 CENTRO / CALEMBA 2!', '🚐 Paragem Kilamba — Entra!'], mesh: createHuman(0x222f3e, 0xb86b35, 0x151517, 0xff9f43), x: 242.5, z: 9.5, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Centro! Arreiou! Calemba 2! O Candongueiro do Kilamba já vai arrancar!', options: [{ label: '🚐 Ir para o Centro / Arreiou (20kz)', next: 'ride_centro' }, { label: '🚐 Ir para Calemba 2 (20kz)', next: 'ride_calemba' }] }, ride_centro: { text: 'Centro!', ride: { x: -24, z: 10.6, zone: 'Centro', cost: 20 } }, ride_calemba: { text: 'Calemba 2!', ride: { x: -232, z: 10.6, zone: 'Calemba 2', cost: 20 } } } },
-    { name: 'Jandira', role: 'Passageira na Paragem', rewarded: false, stationary: true, fixedAngle: Math.PI, mesh: createHuman(0xff4757, 0xa5694f, 0x151517, 0xff4757, 0x1c2a44, { gender: 'female', style: 'casual', hairStyle: 'braids', hasBag: true }), x: -23.5, z: 11.4, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Estou aqui na paragem à espera de ir para Calemba 2. Cuidado com os marginais lá!', options: [{ label: 'Há marginais em Calemba 2?', next: 'mov' }, { label: 'Boa viagem, Jandira!', next: 'bye' }] }, mov: { text: 'Sim! Mas se a Polícia Nacional os apanhar na estrada são logo presos!', options: [{ label: 'Obrigada!', next: 'start' }] }, bye: { text: 'Obrigada! Toma 10kz de boa sorte!', reward: 10, options: [{ label: 'Valeu!', next: 'start' }] } } },
+    { name: 'Jandira', role: 'Passageira na Paragem', rewarded: false, stationary: true, fixedAngle: Math.PI, mesh: createHuman(0xff4757, 0xa5694f, 0x151517, 0xff4757, 0x1c2a44, { gender: 'female', style: 'casual', hairStyle: 'braids', hasBag: true }), x: -23.5, z: 11.4, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Estou aqui na paragem à espera de ir para Calemba 2. Já foste à festa no Epic Sana?', options: [{ label: 'Há marginais em Calemba 2?', next: 'mov' }, { label: 'Boa viagem, Jandira!', next: 'bye' }] }, mov: { text: 'Sim! Mas se a Polícia Nacional os apanhar na estrada são logo presos!', options: [{ label: 'Obrigada!', next: 'start' }] }, bye: { text: 'Obrigada! Toma 10kz de boa sorte!', reward: 10, options: [{ label: 'Valeu!', next: 'start' }] } } },
     { name: 'Lúcia', role: 'Passageira em Calemba 2', rewarded: false, stationary: true, fixedAngle: Math.PI, mesh: createHuman(0xff6b81, 0x9c5527, 0x151517, 0xff6b81, 0x1c2a44, { gender: 'female', style: 'casual', hairStyle: 'puff', hasBag: true }), x: -229.5, z: 11.4, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Ai, tanta poeira e ainda por cima marginais nos arredores de Calemba 2!', options: [{ label: 'Vou ter cuidado!', next: 'pao' }] }, pao: { text: 'Se correres para a estrada e a Polícia Nacional passar, ela prende logo o marginal!', options: [{ label: 'Boa dica!', next: 'start' }] } } },
     { name: 'Márcia', role: 'Passageira no Kilamba', rewarded: false, stationary: true, fixedAngle: Math.PI, mesh: createHuman(0x00d2d3, 0xc66f34, 0x151517, 0x00d2d3, 0x1c2a44, { gender: 'female', style: 'pano', hairStyle: 'lenco' }), x: 247.5, z: 11.4, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Olá! Aqui na Paragem do Kilamba é bem seguro e organizado. Vais para o Centro?', options: [{ label: 'Adorei o teu pano!', next: 'style' }] }, style: { text: 'Obrigada! Gosto muito de vestir roupas tradicionais com cor!', options: [{ label: 'Está linda!', next: 'start' }] } } },
     { name: 'Dona Esperança', role: 'Caixa do Arreiou', rewarded: false, stationary: true, fixedAngle: Math.PI, mesh: createHuman(0xf5b915, 0x9c5527, 0x151517, 0xf5b915, 0x1c2a44, { gender: 'female', style: 'pano', hairStyle: 'lenco' }), x: ARREIOU_CX - 7.5, z: ARREIOU_CZ + 7.4, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Bem-vindo ao Supermercado Arreiou! Aqui tá barato! Queres ajudar na loja?', options: [{ label: 'Quero ajudar a organizar prateleiras (+25kz)', next: 'work' }, { label: 'O que tem na promoção hoje?', next: 'promo' }] }, work: { text: 'Muito obrigada! Arrumaste tudo num instante. Toma 25kz!', reward: 25, options: [{ label: 'Obrigado!', next: 'start' }] }, promo: { text: 'Pão quente na padaria, sumo gelado e cestas na caixa!', options: [{ label: 'Vou já ver!', next: 'start' }] } } },
     { name: 'Zé', role: 'Cliente no Arreiou', rewarded: false, indoorArreiou: true, mesh: createHuman(0x2e86de, 0xb86b35, 0x151517, 0x2e86de), x: ARREIOU_CX - 1.5, z: ARREIOU_CZ - 1.0, vx: 0.02, vz: 0.03, cycle: 0, dialogue: { start: { text: 'Vim buscar arroz, sumo e pão quente aqui no Arreiou!', options: [{ label: 'Onde ficam as bebidas?', next: 'drinks' }] }, drinks: { text: 'Nos frigoríficos ali no fundo do corredor!', options: [{ label: 'Valeu!', next: 'start' }] } } },
     { name: 'Tia Rosa', role: 'Vendedora em Calemba 2', rewarded: false, calembaBot: true, mesh: createHuman(0xe84393, 0x9c5527, 0x151517, 0xe84393, 0x1c2a44, { gender: 'female', style: 'pano', hairStyle: 'lenco' }), x: -244, z: -12, vx: 0.03, vz: 0.02, cycle: 0, dialogue: { start: { text: 'Muita poeira hoje em Calemba 2! Logo ali na rua de cima fica a Praça Informal!', options: [{ label: 'Onde fica a Praça?', next: 'praca' }, { label: 'Ajudar na cantina (+15kz)', next: 'help' }] }, praca: { text: 'Atravessa a estrada de cima (Z=130)! Tem zungueiras com banheiras na cabeça!', options: [{ label: 'Vou já lá!', next: 'start' }] }, help: { text: 'Obrigada! Toma 15kz — e cuidado com os marginais!', reward: 15, options: [{ label: 'Obrigado!', next: 'start' }] } } },
     { name: 'Kito', role: 'Morador de Calemba 2', rewarded: false, calembaBot: true, mesh: createHuman(0xf39c12, 0xc66f34, 0x151517, 0xf39c12), x: -290, z: 14, vx: -0.03, vz: 0.03, cycle: 0, dialogue: { start: { text: 'Cuidado nos becos de Calemba 2, anda aí pessoal a assaltar!', options: [{ label: 'Como me salvo?', next: 'luanda' }] }, luanda: { text: 'Corre com Shift/⚡ ou vai para a estrada para a Polícia Nacional os prender!', options: [{ label: 'Entendido!', next: 'start' }] } } },
-    { name: 'Mateus', role: 'Cliente do Arreiou', rewarded: false, mesh: createHuman(0xff4757, 0xb86b35, 0x151517, 0xff4757), x: -20, z: -11, vx: 0.04, vz: 0.02, cycle: 0, dialogue: { start: { text: 'Atravessa a rua e tens os lotadores para Calemba 2 e Kilamba!', options: [{ label: 'Dar cumprimento (+15kz)', next: 'gift' }] }, gift: { text: 'Boa energia! Toma 15kz para gastares no Arreiou ou na Praça.', reward: 15, options: [{ label: 'Obrigado!', next: 'start' }] } } },
-    { name: 'Kiara', role: 'Moradora', rewarded: false, mesh: createHuman(0x5f27cd, 0xc66f34, 0x151517, 0x5f27cd, 0x1c2a44, { gender: 'female', style: 'casual', hairStyle: 'braids', hasBag: true }), x: -12, z: 14, vx: -0.04, vz: 0.04, cycle: 0, dialogue: { start: { text: 'Olá! Já foste à Praça Informal de Calemba 2?', options: [{ label: 'Como construo?', next: 'build' }] }, build: { text: 'Procura os quadrados azuis brilhantes no chão!', options: [{ label: 'Boa dica!', next: 'start' }] } } },
-    { name: 'Tio Pedro', role: 'Motorista de Folga', rewarded: false, mesh: createHuman(0xffa502, 0xd48b57, 0x4b4e53, 0xffa502), x: 14, z: 22, vx: 0.03, vz: -0.04, cycle: 0, dialogue: { start: { text: 'Boas! Podes conduzir um Candongueiro com F ou 🚗!', options: [{ label: 'Onde fica o Kilamba?', next: 'kilamba' }] }, kilamba: { text: 'Para Leste é o Kilamba e para Oeste é Calemba 2 + Praça Informal!', options: [{ label: 'Voltar', next: 'start' }] } } },
+    { name: 'Mateus', role: 'Vizinho do Bairro', rewarded: false, mesh: createHuman(0xff4757, 0xb86b35, 0x151517, 0xff4757), x: -20, z: -11, vx: 0.04, vz: 0.02, cycle: 0, dialogue: { start: { text: 'O nosso bairro tá tranquilo com as casas baixas, e ali em frente fica o Epic Sana com festa!', options: [{ label: 'Dar cumprimento (+15kz)', next: 'gift' }] }, gift: { text: 'Boa energia! Toma 15kz para gastares no Epic Sana ou no Arreiou.', reward: 15, options: [{ label: 'Obrigado!', next: 'start' }] } } },
+    { name: 'Kiara', role: 'Moradora do Bairro', rewarded: false, mesh: createHuman(0x5f27cd, 0xc66f34, 0x151517, 0x5f27cd, 0x1c2a44, { gender: 'female', style: 'casual', hairStyle: 'braids', hasBag: true }), x: -12, z: 14, vx: -0.04, vz: 0.04, cycle: 0, dialogue: { start: { text: 'Olá! Já entraste no Salão de Festa do Epic Sana atravessando a estrada?', options: [{ label: 'Como construo?', next: 'build' }] }, build: { text: 'Procura os quadrados azuis brilhantes para fazeres a tua vivenda térrea!', options: [{ label: 'Boa dica!', next: 'start' }] } } },
+    { name: 'Tio Pedro', role: 'Motorista de Folga', rewarded: false, mesh: createHuman(0xffa502, 0xd48b57, 0x4b4e53, 0xffa502), x: 14, z: 22, vx: 0.03, vz: -0.04, cycle: 0, dialogue: { start: { text: 'Boas! Podes conduzir um Candongueiro com F ou 🚗!', options: [{ label: 'Onde fica o Epic Sana?', next: 'epic' }] }, epic: { text: 'Mesmo aqui em frente, do outro lado da avenida! Único prédio daqui e com piscina e salão de festa!', options: [{ label: 'Voltar', next: 'start' }] } } },
     { name: 'Dona Júlia', role: 'Moradora do Kilamba', rewarded: false, mesh: createHuman(0xeab543, 0x9c5527, 0x151517, 0xeab543, 0x1c2a44, { gender: 'female', style: 'pano', hairStyle: 'puff' }), x: 245, z: 28, vx: 0.02, vz: 0.03, cycle: 0, dialogue: { start: { text: 'Bem-vindo à Centralidade do Kilamba!', options: [{ label: 'Os prédios são lindos!', next: 'predios' }] }, predios: { text: 'Verdade! Toma 10kz pelo carinho!', reward: 10, options: [{ label: 'Obrigado!', next: 'start' }] } } },
-    { name: 'Beto', role: 'Jovem do Kilamba', rewarded: false, mesh: createHuman(0x2e86de, 0xc66f34, 0x151517, 0x2e86de), x: 245, z: -26, vx: -0.03, vz: 0.03, cycle: 0, dialogue: { start: { text: 'Saudações do Kilamba! Estás a curtir o passeio?', options: [{ label: 'Sim, é gigante!', next: 'gigante' }] }, gigante: { text: 'Daqui até Calemba 2 e à Praça Informal é muita vida!', options: [{ label: 'Voltar', next: 'start' }] } } },
+    { name: 'Beto', role: 'Jovem do Kilamba', rewarded: false, mesh: createHuman(0x2e86de, 0xc66f34, 0x151517, 0x2e86de), x: 245, z: -26, vx: -0.03, vz: 0.03, cycle: 0, dialogue: { start: { text: 'Saudações do Kilamba! Estás a curtir o passeio?', options: [{ label: 'Sim, é gigante!', next: 'gigante' }] }, gigante: { text: 'Daqui até ao bairro do Epic Sana e Calemba 2 é muita vida!', options: [{ label: 'Voltar', next: 'start' }] } } },
     { name: 'Nádia', role: 'Arquiteta', rewarded: false, mesh: createHuman(0x1dd1a1, 0xd48b57, 0x2d1e17, 0x1dd1a1, 0x1c2a44, { gender: 'female', style: 'casual', hairStyle: 'braids', hasBag: true }), x: 335, z: 30, vx: -0.03, vz: -0.02, cycle: 0, dialogue: { start: { text: 'Oi! Estou a vistoriar os blocos do Kilamba.', options: [{ label: 'Está igualzinha a Luanda!', next: 'thanks' }] }, thanks: { text: 'Obrigada! Toma 10kz pelo apoio!', reward: 10, options: [{ label: 'Valeu!', next: 'start' }] } } },
     { name: 'Mama Domingas', role: 'Zungueira — Água & Fruta', rewarded: false, marketZungueira: true, steadyHand: true, shoutLines: ['💧 Água fresca, água geladinha!', '🍍 Ananás e manga na banheira!'], mesh: createHuman(0xdff9fb, 0x9c5527, 0x151517, 0x2ecc71, 0x1e3799, { gender: 'female', style: 'casual', hairStyle: 'lenco', hasBag: true, basinColor: 0x2ecc71, basinGoods: 'water' }), x: MARKET_CX - 2, z: MARKET_CZ - 8, vx: 0.04, vz: 0.02, cycle: 0, dialogue: { start: { text: 'Olá freguês! Água fresca bem geladinha e ananás docinho direto da banheira!', options: [{ label: '💧 Comprar Água Fresca (5kz • +Super Salto)', next: 'buy_water' }, { label: '🍍 Comprar Ananás (15kz • +Velocidade)', next: 'buy_fruit' }] }, buy_water: { text: 'Toma lá bem fresquinha!', buy: { cost: 5, msg: '💧 Água Fresca! +Super Salto por 20s!', jumpMs: 20000 }, options: [{ label: 'Obrigado!', next: 'start' }] }, buy_fruit: { text: 'Tá docinho que nem mel!', buy: { cost: 15, msg: '🍍 Ananás fresco! +Velocidade por 20s!', speedMs: 20000 }, options: [{ label: 'Obrigado!', next: 'start' }] } } },
     { name: 'Tia Conceição', role: 'Zungueira — Banana & Pão', rewarded: false, marketZungueira: true, steadyHand: false, shoutLines: ['🍌 Banana madura, banana pão!', '🥖 Pão quentinho na banheira!'], mesh: createHuman(0x2980b9, 0x8d5524, 0x151517, 0xe67e22, 0x2c3e50, { gender: 'female', style: 'pano', hairStyle: 'lenco', hasBag: true, basinColor: 0xe67e22, basinGoods: 'bread' }), x: MARKET_CX - 16, z: MARKET_CZ - 5, vx: -0.03, vz: 0.035, cycle: 0, dialogue: { start: { text: 'Freguês! Banana madura e pão fresco na banheira! Tá barato na Praça!', options: [{ label: '🍌 Comprar Banana & Pão (10kz • +Velocidade)', next: 'buy_banana' }] }, buy_banana: { text: 'Serve-te, meu filho!', buy: { cost: 10, msg: '🍌 Banana & Pão! +Velocidade por 18s!', speedMs: 18000 }, options: [{ label: 'Valeu!', next: 'start' }] } } },
@@ -879,10 +1113,11 @@ try {
   ];
   marginais.forEach(m => m.mesh.position.set(m.x, 0, m.z));
 
-  const lotadorCallsEl = document.getElementById('lotador-calls'), lotadorCallElems = new Map(), zungaCallElems = new Map();
+  const lotadorCallsEl = document.getElementById('lotador-calls'), lotadorCallElems = new Map(), zungaCallElems = new Map(), partyCallElems = new Map();
   bots.forEach((b, idx) => {
     if (b.isLotador) { const btn = document.createElement('button'); btn.className = 'lotador-shout'; btn.style.display = 'none'; btn.onclick = () => { if (hasJoined && !player.currentCar) openChat(b); }; lotadorCallsEl.appendChild(btn); lotadorCallElems.set(idx, btn); }
     if (b.marketZungueira && b.shoutLines) { const dv = document.createElement('div'); dv.className = 'zunga-shout'; dv.style.display = 'none'; lotadorCallsEl.appendChild(dv); zungaCallElems.set(b, dv); }
+    if ((b.isPartyDancer || b.isDJ) && b.shoutLines) { const dv = document.createElement('div'); dv.className = 'zunga-shout'; dv.style.background = 'rgba(142,68,173,0.95)'; dv.style.display = 'none'; lotadorCallsEl.appendChild(dv); partyCallElems.set(b, dv); }
   });
   ambientZungueiras.forEach(z => { const dv = document.createElement('div'); dv.className = 'zunga-shout'; dv.style.display = 'none'; lotadorCallsEl.appendChild(dv); zungaCallElems.set(z, dv); });
   const marginalCallElems = marginais.map(() => { const d = document.createElement('div'); d.className = 'marginal-shout'; d.style.display = 'none'; lotadorCallsEl.appendChild(d); return d; });
@@ -975,8 +1210,12 @@ try {
   }
   window.addEventListener('pagehide', sendExitLog); window.addEventListener('beforeunload', sendExitLog);
 
+  const getGroundY = (px, pz) => ((px > ARREIOU_CX - 12.6 && px < ARREIOU_CX + 12.6 && pz > ARREIOU_CZ - 9.6 && pz < ARREIOU_CZ + 9.6) || (px > EPIC_HALL.minX && px < EPIC_HALL.maxX && pz > EPIC_HALL.minZ && pz < EPIC_HALL.maxZ)) ? 0.16 : 0;
+
   function detectZone(px, pz) {
     if (px > ARREIOU_CX - 12.6 && px < ARREIOU_CX + 12.6 && pz > ARREIOU_CZ - 9.6 && pz < ARREIOU_CZ + 9.6) return 'Supermercado Arreiou';
+    if (px > EPIC_HALL.minX && px < EPIC_HALL.maxX && pz > EPIC_HALL.minZ && pz < EPIC_HALL.maxZ) return 'Epic Sana — Salão de Festa';
+    if (px >= EPIC_COMPOUND.minX && px <= EPIC_COMPOUND.maxX && pz >= EPIC_COMPOUND.minZ && pz <= EPIC_COMPOUND.maxZ) return 'Epic Sana Hospedaria';
     if (px >= 136 && px <= 194 && pz >= 78 && pz <= 124) return 'Esquadra da Polícia Nacional';
     if (px >= -292 && px <= -198 && pz >= 134 && pz <= 190) return 'Praça de Calemba 2';
     if (px >= 172 && Math.abs(pz) <= 135) return 'Centralidade do Kilamba';
@@ -990,7 +1229,7 @@ try {
     if (bp._avatar) { myAvatar = { ...myAvatar, ...bp._avatar }; localStorage.setItem('neocity_player_gender', myAvatar.gender); localStorage.setItem('neocity_player_skin', String(myAvatar.skin)); localStorage.setItem('neocity_player_shirt', String(myAvatar.shirt)); rebuildPlayerAvatar(); }
     savedBuiltPlots = {}; Object.keys(bp).forEach(k => { if (k !== '_avatar') { savedBuiltPlots[k] = bp[k]; applyPlotBuild(parseInt(k, 10), bp[k]); } });
     const sp = applySolidCollisions(player.x, player.z, 0.55); player.x = sp.x; player.z = sp.z;
-    player.y = (player.x > ARREIOU_CX - 12.6 && player.x < ARREIOU_CX + 12.6 && player.z > ARREIOU_CZ - 9.6 && player.z < ARREIOU_CZ + 9.6) ? 0.16 : 0;
+    player.y = getGroundY(player.x, player.z);
     player.mesh.position.set(player.x, player.y, player.z);
     savedRewardedBots = d.rewarded_bots || {}; bots.forEach(b => { if (savedRewardedBots[b.name]) b.rewarded = true; });
   }
@@ -1093,10 +1332,10 @@ try {
     chatHistory.push({ from: 'player', text: opt.label });
     const nn = activeChatBot.dialogue[opt.next];
     if (nn) {
-      if (nn.ride) { const r = nn.ride; if (player.money < r.cost) { chatHistory.push({ from: 'npc', text: `Não tens ${r.cost}kz! Vai trabalhar no Arreiou ou na Praça para juntar.` }); currentOptions = [{ label: 'Voltar', next: 'start' }]; renderChatBubble(); return; } player.money -= r.cost; player.x = r.x; player.z = r.z; player.y = 0; player.vy = 0; player.mesh.position.set(player.x, player.y, player.z); window.closeChat(); savePlayerProgress(); showToast(`🚐 Viagem de Candongueiro concluída! Chegaste a ${r.zone}!`); return; }
+      if (nn.ride) { const r = nn.ride; if (player.money < r.cost) { chatHistory.push({ from: 'npc', text: `Não tens ${r.cost}kz! Vai trabalhar no Arreiou, Epic Sana ou na Praça para juntar.` }); currentOptions = [{ label: 'Voltar', next: 'start' }]; renderChatBubble(); return; } player.money -= r.cost; player.x = r.x; player.z = r.z; player.y = 0; player.vy = 0; player.mesh.position.set(player.x, player.y, player.z); window.closeChat(); savePlayerProgress(); showToast(`🚐 Viagem de Candongueiro concluída! Chegaste a ${r.zone}!`); return; }
       if (nn.buy) {
         const b = nn.buy;
-        if (player.money < b.cost) { chatHistory.push({ from: 'npc', text: `Não tens ${b.cost}kz agora, freguês! Ajuda a Vó Isabel ou a Dona Esperança!` }); currentOptions = [{ label: 'Voltar', next: 'start' }]; renderChatBubble(); return; }
+        if (player.money < b.cost) { chatHistory.push({ from: 'npc', text: `Não tens ${b.cost}kz agora, amigo! Ajuda na Receção do Epic Sana, na Praça ou no Arreiou!` }); currentOptions = [{ label: 'Voltar', next: 'start' }]; renderChatBubble(); return; }
         player.money -= b.cost;
         if (b.speedMs) speedBuffUntil = Math.max(speedBuffUntil, Date.now()) + b.speedMs;
         if (b.jumpMs) jumpBuffUntil = Math.max(jumpBuffUntil, Date.now()) + b.jumpMs;
@@ -1111,13 +1350,14 @@ try {
   function getSmartReply(bot, msg) {
     const m = msg.toLowerCase();
     if (/(ol[aá]|oi\b|boas|bom dia|boa tarde|boa noite|e a[ií])/.test(m)) return `Olá, ${myName || 'amigo'}! Tudo fixe por aí? Eu sou ${bot.name}.`;
-    if (/(esquadra|pol[ií]cia|viatura|prender|preso)/.test(m)) return 'A Esquadra da Polícia Nacional fica aqui no Kilamba com as viaturas no passeio e agentes em serviço!';
+    if (/(epic|sana|hosped|festa|sal[aã]o|piscina|dj)/.test(m)) return 'O Epic Sana Hospedaria e Salão de Festa é o único prédio aqui no bairro de NeoCity — tem pista de dança, DJ, bar VIP e piscina!';
+    if (/(esquadra|pol[ií]cia|viatura|prender|preso)/.test(m)) return 'A Esquadra da Polícia Nacional fica no Kilamba com as viaturas no passeio e agentes em serviço!';
     if (/(pra[cç]a|mercado|zunga|banheira|bacia|quitand)/.test(m)) return 'A Praça Informal de Calemba 2 tá cheia de vida! Tem zungueiras com banheiras na cabeça, bancas no chão e guarda-sóis!';
     if (/(marginal|bandido|ladr[aã]o|faca|assalt)/.test(m)) return 'Nos arredores de Calemba 2 há marginais — mas se pisarem a estrada a Polícia Nacional prende-os!';
     if (/(mota|kawisiki|kupapata|mototax)/.test(m)) return 'As motas de três rodas andam a carregar bidons pelas estradas de Calemba 2 — não fiques à frente delas senão levas xingamento!';
     if (/(paragem|lotador|subir|embarcar)/.test(m)) return 'As paragens têm candongueiros sempre prontos para Calemba 2, Centro e Kilamba por 20kz!';
     if (/(arreiou|p[aã]o|loja|comprar|barato|supermercado)/.test(m)) return 'O Supermercado Arreiou tá aberto! Entra pelas portas de vidro para comprar pão quente e sumo!';
-    return ['Haha, tens razão! Esta cidade está cada vez mais vasta.', 'Já passaste pela Esquadra da Polícia Nacional?', 'Boa conversa! Se precisares de algo, estou por aqui.', 'NeoCity, Calemba 2 e Kilamba nunca param!'][Math.floor(Math.random() * 4)];
+    return ['Haha, tens razão! Este bairro de casas baixas com o Epic Sana ao centro está lindo!', 'Já foste dançar no Salão de Festa do Epic Sana?', 'Boa conversa! Se precisares de algo, estou por aqui.', 'NeoCity, Calemba 2 e Kilamba nunca param!'][Math.floor(Math.random() * 4)];
   }
   window.sendCustomChat = () => { const inp = document.getElementById('chat-input'); if (!inp || !activeChatBot) return; const t = inp.value.trim(); if (!t) return; chatHistory.push({ from: 'player', text: t }); chatHistory.push({ from: 'npc', text: getSmartReply(activeChatBot, t) }); renderChatBubble(true); };
   function renderPromptBubble(bot) { const sk = `prompt:${bot.name}`; if (lastBubbleState === sk) return; lastBubbleState = sk; bubbleEl.innerHTML = `<button class="npc-prompt" onclick="openNearbyChat()">💬 <strong>${esc(bot.name)}</strong> <span>• Conversar <span class="k" style="font-size:10px;">E / ◻️</span></span></button>`; }
@@ -1142,7 +1382,7 @@ try {
   const btnNitro = document.getElementById('btn-nitro');
   btnNitro.addEventListener('touchstart', e => { e.preventDefault(); mobileNitro = true; btnNitro.classList.add('active'); });
   btnNitro.addEventListener('touchend', () => { mobileNitro = false; btnNitro.classList.remove('active'); });
-  document.getElementById('btn-jump').addEventListener('touchstart', e => { e.preventDefault(); const gy = (player.x > ARREIOU_CX - 12.6 && player.x < ARREIOU_CX + 12.6 && player.z > ARREIOU_CZ - 9.6 && player.z < ARREIOU_CZ + 9.6) ? 0.16 : 0; if (hasJoined && !player.currentCar && player.y <= gy + 0.01) player.vy = Date.now() < jumpBuffUntil ? 0.48 : 0.32; });
+  document.getElementById('btn-jump').addEventListener('touchstart', e => { e.preventDefault(); const gy = getGroundY(player.x, player.z); if (hasJoined && !player.currentCar && player.y <= gy + 0.01) player.vy = Date.now() < jumpBuffUntil ? 0.48 : 0.32; });
   window.addEventListener('mousedown', e => { if (e.target === renderer.domElement) { isDragging = true; prevMouse = { x: e.clientX, y: e.clientY }; } });
   window.addEventListener('mouseup', () => { isDragging = false; });
   window.addEventListener('mousemove', e => { if (!isDragging) return; camYaw -= (e.clientX - prevMouse.x) * 0.006; camPitch = Math.max(0.08, Math.min(1.1, camPitch + (e.clientY - prevMouse.y) * 0.004)); prevMouse = { x: e.clientX, y: e.clientY }; });
@@ -1152,7 +1392,7 @@ try {
     if (k === 'f') window.toggleCar();
     if (k === 'e') { if (activeChatBot) window.closeChat(); else if (nearbyBot) openChat(nearbyBot); }
     if (k === 't') { e.preventDefault(); window.openPlayerSayBox(); }
-    const gy = (player.x > ARREIOU_CX - 12.6 && player.x < ARREIOU_CX + 12.6 && player.z > ARREIOU_CZ - 9.6 && player.z < ARREIOU_CZ + 9.6) ? 0.16 : 0;
+    const gy = getGroundY(player.x, player.z);
     if (e.code === 'Space' && !player.currentCar && player.y <= gy + 0.01) player.vy = Date.now() < jumpBuffUntil ? 0.48 : 0.32;
   });
   window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
@@ -1177,7 +1417,7 @@ try {
     else gpNitro = btn(4) || btn(5) || val(7) > 0.25 || btn(10);
     const pA = jp(0), pB = jp(1), pX = jp(2), pY = jp(3);
     if (hasJoined) {
-      const gy = (player.x > ARREIOU_CX - 12.6 && player.x < ARREIOU_CX + 12.6 && player.z > ARREIOU_CZ - 9.6 && player.z < ARREIOU_CZ + 9.6) ? 0.16 : 0;
+      const gy = getGroundY(player.x, player.z);
       if (pA && !player.currentCar && player.y <= gy + 0.01) player.vy = hasJumpBuff ? 0.48 : 0.32;
       if (pY) window.toggleCar();
       if (pX) { if (activeChatBot && currentOptions.length) window.selectChatOption(0); else if (nearbyBot && !activeChatBot) openChat(nearbyBot); }
@@ -1201,12 +1441,15 @@ try {
   };
 
   let nearPlotIndex = -1;
-  window.buildHere = type => { const costs = { torre: 120, loja: 180, parque: 80 }; if (nearPlotIndex < 0 || plots[nearPlotIndex].built) return; if (player.money < costs[type]) { showToast('Dinheiro insuficiente!'); return; } player.money -= costs[type]; savedBuiltPlots[nearPlotIndex] = type; applyPlotBuild(nearPlotIndex, type); savePlayerProgress(); showToast('🏗️ Edifício 3D construído e salvo!'); };
+  window.buildHere = type => { const costs = { torre: 120, loja: 180, parque: 80 }; if (nearPlotIndex < 0 || plots[nearPlotIndex].built) return; if (player.money < costs[type]) { showToast('Dinheiro insuficiente!'); return; } player.money -= costs[type]; savedBuiltPlots[nearPlotIndex] = type; applyPlotBuild(nearPlotIndex, type); savePlayerProgress(); showToast('🏡 Construção 3D concluída e salva!'); };
 
   let gameTime = 12.0, lastFrameTime = performance.now(), lastZone = 'Centro', frameCount = 0;
   let lastMoneyUi = -1, lastBuffText = '', lastTimeText = '', lastShopVis = false, lastBuildVis = false;
   const dayCol = new THREE.Color(0x74b9ff), duskCol = new THREE.Color(0xe17055), nightCol = new THREE.Color(0x090d16), dustHazeDayCol = new THREE.Color(0xc49a74), dustHazeNightCol = new THREE.Color(0x1f1914), skyTarget = new THREE.Color(0x74b9ff);
-  const projVec = new THREE.Vector3(), camTargetVec = new THREE.Vector3(), arreiouOuterCarBox = { minX: ARREIOU_CX - 13.5, maxX: ARREIOU_CX + 13.5, minZ: ARREIOU_CZ - 10.5, maxZ: ARREIOU_CZ + 10.5 };
+  const projVec = new THREE.Vector3(), camTargetVec = new THREE.Vector3();
+  const arreiouOuterCarBox = { minX: ARREIOU_CX - 13.5, maxX: ARREIOU_CX + 13.5, minZ: ARREIOU_CZ - 10.5, maxZ: ARREIOU_CZ + 10.5 };
+  const epicOuterCarBox = { minX: 12.6, maxX: 41.4, minZ: -53.2, maxZ: -14.6 };
+  const epicPoolCarBox = { minX: 40.5, maxX: 54.0, minZ: -37.2, maxZ: -13.6 };
 
   function refreshAllMaterials() {
     scene.traverse(obj => {
@@ -1263,8 +1506,10 @@ try {
         const bx = x + sinA * s, bz = z + cosA * s;
         const res = applySolidCollisions(bx, bz, rad, { skipCar: car, returnHit: true });
         if (res.hit) { x += res.x - bx; z += res.z - bz; anyHit = true; }
-        const ab = resolveCircleAABB(x + sinA * s, z + cosA * s, rad, arreiouOuterCarBox);
-        if (ab.x !== x + sinA * s || ab.z !== z + cosA * s) { x += ab.x - (x + sinA * s); z += ab.z - (z + cosA * s); anyHit = true; }
+        for (const box of [arreiouOuterCarBox, epicOuterCarBox, epicPoolCarBox]) {
+          const ab = resolveCircleAABB(x + sinA * s, z + cosA * s, rad, box);
+          if (ab.x !== x + sinA * s || ab.z !== z + cosA * s) { x += ab.x - (x + sinA * s); z += ab.z - (z + cosA * s); anyHit = true; }
+        }
       }
     }
     return { x, z, hit: anyHit };
@@ -1356,7 +1601,7 @@ try {
         player.x = safeIdle.x; player.z = safeIdle.z;
         player.mesh.userData.legL.rotation.x = 0; player.mesh.userData.legR.rotation.x = 0; player.mesh.userData.armL.rotation.x = 0; player.mesh.userData.armR.rotation.x = 0;
       }
-      const gY = (player.x > ARREIOU_CX - 12.6 && player.x < ARREIOU_CX + 12.6 && player.z > ARREIOU_CZ - 9.6 && player.z < ARREIOU_CZ + 9.6) ? 0.16 : 0;
+      const gY = getGroundY(player.x, player.z);
       player.y += player.vy * step60; if (player.y > gY) player.vy -= 0.018 * step60; else { player.y = gY; player.vy = 0; }
       player.mesh.position.set(player.x, player.y, player.z);
     }
@@ -1367,18 +1612,45 @@ try {
       arreiouDoorL.position.x = 0.5 - doorOpenFactor * 2.65; arreiouDoorR.position.x = 3.5 + doorOpenFactor * 2.65;
     }
 
+    if (epicDoorL && epicDoorR) {
+      const dEpicDoor = Math.hypot(player.x - 27, player.z - (-15));
+      epicDoorOpen += ((dEpicDoor < 7.5 ? 1 : 0) - epicDoorOpen) * 0.12;
+      epicDoorL.position.x = 25.6 - epicDoorOpen * 2.55; epicDoorR.position.x = 28.4 + epicDoorOpen * 2.55;
+    }
+
+    if (epicDiscoBall && Math.abs(player.x - 27) < 70 && Math.abs(player.z - (-26)) < 70) {
+      epicDiscoBall.rotation.y += 0.03 * step60;
+      const partyT = nowPerf * 0.0022;
+      for (let i = 0; i < epicDanceTiles.length; i++) {
+        const dt = epicDanceTiles[i];
+        dt.mat.color.setHSL(((partyT * 0.25) + dt.phase * 0.15) % 1, 0.92, 0.56);
+      }
+      for (let i = 0; i < epicSpotBeams.length; i++) {
+        const bm = epicSpotBeams[i];
+        bm.rotation.y += 0.025 * step60 * (i % 2 === 0 ? 1 : -1);
+        bm.material.opacity = 0.10 + 0.10 * Math.abs(Math.sin(partyT * 2 + i));
+      }
+      if (epicPartyLight) {
+        epicPartyLight.color.setHSL((partyT * 0.35) % 1, 0.95, 0.60);
+        epicPartyLight.intensity = (player.x > EPIC_HALL.minX && player.x < EPIC_HALL.maxX && player.z > EPIC_HALL.minZ && player.z < EPIC_HALL.maxZ) ? 1.85 : 0.8;
+      }
+    }
+
     const isInsideArreiou = !player.currentCar && player.x > ARREIOU_CX - 12.6 && player.x < ARREIOU_CX + 12.6 && player.z > ARREIOU_CZ - 9.6 && player.z < ARREIOU_CZ + 9.6;
-    const currentZone = isInsideArreiou ? 'Supermercado Arreiou' : detectZone(player.x, player.z);
+    const isInsideEpicHall = !player.currentCar && player.x > EPIC_HALL.minX && player.x < EPIC_HALL.maxX && player.z > EPIC_HALL.minZ && player.z < EPIC_HALL.maxZ;
+    const currentZone = isInsideArreiou ? 'Supermercado Arreiou' : (isInsideEpicHall ? 'Epic Sana — Salão de Festa' : detectZone(player.x, player.z));
     if (currentZone !== lastZone) {
       lastZone = currentZone; document.getElementById('zone-ui').innerText = `📍 ${currentZone}`;
       if (hasJoined) {
         if (currentZone === 'Supermercado Arreiou') showToast('🛒 Bem-vindo ao Supermercado Arreiou! Tá Barato!');
+        else if (currentZone === 'Epic Sana — Salão de Festa') showToast('🎉 Bem-vindo ao Salão de Festa do Epic Sana! A festa tá on!');
+        else if (currentZone === 'Epic Sana Hospedaria') showToast('🏨 Epic Sana — Hospedaria, Piscina & Salão de Festa!');
         else if (currentZone === 'Esquadra da Polícia Nacional') showToast('🚓 Esquadra da Polícia Nacional — Mantenha a ordem!');
         else if (currentZone === 'Praça de Calemba 2') showToast('🧺 Praça Informal de Calemba 2 — Zungueiras & Comércio!');
         else if (currentZone === 'Centralidade do Kilamba') showToast('🏘️ Bem-vindo à Centralidade do Kilamba!');
         else if (currentZone === 'Calemba 2') showToast('🌫️ Calemba 2 — Cuidado com os Marginais!');
         else if (currentZone === 'Arredores') showToast('🌿 Área Livre para Expansão');
-        else showToast('🏙️ Centro de NeoCity');
+        else showToast('🏡 Bairro de NeoCity');
         if (isCloudMode && presenceChannel) presenceChannel.track({ sessionId: mySessionId, name: myName, zone: currentZone, joinedAt: myJoinedAt });
         else if (liveOnlineList.length) { liveOnlineList[0].zone = currentZone; updateAdminUI(); }
       }
@@ -1523,7 +1795,7 @@ try {
     bots.forEach((b, bi) => {
       const vis = Math.abs(b.x - player.x) < cullDist && Math.abs(b.z - player.z) < cullDist;
       if (b.mesh.visible !== vis) b.mesh.visible = vis;
-      const botY = b.homeY ?? ((b.stationary || b.indoorArreiou) ? 0.16 : 0);
+      const botY = b.homeY ?? ((b.stationary || b.indoorArreiou || b.indoorEpic) ? 0.16 : 0);
       if (b === activeChatBot) {
         b.mesh.position.set(b.x, botY, b.z); b.mesh.rotation.y = Math.atan2(player.x - b.x, player.z - b.z);
         b.mesh.userData.legL.rotation.x = 0; b.mesh.userData.legR.rotation.x = 0; b.mesh.userData.armL.rotation.x = 0;
@@ -1532,6 +1804,25 @@ try {
       }
       if (b.stationary) {
         if (!vis || b.isEsquadraGuard) return;
+        if (b.isPartyDancer) {
+          b.cycle += 0.18 * step60;
+          const jump = Math.abs(Math.sin(b.cycle)) * 0.22;
+          b.mesh.position.set(b.x, botY + jump, b.z);
+          b.mesh.rotation.y = Math.sin(b.cycle * 0.35) * 0.9;
+          b.mesh.userData.legL.rotation.x = Math.sin(b.cycle) * 0.45;
+          b.mesh.userData.legR.rotation.x = -Math.sin(b.cycle) * 0.45;
+          b.mesh.userData.armL.rotation.x = -1.7 + Math.sin(b.cycle) * 0.45;
+          b.mesh.userData.armR.rotation.x = -1.7 - Math.sin(b.cycle) * 0.45;
+          return;
+        }
+        if (b.isDJ) {
+          b.cycle += 0.20 * step60;
+          b.mesh.position.set(b.x, 0.78, b.z);
+          b.mesh.rotation.y = b.fixedAngle || 0;
+          b.mesh.userData.armL.rotation.x = -1.1 + Math.sin(b.cycle) * 0.25;
+          b.mesh.userData.armR.rotation.x = -1.4 - Math.sin(b.cycle) * 0.35;
+          return;
+        }
         b.mesh.position.set(b.x, b.isLotador ? 0.12 : botY, b.z); b.mesh.rotation.y = b.fixedAngle || 0;
         if (b.isLotador) { b.mesh.userData.armR.rotation.x = -1.15 + Math.sin(nowPerf * 0.008 + b.x) * 0.35; b.mesh.userData.armR.rotation.z = 0.45; }
         return;
@@ -1664,9 +1955,10 @@ try {
     const buildVis = nearPlotIndex >= 0;
     if (buildVis !== lastBuildVis) { lastBuildVis = buildVis; document.getElementById('build-panel').style.display = buildVis ? 'flex' : 'none'; }
 
-    const camDist = player.currentCar ? 13.5 : (isInsideArreiou ? 4.4 : 7.5), camH = player.currentCar ? 5.5 : (isInsideArreiou ? 2.5 : 3.8);
-    let tCX = player.x + Math.sin(camYaw) * camDist, tCZ = player.z + Math.cos(camYaw) * camDist, tCY = player.y + camH + camPitch * (isInsideArreiou ? 2.2 : 4.0);
+    const camDist = player.currentCar ? 13.5 : ((isInsideArreiou || isInsideEpicHall) ? 4.8 : 7.5), camH = player.currentCar ? 5.5 : ((isInsideArreiou || isInsideEpicHall) ? 2.5 : 3.8);
+    let tCX = player.x + Math.sin(camYaw) * camDist, tCZ = player.z + Math.cos(camYaw) * camDist, tCY = player.y + camH + camPitch * ((isInsideArreiou || isInsideEpicHall) ? 2.2 : 4.0);
     if (isInsideArreiou) { tCX = Math.max(ARREIOU_CX - 11.8, Math.min(ARREIOU_CX + 11.8, tCX)); tCZ = Math.max(ARREIOU_CZ - 8.8, Math.min(ARREIOU_CZ + 9.0, tCZ)); tCY = Math.min(9.5, tCY); }
+    else if (isInsideEpicHall) { tCX = Math.max(EPIC_HALL.minX + 0.9, Math.min(EPIC_HALL.maxX - 0.9, tCX)); tCZ = Math.max(EPIC_HALL.minZ + 0.9, Math.min(EPIC_HALL.maxZ - 0.7, tCZ)); tCY = Math.min(6.8, tCY); }
     camTargetVec.set(tCX, tCY, tCZ);
     camera.position.lerp(camTargetVec, 1 - Math.pow(1 - 0.14, step60)); camera.lookAt(player.x, player.y + 1.8, player.z);
     renderer.render(scene, camera);
@@ -1699,6 +1991,13 @@ try {
       else placeTag(el, zObj.x, 3.45, zObj.z, lines[Math.floor(nowPerf / 3000 + curIdx) % lines.length]);
     });
 
+    let pIdx = 0;
+    partyCallElems.forEach((el, pBot) => {
+      const curIdx = pIdx++, dP = Math.hypot(player.x - pBot.x, player.z - pBot.z);
+      if (!hasJoined || !isInsideEpicHall || dP > 22 || pBot === activeChatBot || pBot === nearbyBot) hideTag(el);
+      else placeTag(el, pBot.x, pBot.isDJ ? 3.85 : 3.25, pBot.z, pBot.shoutLines[Math.floor(nowPerf / 3200 + curIdx) % pBot.shoutLines.length]);
+    });
+
     marginais.forEach((m, i) => {
       const el = marginalCallElems[i], dM = Math.hypot(player.x - m.x, player.z - m.z);
       if (!hasJoined || m.arrestState === 'jailed' || dM > 40 || (m.arrestState === 'free' && !m.chasing)) hideTag(el);
@@ -1721,7 +2020,7 @@ try {
     const targetBot = activeChatBot || nearbyBot;
     if (targetBot) {
       if (!activeChatBot) renderPromptBubble(targetBot);
-      const tY = (targetBot.homeY || 0) + (targetBot.marketZungueira ? 3.45 : 3.05);
+      const tY = (targetBot.homeY || (targetBot.isDJ ? 0.78 : 0)) + (targetBot.marketZungueira ? 3.45 : 3.05);
       projVec.set(targetBot.x, tY, targetBot.z); projVec.project(camera);
       if (projVec.z > 1) hideTag(bubbleEl);
       else {
