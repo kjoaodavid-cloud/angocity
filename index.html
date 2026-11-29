@@ -131,7 +131,7 @@ html
     </div>
   </div>
   <div id="hud">
-    <div class="pill"><span id="time-ui">☀️ 12:00</span><span class="money">💵 <span id="money-ui">200</span>kz</span><span class="zone-badge" id="zone-ui">📍 Centro</span><span class="buff-badge" id="buff-ui">⚡ Energia</span><span class="gp-badge" id="gp-ui">🎮 Comando</span><span class="online-badge">👥 <span id="online-ui">1</span></span></div>
+    <div class="pill"><span id="time-ui">☀️ 12:00</span><span class="money">💵 <span id="money-ui">200</span>kz</span><span class="zone-badge" id="zone-ui">📍 Centro</span><span class="buff-badge" id="buff-ui">⚡ Energia</span><span class="gp-badge" id="gp-ui">🎮 Comando</span><span class="online-badge" id="rt-badge"><span id="rt-dot">🟡</span> 👥 <span id="online-ui">1</span></span></div>
     <div class="pill"><button class="icon-btn" onclick="openPlayerSayBox()">💬 Comentar</button><button class="icon-btn" id="perf-btn" onclick="togglePerfMode()">⚡ Ultra: OFF</button><button class="icon-btn" onclick="openAdminModal()">🔐 Admin</button><button class="icon-btn" onclick="toggleMobileUI()">📱 Controlos</button></div>
   </div>
   <div id="toast"></div><div id="lotador-calls"></div><div id="npc-bubble"></div>
@@ -158,13 +158,14 @@ try {
   window.toggleMobileUI = () => { mobileUI.style.display = mobileUI.style.display === 'block' ? 'none' : 'block'; };
 
   let sb = null, isCloudMode = false, cloudDbOk = true, presenceChannel = null, authMode = 'login';
+  let realtimeConnected = false, isWorldHost = true, worldHostId = '';
   let myName = localStorage.getItem('neocity_player_name') || '', myPin = localStorage.getItem('neocity_player_pin') || '';
   let myAvatar = { gender: localStorage.getItem('neocity_player_gender') || 'male', skin: parseInt(localStorage.getItem('neocity_player_skin') || '0xc66f34', 10) || 0xc66f34, shirt: parseInt(localStorage.getItem('neocity_player_shirt') || '0x00c8ff', 10) || 0x00c8ff };
   let myUserKey = '', mySessionId = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), myJoinedAt = Date.now();
-  let hasJoined = false, adminUnlocked = false, exitSent = false, savedBuiltPlots = {}, savedRewardedBots = {};
+  let hasJoined = false, adminUnlocked = false, exitSent = false, savedBuiltPlots = {}, sharedWorldPlots = {}, savedRewardedBots = {};
   let liveOnlineList = [], liveUsersList = [], liveTotalEntradas = 0, liveLogsList = [];
-  const remotePlayers = new Map();
-  if (SUPABASE_URL && !SUPABASE_URL.includes('COLE_AQUI') && SUPABASE_KEY && !SUPABASE_KEY.includes('COLE_AQUI') && typeof supabase !== 'undefined') { try { sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); isCloudMode = true; } catch { isCloudMode = false; } }
+  const remotePlayers = new Map(), knownOnlineIds = new Set();
+  if (SUPABASE_URL && !SUPABASE_URL.includes('COLE_AQUI') && SUPABASE_KEY && !SUPABASE_KEY.includes('COLE_AQUI') && typeof supabase !== 'undefined') { try { sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); isCloudMode = true; isWorldHost = false; } catch { isCloudMode = false; } }
   const sbHeaders = { 'apikey': SUPABASE_KEY, ...(SUPABASE_KEY.startsWith('sb_') ? {} : { 'Authorization': `Bearer ${SUPABASE_KEY}` }), 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
 
   const fmtDt = ts => { const d = new Date(Number(ts) || Date.now()); return `${d.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' })} ${d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`; };
@@ -209,15 +210,17 @@ try {
 
   function updateAdminUI() {
     const b = document.getElementById('admin-mode-badge');
-    if (isCloudMode && cloudDbOk) { b.style.background = 'rgba(29,209,161,0.18)'; b.style.color = '#1dd1a1'; b.innerText = '🟢 Supabase Ativo — Contas e Jogadores em Tempo Real'; }
-    else if (isCloudMode) { b.style.background = 'rgba(254,202,87,0.18)'; b.style.color = '#feca57'; b.innerText = '🟡 Supabase Online (Faltam tabelas SQL)'; }
+    const rtDot = document.getElementById('rt-dot');
+    if (rtDot) rtDot.innerText = (isCloudMode && realtimeConnected) ? '🟢' : '🟡';
+    if (isCloudMode && cloudDbOk) { b.style.background = 'rgba(29,209,161,0.18)'; b.style.color = '#1dd1a1'; b.innerText = `🟢 Tempo Real Ativo (${isWorldHost ? 'Host da Cidade' : 'Sincronizado'})`; }
+    else if (isCloudMode) { b.style.background = 'rgba(254,202,87,0.18)'; b.style.color = '#feca57'; b.innerText = '🟡 Realtime Online (Faltam tabelas SQL)'; }
     else { b.style.background = 'rgba(254,202,87,0.18)'; b.style.color = '#feca57'; b.innerText = '🟡 Modo Teste Local'; }
     document.getElementById('online-ui').innerText = Math.max(1, liveOnlineList.length);
     document.getElementById('adm-online-count').innerText = liveOnlineList.length;
     document.getElementById('adm-users-count').innerText = liveUsersList.length;
     document.getElementById('adm-total-count').innerText = liveTotalEntradas;
     if (!adminUnlocked) return;
-    document.getElementById('adm-online-list').innerHTML = liveOnlineList.length ? liveOnlineList.map(u => `<div class="admin-row"><span>🟢 <strong>${esc(u.name)}</strong></span><span style="color:#feca57;">📍 ${esc(u.zone || 'Centro')}</span><span style="color:#a4b0be;font-size:11px;">${fmtDt(u.joinedAt)}</span></div>`).join('') : '<div style="color:#a4b0be;text-align:center;padding:6px;">Nenhum jogador online.</div>';
+    document.getElementById('adm-online-list').innerHTML = liveOnlineList.length ? liveOnlineList.map(u => `<div class="admin-row"><span>🟢 <strong>${esc(u.name)}</strong>${u.sessionId === worldHostId ? ' <span style="color:#00d2d3;font-size:10px;">[HOST]</span>' : ''}</span><span style="color:#feca57;">📍 ${esc(u.zone || 'Centro')}</span><span style="color:#a4b0be;font-size:11px;">${fmtDt(u.joinedAt)}</span></div>`).join('') : '<div style="color:#a4b0be;text-align:center;padding:6px;">Nenhum jogador online.</div>';
     document.getElementById('adm-users-list').innerHTML = liveUsersList.length ? [...liveUsersList].sort((a, b) => (Number(b.last_seen) || 0) - (Number(a.last_seen) || 0)).map(u => `<div class="admin-row"><span>👤 <strong>${esc(u.name)}</strong> <span style="color:#1dd1a1;font-weight:700;">${u.money ?? 200}kz</span></span><span style="display:flex;gap:4px;"><button class="adm-mini-btn" style="background:#1dd1a1;color:#090d16;" onclick="adminGiveMoney('${esc(u.user_key)}',100)">+100kz</button><button class="adm-mini-btn" style="background:#ff6b6b;color:#fff;" onclick="adminGiveMoney('${esc(u.user_key)}',-100)">-100kz</button></span></div>`).join('') : '<div style="color:#a4b0be;text-align:center;padding:6px;">Nenhuma conta registada.</div>';
     document.getElementById('adm-logs-list').innerHTML = liveLogsList.length ? [...liveLogsList].sort((a, b) => (Number(b.created_at) || 0) - (Number(a.created_at) || 0)).map(l => `<div class="admin-row"><span>${l.action === 'entrou' ? '🟢' : '🔴'} <strong>${esc(l.name)}</strong> ${esc(l.action)} <span style="color:#a4b0be;">(${esc(l.zone || 'Centro')})</span></span><span style="color:#a4b0be;font-size:11px;">${fmtDt(l.created_at)}</span></div>`).join('') : '<div style="color:#a4b0be;text-align:center;padding:6px;">Sem registos ainda.</div>';
   }
@@ -744,7 +747,14 @@ try {
 
   const plots = [{ x: 25, z: 92, built: false }, { x: -25, z: 92, built: false }, { x: 92, z: -92, built: false }, { x: -92, z: -92, built: false }, { x: 245, z: -160, built: false }, { x: 335, z: 160, built: false }, { x: -245, z: 42, built: false }];
   plots.forEach(p => { p.pad = mkBox(scene, 18, 0.2, 18, mkLambert(0x00d2d3), p.x, 0.1, p.z); });
-  function applyPlotBuild(idx, type) { const p = plots[idx]; if (!p || p.built) return; p.built = true; p.pad.visible = false; if (type === 'torre') createLowHouse(p.x, p.z, idx + 2); else if (type === 'loja') createLowShop(p.x, p.z); else { createTree(p.x - 4, p.z - 4); createTree(p.x + 4, p.z + 4); } }
+  function applyPlotBuild(idx, type) {
+    const p = plots[idx]; if (!p || p.built) return;
+    p.built = true; p.pad.visible = false;
+    sharedWorldPlots[idx] = type;
+    if (type === 'torre') createLowHouse(p.x, p.z, idx + 2);
+    else if (type === 'loja') createLowShop(p.x, p.z);
+    else { createTree(p.x - 4, p.z - 4); createTree(p.x + 4, p.z + 4); }
+  }
 
   let calembaDustPoints = null, calembaDustSpeeds = null;
   const calembaHouseTex = (wallHex, rawBlock = false) => cachedTex(`ch_${wallHex}_${rawBlock?1:0}`, 128, 128, ctx => { ctx.fillStyle = wallHex; ctx.fillRect(0, 0, 128, 128); if (rawBlock) { ctx.strokeStyle = 'rgba(40,40,40,0.28)'; ctx.lineWidth = 1.5; for (let y = 0; y < 128; y += 16) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(128, y); ctx.stroke(); for (let x = (y % 32 === 0 ? 0 : 14); x < 128; x += 28) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 16); ctx.stroke(); } } } const grad = ctx.createLinearGradient(0, 84, 0, 128); grad.addColorStop(0, 'rgba(58,42,26,0)'); grad.addColorStop(1, 'rgba(48,34,20,0.68)'); ctx.fillStyle = grad; ctx.fillRect(0, 84, 128, 44); ctx.fillStyle = 'rgba(50,40,30,0.25)'; ctx.fillRect(16, 66, 18, 28); ctx.fillRect(92, 66, 18, 32); ctx.strokeStyle = 'rgba(30,25,20,0.4)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(42, 18); ctx.lineTo(46, 36); ctx.lineTo(40, 52); ctx.stroke(); ctx.fillStyle = '#4e342e'; ctx.fillRect(52, 56, 24, 60); ctx.fillStyle = '#7f8c8d'; ctx.fillRect(54, 58, 20, 12); ctx.fillStyle = '#1e272e'; ctx.fillRect(14, 42, 24, 24); ctx.fillRect(90, 42, 24, 24); ctx.fillStyle = '#485460'; ctx.fillRect(17, 45, 18, 18); ctx.fillRect(93, 45, 18, 18); });
@@ -994,24 +1004,18 @@ try {
     const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.16, 8), hlMat); hl.rotation.x = Math.PI / 2; hl.position.set(0, 1.04, 0.98); g.add(hl);
     mkBox(g, 0.86, 0.07, 0.07, mMetal, 0, 1.22, 0.68);
     [-0.40, 0.40].forEach(gx => { mkBox(g, 0.16, 0.09, 0.09, mDark, gx, 1.22, 0.68); mkBox(g, 0.04, 0.16, 0.04, mMetal, gx * 0.82, 1.32, 0.68); mkBox(g, 0.12, 0.08, 0.04, mDark, gx * 0.82, 1.40, 0.68); });
-    mkBox(g, 0.42, 0.32, 0.56, mBody, 0, 0.94, 0.44, true);
-    mkBox(g, 0.34, 0.40, 0.46, mMetal, 0, 0.52, 0.40);
-    mkBox(g, 0.44, 0.18, 1.38, mDark, 0, 0.46, 0.15);
-    mkBox(g, 0.38, 0.18, 0.62, mSeat, 0, 0.78, 0.02);
-    mkBox(g, 0.38, 0.34, 0.12, mSeat, 0, 0.98, -0.26);
-    mkBox(g, 0.18, 0.24, 0.34, mBody, 0.42, 0.64, -0.14);
+    mkBox(g, 0.42, 0.32, 0.56, mBody, 0, 0.94, 0.44, true); mkBox(g, 0.34, 0.40, 0.46, mMetal, 0, 0.52, 0.40); mkBox(g, 0.44, 0.18, 1.38, mDark, 0, 0.46, 0.15);
+    mkBox(g, 0.38, 0.18, 0.62, mSeat, 0, 0.78, 0.02); mkBox(g, 0.38, 0.34, 0.12, mSeat, 0, 0.98, -0.26); mkBox(g, 0.18, 0.24, 0.34, mBody, 0.42, 0.64, -0.14);
     const bedTex = new THREE.MeshLambertMaterial({ map: cachedTex(`kawi_${bodyColor.toString(16)}`, 256, 96, ctx => { ctx.fillStyle = '#' + new THREE.Color(bodyColor).getHexString(); ctx.fillRect(0, 0, 256, 96); ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(0, 0, 256, 8); ctx.fillRect(0, 88, 256, 8); ctx.fillStyle = '#f5f6fa'; ctx.font = 'bold 26px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('KAWISIKI', 128, 56); }) });
     mkBox(g, 1.26, 0.10, 1.44, mDark, 0, 0.54, -0.84, true);
     mkBox(g, 0.08, 0.42, 1.44, [bedTex, bedTex, mBody, mBody, mBody, mBody], -0.60, 0.76, -0.84, true);
     mkBox(g, 0.08, 0.42, 1.44, [bedTex, bedTex, mBody, mBody, mBody, mBody], 0.60, 0.76, -0.84, true);
-    mkBox(g, 1.26, 0.42, 0.08, mBody, 0, 0.76, -1.52, true);
-    mkBox(g, 1.26, 0.42, 0.08, mBody, 0, 0.76, -0.16, true);
+    mkBox(g, 1.26, 0.42, 0.08, mBody, 0, 0.76, -1.52, true); mkBox(g, 1.26, 0.42, 0.08, mBody, 0, 0.76, -0.16, true);
     [-0.60, 0.60].forEach(rx => { mkBox(g, 0.06, 0.06, 1.42, mBody, rx, 1.12, -0.84); [-1.44, -0.84, -0.24].forEach(rz => mkBox(g, 0.06, 0.24, 0.06, mBody, rx, 1.00, rz)); });
     [-0.46, 0.46].forEach(tx => mkBox(g, 0.16, 0.12, 0.06, tlMat, tx, 0.56, -1.56));
     const bidonM1 = mkLambert(0xf5f6fa), bidonM2 = mkLambert(0xf1c40f), capM = mkLambert(0xc0392b);
     [[-0.32, -0.52, bidonM1], [0.0, -0.52, bidonM2], [0.32, -0.52, bidonM1], [-0.32, -1.04, bidonM2], [0.0, -1.04, bidonM1], [0.32, -1.04, bidonM2]].forEach(b => {
-      mkBox(g, 0.28, 0.44, 0.40, b[2], b[0], 0.80, b[1], true);
-      mkBox(g, 0.09, 0.06, 0.09, capM, b[0], 1.05, b[1] + 0.08);
+      mkBox(g, 0.28, 0.44, 0.40, b[2], b[0], 0.80, b[1], true); mkBox(g, 0.09, 0.06, 0.09, capM, b[0], 1.05, b[1] + 0.08);
     });
     const bacia = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.24, 0.18, 8), mkMat(0x2980b9, { shininess: 45 })); bacia.position.set(-0.08, 1.12, -0.64); g.add(bacia);
     const driver = createHuman(shirtColor, skinColor, 0x151517, 0x2f3640, 0x1e272e, { gender: 'male' });
@@ -1020,8 +1024,7 @@ try {
     driver.userData.armL.rotation.set(-1.05, 0, -0.10); driver.userData.armR.rotation.set(-1.05, 0, 0.10);
     const capM2 = mkLambert(0x576574);
     mkBox(driver, 0.36, 0.14, 0.36, capM2, 0, 2.52, 0.0); mkBox(driver, 0.32, 0.04, 0.24, capM2, 0, 2.49, 0.22);
-    g.add(driver);
-    g.userData = { wheels, hlMat }; scene.add(g); return g;
+    g.add(driver); g.userData = { wheels, hlMat }; scene.add(g); return g;
   }
 
   const mkAvatarMesh = av => av.gender === 'female' ? createHuman(av.shirt || 0x00c8ff, av.skin || 0xc66f34, 0x151517, av.shirt || 0x00c8ff, 0x1c2a44, { gender: 'female', style: 'casual', hairStyle: 'braids', hasBag: true }) : createHuman(av.shirt || 0x00c8ff, av.skin || 0xc66f34, 0x151517, av.shirt || 0x00c8ff, 0x1c2a44);
@@ -1031,9 +1034,9 @@ try {
   renderAvatarSwatches(); window.selectGender(myAvatar.gender);
 
   const drivableCars = [{ name: 'Carro Desportivo', mesh: createCar3D(0xff4757), x: 5, z: 14, angle: 0, speed: 0, hw: 1.15, hl: 2.3 }, { name: 'Candongueiro', mesh: createCandongueiro3D(), x: -16, z: -8, angle: Math.PI / 2, speed: 0, hw: 1.12, hl: 2.55 }, { name: 'Candongueiro', mesh: createCandongueiro3D(), x: 10, z: 26, angle: 0, speed: 0, hw: 1.12, hl: 2.55 }, { name: 'Candongueiro Kilamba', mesh: createCandongueiro3D(), x: 205, z: 12, angle: 0, speed: 0, hw: 1.12, hl: 2.55 }, { name: 'Carro Desportivo', mesh: createCar3D(0xfeca57), x: 294, z: -14, angle: Math.PI / 2, speed: 0, hw: 1.15, hl: 2.3 }, { name: 'Candongueiro Calemba 2', mesh: createCandongueiro3D(), x: -288, z: -12, angle: Math.PI, speed: 0, hw: 1.12, hl: 2.55 }];
-  drivableCars.forEach(c => { c.cosA = Math.cos(c.angle); c.sinA = Math.sin(c.angle); c.mesh.position.set(c.x, 0, c.z); c.mesh.rotation.y = c.angle; });
+  drivableCars.forEach(c => { c.cosA = Math.cos(c.angle); c.sinA = Math.sin(c.angle); c.driverId = null; c.driverName = ''; c.netX = c.x; c.netZ = c.z; c.netAngle = c.angle; c.localEditAt = 0; c.mesh.position.set(c.x, 0, c.z); c.mesh.rotation.y = c.angle; });
   const traffic = [{ mesh: createCandongueiro3D(), x: -3.5, z: -180, vz: 0.45, vx: 0, angle: 0, hw: 1.12, hl: 2.55 }, { mesh: createCandongueiro3D(), x: 3.5, z: 190, vz: -0.44, vx: 0, angle: Math.PI, hw: 1.12, hl: 2.55 }, { mesh: createCandongueiro3D(), x: -240, z: 3.5, vz: 0, vx: 0.46, angle: Math.PI / 2, hw: 1.12, hl: 2.55 }, { mesh: createCandongueiro3D(), x: 280, z: -3.5, vz: 0, vx: -0.46, angle: -Math.PI / 2, hw: 1.12, hl: 2.55 }, { mesh: createCar3D(0xfeca57), x: 61.5, z: -120, vz: 0.48, vx: 0, angle: 0, hw: 1.15, hl: 2.3 }, { mesh: createCar3D(0xffffff), x: 196.5, z: -80, vz: 0.45, vx: 0, angle: 0, hw: 1.15, hl: 2.3 }, { mesh: createCandongueiro3D(), x: 293.5, z: 120, vz: -0.42, vx: 0, angle: Math.PI, hw: 1.12, hl: 2.55 }, { mesh: createCandongueiro3D(), x: -298.5, z: -115, vz: 0.44, vx: 0, angle: 0, hw: 1.12, hl: 2.55 }, { mesh: createCar3D(0xffffff), x: -291.5, z: 115, vz: -0.46, vx: 0, angle: Math.PI, hw: 1.15, hl: 2.3 }];
-  traffic.forEach(c => { c.cosA = Math.cos(c.angle); c.sinA = Math.sin(c.angle); c.mesh.rotation.y = c.angle; });
+  traffic.forEach(c => { c.cosA = Math.cos(c.angle); c.sinA = Math.sin(c.angle); c.netX = c.x; c.netZ = c.z; c.mesh.rotation.y = c.angle; });
   [{ x: 146, z: 120.2, angle: Math.PI / 2 }, { x: 176, z: 120.2, angle: -Math.PI / 2 }, { x: 190.8, z: 97, angle: 0 }].forEach(p => { const pc = createPoliciaNacional3D(); pc.position.set(p.x, 0, p.z); pc.rotation.y = p.angle; pc.scale.set(0.92, 0.92, 0.92); pushStaticVehicle(p.x, p.z, p.angle, 1.10, 2.65); });
 
   [
@@ -1044,20 +1047,13 @@ try {
     { body: 0x2f3640, shirt: 0xfeca57, skin: 0xb86b35, speed: 0.34, route: [{ x: -292, z: 68 }, { x: -292, z: -68 }, { x: -198, z: -68 }, { x: -198, z: 68 }], startWp: 1, x: -292, z: 20 }
   ].forEach(cfg => {
     const mesh = createMotoCalemba3D(cfg.body, cfg.shirt, cfg.skin);
-    const wp = cfg.route[cfg.startWp];
-    const ang = Math.atan2(wp.x - cfg.x, wp.z - cfg.z);
-    mesh.position.set(cfg.x, 0.14, cfg.z);
-    mesh.rotation.y = ang;
-    calembaMotos.push({
-      mesh, x: cfg.x, z: cfg.z, drawX: cfg.x, drawZ: cfg.z, dodge: 0,
-      angle: ang, cosA: Math.cos(ang), sinA: Math.sin(ang),
-      speed: cfg.speed, route: cfg.route, routeIndex: cfg.startWp,
-      blocked: false, insultUntil: 0, lastPlayerToast: 0
-    });
+    const wp = cfg.route[cfg.startWp], ang = Math.atan2(wp.x - cfg.x, wp.z - cfg.z);
+    mesh.position.set(cfg.x, 0.14, cfg.z); mesh.rotation.y = ang;
+    calembaMotos.push({ mesh, x: cfg.x, z: cfg.z, drawX: cfg.x, drawZ: cfg.z, netX: cfg.x, netZ: cfg.z, netDrawX: cfg.x, netDrawZ: cfg.z, netAngle: ang, dodge: 0, angle: ang, cosA: Math.cos(ang), sinA: Math.sin(ang), speed: cfg.speed, route: cfg.route, routeIndex: cfg.startWp, blocked: false, insultUntil: 0, lastPlayerToast: 0 });
   });
 
   const policeRoute = [{ x: 0, z: 0 }, { x: -195, z: 0 }, { x: -295, z: 0 }, { x: -295, z: -65 }, { x: -195, z: -65 }, { x: -195, z: -130 }, { x: -295, z: -130 }, { x: -295, z: 65 }, { x: -195, z: 65 }, { x: -195, z: 130 }, { x: -295, z: 130 }, { x: -295, z: 0 }, { x: -65, z: 0 }, { x: -65, z: 130 }, { x: 65, z: 130 }, { x: 65, z: -130 }, { x: 0, z: -130 }, { x: 0, z: 0 }, { x: 200, z: 0 }, { x: 200, z: 130 }, { x: 290, z: 130 }, { x: 290, z: -130 }, { x: 380, z: -130 }, { x: 380, z: 0 }, { x: 200, z: 0 }];
-  const policePatrol = { mesh: createPoliciaNacional3D(), x: -55, z: 0, angle: -Math.PI / 2, cosA: Math.cos(-Math.PI / 2), sinA: Math.sin(-Math.PI / 2), routeIndex: 1, targetMarginal: null };
+  const policePatrol = { mesh: createPoliciaNacional3D(), x: -55, z: 0, netX: -55, netZ: 0, angle: -Math.PI / 2, netAngle: -Math.PI / 2, cosA: Math.cos(-Math.PI / 2), sinA: Math.sin(-Math.PI / 2), routeIndex: 1, targetMarginal: null, netTargetIdx: -1 };
   policePatrol.mesh.position.set(policePatrol.x, 0, policePatrol.z); policePatrol.mesh.rotation.y = policePatrol.angle;
 
   const bots = [
@@ -1093,6 +1089,8 @@ try {
     { name: 'Vó Isabel', role: 'Quitandeira — Banca do Galpão', rewarded: false, stationary: true, fixedAngle: Math.PI, mesh: createHuman(0xe84393, 0x9c5527, 0x4b4e53, 0xfeca57, 0x1c2a44, { gender: 'female', style: 'pano', hairStyle: 'lenco' }), x: MARKET_CX + 14, z: MARKET_CZ + 6, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Bem-vindo à praça informal! Queres ajudar com os sacos no galpão?', options: [{ label: '💪 Ajudar com os sacos (+20kz)', next: 'work' }] }, work: { text: 'Deus te abençoe! Toma aqui 20kz pelo esforço!', reward: 20, options: [{ label: 'Obrigado, Vó!', next: 'start' }] } } },
     { name: 'Sónia', role: 'Quitandeira — Guarda-Sol', rewarded: false, stationary: true, fixedAngle: Math.PI, mesh: createHuman(0xff4757, 0xc66f34, 0x151517, 0xff4757, 0x1c2a44, { gender: 'female', style: 'casual', hairStyle: 'braids', hasBag: true }), x: MARKET_CX - 6, z: MARKET_CZ - 13, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Pimento, ananás e batata-doce na lona!', options: [{ label: '🍍 Levar um ananás (10kz)', next: 'buy_p' }] }, buy_p: { text: 'Escolhi o mais doce!', buy: { cost: 10, msg: '🍍 Ananás doce! +Velocidade por 15s!', speedMs: 15000 }, options: [{ label: 'Obrigado!', next: 'start' }] } } }
   ];
+  const syncedBotIndices = [];
+  bots.forEach((b, bi) => { b.netX = b.x; b.netZ = b.z; b.netAngle = b.fixedAngle || 0; b.netShout = ''; if (!b.stationary || b.isEsquadraGuard) syncedBotIndices.push(bi); });
 
   const ambientZungueiras = [
     { x: MARKET_CX - 22, z: MARKET_CZ - 20, vx: 0.045, vz: 0.02, cycle: 0.4, steadyHand: true, shouts: ['🍊 Laranja doce, laranja!', '🥭 Manga madura!'], mesh: createHuman(0x10ac84, 0x9c5527, 0x151517, 0xff4757, 0x1c2a44, { gender: 'female', style: 'pano', hairStyle: 'lenco', basinColor: 0xff4757, basinGoods: 'fruit' }) },
@@ -1102,16 +1100,16 @@ try {
     { x: MARKET_CX - 30, z: MARKET_CZ + 14, vx: 0.04, vz: -0.025, cycle: 1.7, steadyHand: true, shouts: ['🥖 Pão quente!', '🥜 Ginguba torrada!'], mesh: createHuman(0xc0392b, 0x9c5527, 0x151517, 0x9b59b6, 0x1c2a44, { gender: 'female', style: 'pano', hairStyle: 'lenco', basinColor: 0x9b59b6, basinGoods: 'bread' }) },
     { x: MARKET_CX + 2, z: MARKET_CZ + 15, vx: 0.03, vz: -0.035, cycle: 2.6, steadyHand: false, shouts: ['💧 Água fresca!', '🍍 Abacaxi docinho!'], mesh: createHuman(0xffffff, 0x8d5524, 0x151517, 0xe67e22, 0x2f3640, { gender: 'female', style: 'casual', hairStyle: 'lenco', hasBag: true, basinColor: 0xe67e22, basinGoods: 'water' }) }
   ];
-  ambientZungueiras.forEach(z => z.mesh.position.set(z.x, 0, z.z));
+  ambientZungueiras.forEach(z => { z.netX = z.x; z.netZ = z.z; z.netAngle = 0; z.mesh.position.set(z.x, 0, z.z); });
 
   const marginais = [
-    { name: 'Marginal Zanga', x: -292, z: -5, vx: 0.04, vz: 0.03, cycle: 0, chasing: false, chaseElapsedMs: 0, cooldownUntil: 0, arrestState: 'free', prisonerUntil: 0, prisonerSlot: 0, respawnAt: 0, spawnX: -262, spawnZ: -76, mesh: createHuman(0x2d2a28, 0x8d5524, 0x151517, 0x555555, 0x1b222c, { isMarginal: true }) },
-    { name: 'Marginal Kobra', x: -338, z: 64, vx: -0.03, vz: 0.04, cycle: 0, chasing: false, chaseElapsedMs: 0, cooldownUntil: 0, arrestState: 'free', prisonerUntil: 0, prisonerSlot: 0, respawnAt: 0, spawnX: -338, spawnZ: 68, mesh: createHuman(0x4a2323, 0xa5694f, 0x151517, 0x444444, 0x1e272e, { isMarginal: true }) },
-    { name: 'Marginal Faca', x: -197, z: -68, vx: 0.03, vz: -0.04, cycle: 0, chasing: false, chaseElapsedMs: 0, cooldownUntil: 0, arrestState: 'free', prisonerUntil: 0, prisonerSlot: 0, respawnAt: 0, spawnX: -206, spawnZ: -84, mesh: createHuman(0x363b30, 0x9c5527, 0x151517, 0x333333, 0x222f3e, { isMarginal: true }) },
-    { name: 'Marginal Sombra', x: -346, z: -66, vx: -0.04, vz: -0.03, cycle: 0, chasing: false, chaseElapsedMs: 0, cooldownUntil: 0, arrestState: 'free', prisonerUntil: 0, prisonerSlot: 0, respawnAt: 0, spawnX: -346, spawnZ: -72, mesh: createHuman(0x22262b, 0x8d5524, 0x151517, 0x555555, 0x1a1e24, { isMarginal: true }) },
-    { name: 'Marginal Beco', x: -294, z: 68, vx: 0.04, vz: -0.03, cycle: 0, chasing: false, chaseElapsedMs: 0, cooldownUntil: 0, arrestState: 'free', prisonerUntil: 0, prisonerSlot: 0, respawnAt: 0, spawnX: -274, spawnZ: 86, mesh: createHuman(0x3e2d21, 0xb86b35, 0x151517, 0x444444, 0x1f2833, { isMarginal: true }) }
+    { name: 'Marginal Zanga', x: -292, z: -5, vx: 0.04, vz: 0.03, cycle: 0, chasing: false, chaseTargetId: null, chaseElapsedMs: 0, cooldownUntil: 0, arrestState: 'free', prisonerUntil: 0, prisonerSlot: 0, respawnAt: 0, spawnX: -262, spawnZ: -76, mesh: createHuman(0x2d2a28, 0x8d5524, 0x151517, 0x555555, 0x1b222c, { isMarginal: true }) },
+    { name: 'Marginal Kobra', x: -338, z: 64, vx: -0.03, vz: 0.04, cycle: 0, chasing: false, chaseTargetId: null, chaseElapsedMs: 0, cooldownUntil: 0, arrestState: 'free', prisonerUntil: 0, prisonerSlot: 0, respawnAt: 0, spawnX: -338, spawnZ: 68, mesh: createHuman(0x4a2323, 0xa5694f, 0x151517, 0x444444, 0x1e272e, { isMarginal: true }) },
+    { name: 'Marginal Faca', x: -197, z: -68, vx: 0.03, vz: -0.04, cycle: 0, chasing: false, chaseTargetId: null, chaseElapsedMs: 0, cooldownUntil: 0, arrestState: 'free', prisonerUntil: 0, prisonerSlot: 0, respawnAt: 0, spawnX: -206, spawnZ: -84, mesh: createHuman(0x363b30, 0x9c5527, 0x151517, 0x333333, 0x222f3e, { isMarginal: true }) },
+    { name: 'Marginal Sombra', x: -346, z: -66, vx: -0.04, vz: -0.03, cycle: 0, chasing: false, chaseTargetId: null, chaseElapsedMs: 0, cooldownUntil: 0, arrestState: 'free', prisonerUntil: 0, prisonerSlot: 0, respawnAt: 0, spawnX: -346, spawnZ: -72, mesh: createHuman(0x22262b, 0x8d5524, 0x151517, 0x555555, 0x1a1e24, { isMarginal: true }) },
+    { name: 'Marginal Beco', x: -294, z: 68, vx: 0.04, vz: -0.03, cycle: 0, chasing: false, chaseTargetId: null, chaseElapsedMs: 0, cooldownUntil: 0, arrestState: 'free', prisonerUntil: 0, prisonerSlot: 0, respawnAt: 0, spawnX: -274, spawnZ: 86, mesh: createHuman(0x3e2d21, 0xb86b35, 0x151517, 0x444444, 0x1f2833, { isMarginal: true }) }
   ];
-  marginais.forEach(m => m.mesh.position.set(m.x, 0, m.z));
+  marginais.forEach(m => { m.netX = m.x; m.netZ = m.z; m.netAngle = 0; m.mesh.position.set(m.x, 0, m.z); });
 
   const lotadorCallsEl = document.getElementById('lotador-calls'), lotadorCallElems = new Map(), zungaCallElems = new Map(), partyCallElems = new Map();
   bots.forEach((b, idx) => {
@@ -1159,29 +1157,197 @@ try {
     lotadorCallsEl.appendChild(d); return { bot: b, el: d };
   });
 
+  const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+  function lerpAngle(cur, target, t) { let d = target - cur; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return cur + d * t; }
+
+  function electWorldHost(onlineArr) {
+    if (!isCloudMode) { isWorldHost = true; worldHostId = mySessionId; return; }
+    if (!onlineArr || !onlineArr.length) { isWorldHost = false; worldHostId = ''; return; }
+    const sorted = [...onlineArr].filter(u => u && u.sessionId).sort((a, b) => {
+      const ja = Number(a.joinedAt) || 0, jb = Number(b.joinedAt) || 0;
+      return ja !== jb ? ja - jb : String(a.sessionId).localeCompare(String(b.sessionId));
+    });
+    if (!sorted.length) { isWorldHost = false; worldHostId = ''; return; }
+    worldHostId = sorted[0].sessionId;
+    isWorldHost = Boolean(hasJoined && worldHostId === mySessionId);
+  }
+
+  function upsertRemotePlayer(p, snapNow = false) {
+    if (!p || !p.sessionId || p.sessionId === mySessionId) return;
+    const av = p.avatar || { gender: 'male', skin: 0xc66f34, shirt: 0x00c8ff };
+    const avSig = `${av.gender || 'male'}|${av.skin || 0xc66f34}|${av.shirt || 0x00c8ff}`;
+    let rp = remotePlayers.get(p.sessionId);
+    const px = typeof p.x === 'number' ? p.x : -12, py = typeof p.y === 'number' ? p.y : 0, pz = typeof p.z === 'number' ? p.z : 10, pry = typeof p.ry === 'number' ? p.ry : 0;
+    if (!rp) {
+      const tagEl = document.createElement('div'); tagEl.className = 'remote-tag'; tagEl.innerText = p.name || 'Jogador'; lotadorCallsEl.appendChild(tagEl);
+      rp = { sessionId: p.sessionId, mesh: mkAvatarMesh(av), avatarSig: avSig, x: px, y: py, z: pz, tx: px, ty: py, tz: pz, try: pry, cycle: 0, tagEl, name: p.name || 'Jogador', inCar: Boolean(p.inCar), carIdx: typeof p.carIdx === 'number' ? p.carIdx : -1, money: typeof p.money === 'number' ? p.money : 200, commentText: '', commentUntil: 0 };
+      rp.mesh.position.set(px, py, pz); rp.mesh.rotation.y = pry; rp.mesh.visible = !rp.inCar;
+      remotePlayers.set(p.sessionId, rp);
+    } else {
+      if (rp.avatarSig !== avSig) {
+        scene.remove(rp.mesh); rp.mesh = mkAvatarMesh(av); rp.avatarSig = avSig; rp.mesh.position.set(rp.x, rp.y, rp.z); rp.mesh.rotation.y = rp.try;
+      }
+      if (p.name) rp.name = p.name;
+      if (typeof p.x === 'number') rp.tx = p.x;
+      if (typeof p.y === 'number') rp.ty = p.y;
+      if (typeof p.z === 'number') rp.tz = p.z;
+      if (typeof p.ry === 'number') rp.try = p.ry;
+      if (snapNow || Math.hypot(rp.tx - rp.x, rp.tz - rp.z) > 28) { rp.x = rp.tx; rp.y = rp.ty; rp.z = rp.tz; rp.mesh.position.set(rp.x, rp.y, rp.z); }
+      if (typeof p.inCar === 'boolean') rp.inCar = p.inCar;
+      if (typeof p.carIdx === 'number') rp.carIdx = p.carIdx;
+      if (typeof p.money === 'number') rp.money = p.money;
+      rp.mesh.visible = !rp.inCar;
+    }
+    if (p.say && p.say !== rp.commentText) { rp.commentText = p.say; rp.commentUntil = Date.now() + 6000; }
+    if (rp.inCar && rp.carIdx >= 0 && drivableCars[rp.carIdx]) {
+      const dc = drivableCars[rp.carIdx];
+      dc.driverId = rp.sessionId; dc.driverName = rp.name;
+      if (typeof p.x === 'number') dc.netX = p.x;
+      if (typeof p.z === 'number') dc.netZ = p.z;
+      if (typeof p.ry === 'number') dc.netAngle = p.ry;
+      if (snapNow) { dc.x = dc.netX; dc.z = dc.netZ; dc.angle = dc.netAngle; dc.cosA = Math.cos(dc.angle); dc.sinA = Math.sin(dc.angle); dc.mesh.position.set(dc.x, 0, dc.z); dc.mesh.rotation.y = dc.angle; }
+    } else if (!rp.inCar) {
+      drivableCars.forEach(dc => { if (dc.driverId === rp.sessionId) { dc.driverId = null; dc.driverName = ''; } });
+    }
+  }
+
+  function buildPresencePayload(zoneOverride) {
+    return { sessionId: mySessionId, name: myName, zone: zoneOverride || lastZone, joinedAt: myJoinedAt, x: r1(player.x), y: r1(player.y), z: r1(player.z), ry: r2(player.currentCar ? player.currentCar.angle : (player.mesh ? player.mesh.rotation.y : 0)), avatar: myAvatar, inCar: Boolean(player.currentCar), carIdx: player.currentCar ? drivableCars.indexOf(player.currentCar) : -1, money: player.money };
+  }
+
+  function buildWorldSnapshot() {
+    const now = Date.now();
+    return {
+      p: [r1(policePatrol.x), r1(policePatrol.z), r2(policePatrol.angle), policePatrol.targetMarginal ? marginais.indexOf(policePatrol.targetMarginal) : -1],
+      m: marginais.map(m => [r1(m.x), r1(m.z), m.arrestState === 'prisoner' ? 1 : (m.arrestState === 'jailed' ? 2 : 0), m.chasing ? 1 : 0, Math.round(m.chaseElapsedMs), m.prisonerSlot || 0, Math.max(0, Math.ceil((m.prisonerUntil - now) / 1000)), r2(m.mesh.rotation.y)]),
+      mt: calembaMotos.map(m => [r1(m.x), r1(m.z), r1(m.drawX), r1(m.drawZ), r2(m.angle), m.blocked ? 1 : 0, now <= m.insultUntil ? 1 : 0]),
+      t: traffic.map(c => [r1(c.x), r1(c.z)]),
+      b: syncedBotIndices.map(i => [i, r1(bots[i].x), r1(bots[i].z), r2(bots[i].mesh.rotation.y), bots[i].netShout || '']),
+      z: ambientZungueiras.map(z => [r1(z.x), r1(z.z), r2(z.mesh.rotation.y)]),
+      c: drivableCars.map(c => [r1(c.x), r1(c.z), r2(c.angle), c.driverId || ''])
+    };
+  }
+
+  function applyWorldSnapshot(s, snapNow = false) {
+    if (!s || isWorldHost) return;
+    const now = Date.now();
+    if (s.p) {
+      policePatrol.netX = s.p[0]; policePatrol.netZ = s.p[1]; policePatrol.netAngle = s.p[2]; policePatrol.netTargetIdx = s.p[3];
+      policePatrol.targetMarginal = s.p[3] >= 0 ? marginais[s.p[3]] || null : null;
+      if (snapNow) { policePatrol.x = s.p[0]; policePatrol.z = s.p[1]; policePatrol.angle = s.p[2]; policePatrol.cosA = Math.cos(s.p[2]); policePatrol.sinA = Math.sin(s.p[2]); policePatrol.mesh.position.set(s.p[0], 0, s.p[1]); policePatrol.mesh.rotation.y = s.p[2]; }
+    }
+    if (s.m) s.m.forEach((a, i) => {
+      const m = marginais[i]; if (!m) return;
+      m.netX = a[0]; m.netZ = a[1]; m.arrestState = a[2] === 1 ? 'prisoner' : (a[2] === 2 ? 'jailed' : 'free');
+      m.chasing = a[3] === 1; m.chaseElapsedMs = a[4]; m.prisonerSlot = a[5]; m.prisonerUntil = now + a[6] * 1000; m.netAngle = a[7];
+      if (snapNow || Math.hypot(m.netX - m.x, m.netZ - m.z) > 25) { m.x = m.netX; m.z = m.netZ; }
+    });
+    if (s.mt) s.mt.forEach((a, i) => {
+      const m = calembaMotos[i]; if (!m) return;
+      m.netX = a[0]; m.netZ = a[1]; m.netDrawX = a[2]; m.netDrawZ = a[3]; m.netAngle = a[4]; m.blocked = a[5] === 1;
+      if (a[6] === 1) m.insultUntil = now + 1800; else if (!m.blocked) m.insultUntil = 0;
+      if (snapNow || Math.hypot(m.netX - m.x, m.netZ - m.z) > 25) { m.x = m.netX; m.z = m.netZ; m.drawX = m.netDrawX; m.drawZ = m.netDrawZ; m.angle = m.netAngle; }
+    });
+    if (s.t) s.t.forEach((a, i) => {
+      const c = traffic[i]; if (!c) return;
+      c.netX = a[0]; c.netZ = a[1];
+      if (snapNow || Math.abs(c.netX - c.x) > 35 || Math.abs(c.netZ - c.z) > 35) { c.x = c.netX; c.z = c.netZ; }
+    });
+    if (s.b) s.b.forEach(a => {
+      const b = bots[a[0]]; if (!b) return;
+      b.netX = a[1]; b.netZ = a[2]; b.netAngle = a[3]; b.netShout = a[4] || '';
+      if (snapNow || Math.hypot(b.netX - b.x, b.netZ - b.z) > 20) { b.x = b.netX; b.z = b.netZ; }
+    });
+    if (s.z) s.z.forEach((a, i) => {
+      const z = ambientZungueiras[i]; if (!z) return;
+      z.netX = a[0]; z.netZ = a[1]; z.netAngle = a[2];
+      if (snapNow || Math.hypot(z.netX - z.x, z.netZ - z.z) > 20) { z.x = z.netX; z.z = z.netZ; }
+    });
+    if (s.c) s.c.forEach((a, i) => {
+      const c = drivableCars[i]; if (!c || c.driverId === mySessionId) return;
+      if (now - (c.localEditAt || 0) < 900) return;
+      if (!a[3] && !c.driverId) { c.netX = a[0]; c.netZ = a[1]; c.netAngle = a[2]; if (snapNow) { c.x = a[0]; c.z = a[1]; c.angle = a[2]; c.cosA = Math.cos(a[2]); c.sinA = Math.sin(a[2]); c.mesh.position.set(c.x, 0, c.z); c.mesh.rotation.y = c.angle; } }
+    });
+  }
+
   function startPresence() {
     if (isCloudMode && sb) {
-      presenceChannel = sb.channel('neocity-online', { config: { presence: { key: mySessionId } } });
+      presenceChannel = sb.channel('neocity-online', { config: { broadcast: { self: false }, presence: { key: mySessionId } } });
       presenceChannel.on('presence', { event: 'sync' }, () => {
         const st = presenceChannel.presenceState(), arr = [], activeIds = new Set();
         Object.values(st).forEach(l => { if (l && l.length) { arr.push(l[0]); if (l[0].sessionId) activeIds.add(l[0].sessionId); } });
-        liveOnlineList = arr; updateAdminUI();
-        remotePlayers.forEach((rp, sid) => { if (!activeIds.has(sid)) { scene.remove(rp.mesh); if (rp.tagEl) rp.tagEl.remove(); remotePlayers.delete(sid); } });
+        liveOnlineList = arr;
+        const prevHost = isWorldHost;
+        electWorldHost(arr);
+        arr.forEach(u => {
+          if (u.sessionId && u.sessionId !== mySessionId) {
+            if (!knownOnlineIds.has(u.sessionId)) { knownOnlineIds.add(u.sessionId); if (hasJoined && u.name) showToast(`👋 ${u.name} entrou em tempo real!`); }
+            upsertRemotePlayer(u, !remotePlayers.has(u.sessionId));
+          }
+        });
+        remotePlayers.forEach((rp, sid) => {
+          if (!activeIds.has(sid)) {
+            if (hasJoined && rp.name) showToast(`👋 ${rp.name} saiu da cidade.`);
+            knownOnlineIds.delete(sid); scene.remove(rp.mesh); if (rp.tagEl) rp.tagEl.remove(); remotePlayers.delete(sid);
+            drivableCars.forEach(dc => { if (dc.driverId === sid) { dc.driverId = null; dc.driverName = ''; } });
+          }
+        });
+        if (!prevHost && isWorldHost && hasJoined) showToast('🌐 Assumiste como Host da Cidade em tempo real!');
+        updateAdminUI();
       });
-      presenceChannel.on('broadcast', { event: 'pos' }, ({ payload: p }) => {
-        if (!p || p.sessionId === mySessionId) return;
-        let rp = remotePlayers.get(p.sessionId);
-        const av = p.avatar || { gender: 'male', skin: 0xc66f34, shirt: 0x00c8ff };
-        if (!rp) {
-          const tagEl = document.createElement('div'); tagEl.className = 'remote-tag'; tagEl.innerText = p.name || 'Jogador'; lotadorCallsEl.appendChild(tagEl);
-          rp = { mesh: mkAvatarMesh(av), x: p.x, y: p.y || 0, z: p.z, tx: p.x, ty: p.y || 0, tz: p.z, try: p.ry || 0, cycle: 0, tagEl, name: p.name, commentText: '', commentUntil: 0 };
-          rp.mesh.position.set(p.x, p.y || 0, p.z); remotePlayers.set(p.sessionId, rp);
-        }
-        rp.tx = p.x; rp.ty = p.y || 0; rp.tz = p.z; rp.try = p.ry || 0; rp.mesh.visible = !p.inCar;
-      });
+      presenceChannel.on('broadcast', { event: 'pos' }, ({ payload: p }) => upsertRemotePlayer(p, false));
       presenceChannel.on('broadcast', { event: 'say' }, ({ payload: p }) => { if (!p || p.sessionId === mySessionId) return; const rp = remotePlayers.get(p.sessionId); if (rp) { rp.commentText = p.text; rp.commentUntil = Date.now() + 6500; } });
+      presenceChannel.on('broadcast', { event: 'car_evt' }, ({ payload: p }) => {
+        if (!p || typeof p.idx !== 'number' || !drivableCars[p.idx]) return;
+        const c = drivableCars[p.idx];
+        if (p.action === 'enter') {
+          c.driverId = p.driverId; c.driverName = p.driverName || '';
+          if (typeof p.x === 'number') { c.netX = p.x; c.netZ = p.z; c.netAngle = p.angle; }
+        } else if (p.action === 'exit') {
+          c.driverId = null; c.driverName = '';
+          if (typeof p.x === 'number') { c.netX = p.x; c.netZ = p.z; c.netAngle = p.angle; c.x = p.x; c.z = p.z; c.angle = p.angle; c.cosA = Math.cos(p.angle); c.sinA = Math.sin(p.angle); c.mesh.position.set(c.x, 0, c.z); c.mesh.rotation.y = c.angle; }
+        }
+      });
+      presenceChannel.on('broadcast', { event: 'plot_built' }, ({ payload: p }) => {
+        if (!p || typeof p.idx !== 'number') return;
+        const wasBuilt = plots[p.idx]?.built;
+        applyPlotBuild(p.idx, p.type);
+        if (!wasBuilt && p.by && p.by !== myName && hasJoined) showToast(`🏗️ ${p.by} construiu na cidade!`);
+      });
+      presenceChannel.on('broadcast', { event: 'world_req' }, () => {
+        if (!isWorldHost || !hasJoined) return;
+        presenceChannel.send({ type: 'broadcast', event: 'world_init', payload: { plots: sharedWorldPlots, world: buildWorldSnapshot() } });
+      });
+      presenceChannel.on('broadcast', { event: 'world_init' }, ({ payload: p }) => {
+        if (!p || isWorldHost) return;
+        if (p.plots) Object.keys(p.plots).forEach(k => applyPlotBuild(parseInt(k, 10), p.plots[k]));
+        if (p.world) applyWorldSnapshot(p.world, true);
+      });
+      presenceChannel.on('broadcast', { event: 'world' }, ({ payload: s }) => applyWorldSnapshot(s, false));
+      presenceChannel.on('broadcast', { event: 'world_evt' }, ({ payload: p }) => {
+        if (!p) return;
+        if (p.kind === 'arrest' && hasJoined) showToast(`🚓 Polícia Nacional prendeu ${p.name} na estrada e levou-o!`);
+        else if (p.kind === 'mug' && p.targetSessionId === mySessionId && hasJoined && player.money > 0) {
+          const stolen = player.money; player.money = 0; savePlayerProgress();
+          showToast(`💸 Foste assaltado por ${p.marginalName} em Calemba 2! Perdeste ${stolen}kz!`);
+        }
+      });
       presenceChannel.on('broadcast', { event: 'adm_money' }, ({ payload: p }) => { if (p && p.user_key === myUserKey) { player.money = p.money; showToast(`🔐 Admin definiu o teu saldo para ${p.money}kz!`); } });
-      presenceChannel.subscribe(async s => { if (s === 'SUBSCRIBED' && hasJoined) await presenceChannel.track({ sessionId: mySessionId, name: myName, zone: lastZone, joinedAt: myJoinedAt }); });
+      presenceChannel.subscribe(async s => {
+        if (s === 'SUBSCRIBED') {
+          realtimeConnected = true; updateAdminUI();
+          if (hasJoined) {
+            await presenceChannel.track(buildPresencePayload());
+            if (!isWorldHost) presenceChannel.send({ type: 'broadcast', event: 'world_req', payload: { sessionId: mySessionId } });
+          }
+        } else if (s === 'CLOSED' || s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') { realtimeConnected = false; updateAdminUI(); }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && hasJoined && presenceChannel && realtimeConnected) {
+          presenceChannel.track(buildPresencePayload());
+          if (!isWorldHost) presenceChannel.send({ type: 'broadcast', event: 'world_req', payload: { sessionId: mySessionId } });
+        }
+      });
       fetchCloudAdminData();
     } else { liveUsersList = Object.values(getLDB()); liveTotalEntradas = parseInt(localStorage.getItem('neocity_local_total') || '0', 10); try { liveLogsList = JSON.parse(localStorage.getItem('neocity_local_logs') || '[]'); } catch { liveLogsList = []; } updateAdminUI(); }
   }
@@ -1197,14 +1363,19 @@ try {
   function savePlayerProgress(isExiting = false) {
     if (!hasJoined || !myUserKey) return;
     const plotsOut = { ...savedBuiltPlots, _avatar: myAvatar };
-    const payload = { name: myName, pin: myPin, money: player.money, x: Math.round(player.x * 10) / 10, z: Math.round(player.z * 10) / 10, built_plots: plotsOut, rewarded_bots: savedRewardedBots, last_seen: Date.now() };
+    const payload = { name: myName, pin: myPin, money: player.money, x: r1(player.x), z: r1(player.z), built_plots: plotsOut, rewarded_bots: savedRewardedBots, last_seen: Date.now() };
     if (isCloudMode && sb && cloudDbOk) {
       if (isExiting) fetch(`${SUPABASE_URL}/rest/v1/neocity_users?user_key=eq.${encodeURIComponent(myUserKey)}`, { method: 'PATCH', keepalive: true, headers: sbHeaders, body: JSON.stringify(payload) }).catch(() => {});
       else sb.from('neocity_users').update(payload).eq('user_key', myUserKey).then(() => {});
     } else { const db = getLDB(); payload.created_at = db[myUserKey]?.created_at || Date.now(); db[myUserKey] = { user_key: myUserKey, ...payload }; setLDB(db); liveUsersList = Object.values(db); updateAdminUI(); }
   }
   function sendExitLog() {
-    if (!hasJoined || exitSent) return; exitSent = true; savePlayerProgress(true);
+    if (!hasJoined || exitSent) return; exitSent = true;
+    if (player.currentCar && isCloudMode && presenceChannel) {
+      const car = player.currentCar, idx = drivableCars.indexOf(car);
+      presenceChannel.send({ type: 'broadcast', event: 'car_evt', payload: { action: 'exit', idx, x: r1(car.x), z: r1(car.z), angle: r2(car.angle) } });
+    }
+    savePlayerProgress(true);
     if (isCloudMode && cloudDbOk) fetch(`${SUPABASE_URL}/rest/v1/neocity_logs`, { method: 'POST', keepalive: true, headers: sbHeaders, body: JSON.stringify({ name: myName, action: 'saiu', zone: lastZone, created_at: Date.now() }) }).catch(() => {});
     else try { const l = JSON.parse(localStorage.getItem('neocity_local_logs') || '[]'); l.push({ name: myName, action: 'saiu', zone: lastZone, created_at: Date.now() }); localStorage.setItem('neocity_local_logs', JSON.stringify(l.slice(-100))); } catch {}
   }
@@ -1244,12 +1415,16 @@ try {
     const sz = detectZone(player.x, player.z); lastZone = sz; document.getElementById('zone-ui').innerText = `📍 ${sz}`;
     if (isCloudMode && sb) {
       if (cloudDbOk) try { await sb.from('neocity_logs').insert({ name: myName, action: 'entrou', zone: sz, created_at: myJoinedAt }); } catch {}
-      if (presenceChannel) try { await presenceChannel.track({ sessionId: mySessionId, name: myName, zone: sz, joinedAt: myJoinedAt }); } catch {}
+      if (presenceChannel && realtimeConnected) {
+        try { await presenceChannel.track(buildPresencePayload(sz)); } catch {}
+        if (!isWorldHost) presenceChannel.send({ type: 'broadcast', event: 'world_req', payload: { sessionId: mySessionId } });
+        Object.keys(savedBuiltPlots).forEach(k => presenceChannel.send({ type: 'broadcast', event: 'plot_built', payload: { idx: parseInt(k, 10), type: savedBuiltPlots[k], by: myName } }));
+      }
       if (cloudDbOk) fetchCloudAdminData();
     }
     if (!isCloudMode || !cloudDbOk) {
       liveTotalEntradas += 1; localStorage.setItem('neocity_local_total', String(liveTotalEntradas));
-      if (!liveOnlineList.some(u => u.name === myName)) liveOnlineList.push({ name: myName, zone: sz, joinedAt: myJoinedAt });
+      if (!liveOnlineList.some(u => u.name === myName)) liveOnlineList.push({ name: myName, zone: sz, joinedAt: myJoinedAt, sessionId: mySessionId });
       liveLogsList.push({ name: myName, action: 'entrou', zone: sz, created_at: myJoinedAt });
       if (liveLogsList.length > 100) liveLogsList = liveLogsList.slice(-100);
       localStorage.setItem('neocity_local_logs', JSON.stringify(liveLogsList)); updateAdminUI();
@@ -1312,14 +1487,27 @@ try {
   if (aI) aI.addEventListener('keydown', e => { if (e.key === 'Enter') window.unlockAdmin(); });
   startPresence();
   setInterval(() => { if (hasJoined) savePlayerProgress(); }, 5000);
-  let lastSentPos = '';
+
+  let lastSentPos = '', lastForcePosAt = 0;
   setInterval(() => {
-    if (hasJoined && isCloudMode && presenceChannel) {
-      const p = { sessionId: mySessionId, name: myName, x: Math.round(player.x * 10) / 10, y: Math.round(player.y * 10) / 10, z: Math.round(player.z * 10) / 10, ry: Math.round((player.mesh ? player.mesh.rotation.y : 0) * 100) / 100, avatar: myAvatar, inCar: Boolean(player.currentCar) };
-      const sig = `${p.x},${p.y},${p.z},${p.ry},${p.inCar}`;
-      if (sig !== lastSentPos) { lastSentPos = sig; presenceChannel.send({ type: 'broadcast', event: 'pos', payload: p }); }
+    if (!hasJoined || !isCloudMode || !presenceChannel || !realtimeConnected) return;
+    const now = Date.now(), carIdx = player.currentCar ? drivableCars.indexOf(player.currentCar) : -1;
+    const ryVal = r2(player.currentCar ? player.currentCar.angle : (player.mesh ? player.mesh.rotation.y : 0));
+    const sayVal = myCommentUntil > now ? myCommentText : '';
+    const p = { sessionId: mySessionId, name: myName, x: r1(player.x), y: r1(player.y), z: r1(player.z), ry: ryVal, avatar: myAvatar, inCar: Boolean(player.currentCar), carIdx, money: player.money, say: sayVal };
+    const sig = `${p.x},${p.y},${p.z},${p.ry},${p.inCar},${p.carIdx},${p.money},${p.say}`;
+    if (sig !== lastSentPos || now - lastForcePosAt > 1400) {
+      lastSentPos = sig; lastForcePosAt = now;
+      presenceChannel.send({ type: 'broadcast', event: 'pos', payload: p });
     }
-  }, 250);
+  }, 100);
+
+  setInterval(() => {
+    if (hasJoined && isCloudMode && presenceChannel && realtimeConnected && isWorldHost && remotePlayers.size > 0) {
+      presenceChannel.send({ type: 'broadcast', event: 'world', payload: buildWorldSnapshot() });
+    }
+  }, 150);
+
   function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block'; setTimeout(() => { t.style.display = 'none'; }, 3200); }
 
   const bubbleEl = document.getElementById('npc-bubble');
@@ -1429,21 +1617,37 @@ try {
   window.toggleCar = () => {
     if (!hasJoined) return;
     if (player.currentCar) {
-      const car = player.currentCar; player.currentCar = null; player.mesh.visible = true;
+      const car = player.currentCar, idx = drivableCars.indexOf(car);
+      player.currentCar = null; player.mesh.visible = true;
       let ep = applySolidCollisions(car.x + Math.cos(car.angle) * 2.8, car.z - Math.sin(car.angle) * 2.8, 0.55, { returnHit: true });
       if (ep.hit) ep = applySolidCollisions(car.x - Math.cos(car.angle) * 2.8, car.z + Math.sin(car.angle) * 2.8, 0.55, { returnHit: true });
-      player.x = ep.x; player.z = ep.z; car.speed = 0; savePlayerProgress();
+      player.x = ep.x; player.z = ep.z; car.speed = 0; car.driverId = null; car.driverName = ''; car.localEditAt = Date.now();
+      if (isCloudMode && presenceChannel && realtimeConnected) presenceChannel.send({ type: 'broadcast', event: 'car_evt', payload: { action: 'exit', idx, x: r1(car.x), z: r1(car.z), angle: r2(car.angle) } });
+      savePlayerProgress();
     } else {
       let cl = null, bd = 6.0; for (const c of drivableCars) { const d = Math.hypot(player.x - c.x, player.z - c.z); if (d < bd) { bd = d; cl = c; } }
-      if (cl) { if (activeChatBot) window.closeChat(); player.currentCar = cl; player.mesh.visible = false; showToast(`🚐 A conduzir: ${cl.name}!`); }
-      else showToast('Aproxima-te de um carro ou Candongueiro!');
+      if (cl) {
+        if (cl.driverId && cl.driverId !== mySessionId) { showToast(`🚐 ${cl.driverName || 'Outro jogador'} já está a conduzir este veículo!`); return; }
+        if (activeChatBot) window.closeChat();
+        const idx = drivableCars.indexOf(cl);
+        player.currentCar = cl; player.mesh.visible = false; cl.driverId = mySessionId; cl.driverName = myName; cl.localEditAt = Date.now();
+        if (isCloudMode && presenceChannel && realtimeConnected) presenceChannel.send({ type: 'broadcast', event: 'car_evt', payload: { action: 'enter', idx, driverId: mySessionId, driverName: myName, x: r1(cl.x), z: r1(cl.z), angle: r2(cl.angle) } });
+        showToast(`🚐 A conduzir: ${cl.name}!`);
+      } else showToast('Aproxima-te de um carro ou Candongueiro!');
     }
   };
 
   let nearPlotIndex = -1;
-  window.buildHere = type => { const costs = { torre: 120, loja: 180, parque: 80 }; if (nearPlotIndex < 0 || plots[nearPlotIndex].built) return; if (player.money < costs[type]) { showToast('Dinheiro insuficiente!'); return; } player.money -= costs[type]; savedBuiltPlots[nearPlotIndex] = type; applyPlotBuild(nearPlotIndex, type); savePlayerProgress(); showToast('🏡 Construção 3D concluída e salva!'); };
+  window.buildHere = type => {
+    const costs = { torre: 120, loja: 180, parque: 80 };
+    if (nearPlotIndex < 0 || plots[nearPlotIndex].built) return;
+    if (player.money < costs[type]) { showToast('Dinheiro insuficiente!'); return; }
+    player.money -= costs[type]; savedBuiltPlots[nearPlotIndex] = type; applyPlotBuild(nearPlotIndex, type); savePlayerProgress();
+    if (isCloudMode && presenceChannel && realtimeConnected) presenceChannel.send({ type: 'broadcast', event: 'plot_built', payload: { idx: nearPlotIndex, type, by: myName } });
+    showToast('🏡 Construção 3D concluída e visível para todos!');
+  };
 
-  let gameTime = 12.0, lastFrameTime = performance.now(), lastZone = 'Centro', frameCount = 0;
+  let gameTime = ((Date.now() / 1000) * (7 / 7200) + 12) % 24, lastFrameTime = performance.now(), lastZone = 'Centro', frameCount = 0;
   let lastMoneyUi = -1, lastBuffText = '', lastTimeText = '', lastShopVis = false, lastBuildVis = false;
   const dayCol = new THREE.Color(0x74b9ff), duskCol = new THREE.Color(0xe17055), nightCol = new THREE.Color(0x090d16), dustHazeDayCol = new THREE.Color(0xc49a74), dustHazeNightCol = new THREE.Color(0x1f1914), skyTarget = new THREE.Color(0x74b9ff);
   const projVec = new THREE.Vector3(), camTargetVec = new THREE.Vector3();
@@ -1451,49 +1655,21 @@ try {
   const epicOuterCarBox = { minX: 12.6, maxX: 41.4, minZ: -53.2, maxZ: -14.6 };
   const epicPoolCarBox = { minX: 40.5, maxX: 54.0, minZ: -37.2, maxZ: -13.6 };
 
-  function refreshAllMaterials() {
-    scene.traverse(obj => {
-      if (obj.material) {
-        if (Array.isArray(obj.material)) obj.material.forEach(m => { m.needsUpdate = true; });
-        else obj.material.needsUpdate = true;
-      }
-    });
-  }
+  function refreshAllMaterials() { scene.traverse(obj => { if (obj.material) { if (Array.isArray(obj.material)) obj.material.forEach(m => { m.needsUpdate = true; }); else obj.material.needsUpdate = true; } }); }
   function applyUltraMode(enabled) {
-    ultraMode = Boolean(enabled);
-    const btn = document.getElementById('perf-btn');
+    ultraMode = Boolean(enabled); const btn = document.getElementById('perf-btn');
     if (ultraMode) {
-      document.body.classList.remove('mobile-light');
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.0));
-      renderer.shadowMap.enabled = true;
-      sun.castShadow = true;
-      const smSize = isMobilePhone ? 1024 : 2048;
-      sun.shadow.mapSize.set(smSize, smSize);
-      if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+      document.body.classList.remove('mobile-light'); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.0)); renderer.shadowMap.enabled = true; sun.castShadow = true;
+      const smSize = isMobilePhone ? 1024 : 2048; sun.shadow.mapSize.set(smSize, smSize); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
       sun.shadow.camera.left = -150; sun.shadow.camera.right = 150; sun.shadow.camera.top = 150; sun.shadow.camera.bottom = -150; sun.shadow.camera.far = 420; sun.shadow.camera.updateProjectionMatrix();
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.10;
-      camera.far = 700; camera.updateProjectionMatrix();
-      baseFogDensity = 0.0007;
-      if (calembaDustPoints) calembaDustPoints.visible = true;
-      if (arreiouInteriorLight) arreiouInteriorLight.intensity = 1.45;
-      refreshAllMaterials();
-      if (btn) { btn.innerText = '✨ Ultra: ON'; btn.classList.add('ultra-on'); }
-      showToast('✨ Ultra ATIVADO — Máxima Qualidade e Gráficos!');
+      renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.10; camera.far = 700; camera.updateProjectionMatrix(); baseFogDensity = 0.0007;
+      if (calembaDustPoints) calembaDustPoints.visible = true; if (arreiouInteriorLight) arreiouInteriorLight.intensity = 1.45; refreshAllMaterials();
+      if (btn) { btn.innerText = '✨ Ultra: ON'; btn.classList.add('ultra-on'); } showToast('✨ Ultra ATIVADO — Máxima Qualidade e Gráficos!');
     } else {
-      document.body.classList.add('mobile-light');
-      renderer.setPixelRatio(isMobilePhone ? 0.76 : 0.88);
-      renderer.shadowMap.enabled = false;
-      sun.castShadow = false;
-      renderer.toneMapping = THREE.NoToneMapping;
-      renderer.toneMappingExposure = 1.0;
-      camera.far = isMobilePhone ? 320 : 420; camera.updateProjectionMatrix();
-      baseFogDensity = isMobilePhone ? 0.0014 : 0.0011;
-      if (calembaDustPoints) calembaDustPoints.visible = false;
-      if (arreiouInteriorLight) arreiouInteriorLight.intensity = 0;
-      refreshAllMaterials();
-      if (btn) { btn.innerText = '⚡ Ultra: OFF'; btn.classList.remove('ultra-on'); }
-      showToast('⚡ Ultra DESATIVADO — Gráficos leves para Máximo FPS!');
+      document.body.classList.add('mobile-light'); renderer.setPixelRatio(isMobilePhone ? 0.76 : 0.88); renderer.shadowMap.enabled = false; sun.castShadow = false;
+      renderer.toneMapping = THREE.NoToneMapping; renderer.toneMappingExposure = 1.0; camera.far = isMobilePhone ? 320 : 420; camera.updateProjectionMatrix(); baseFogDensity = isMobilePhone ? 0.0014 : 0.0011;
+      if (calembaDustPoints) calembaDustPoints.visible = false; if (arreiouInteriorLight) arreiouInteriorLight.intensity = 0; refreshAllMaterials();
+      if (btn) { btn.innerText = '⚡ Ultra: OFF'; btn.classList.remove('ultra-on'); } showToast('⚡ Ultra DESATIVADO — Gráficos leves para Máximo FPS!');
     }
   }
   window.togglePerfMode = () => applyUltraMode(!ultraMode);
@@ -1503,8 +1679,7 @@ try {
     let x = nX, z = nZ, anyHit = false;
     for (let pass = 0; pass < 2; pass++) {
       for (const s of [offset, -offset]) {
-        const bx = x + sinA * s, bz = z + cosA * s;
-        const res = applySolidCollisions(bx, bz, rad, { skipCar: car, returnHit: true });
+        const bx = x + sinA * s, bz = z + cosA * s, res = applySolidCollisions(bx, bz, rad, { skipCar: car, returnHit: true });
         if (res.hit) { x += res.x - bx; z += res.z - bz; anyHit = true; }
         for (const box of [arreiouOuterCarBox, epicOuterCarBox, epicPoolCarBox]) {
           const ab = resolveCircleAABB(x + sinA * s, z + cosA * s, rad, box);
@@ -1533,15 +1708,16 @@ try {
     frameCount++;
     const nowPerf = performance.now(), dtSec = Math.min(0.1, Math.max(0.001, (nowPerf - lastFrameTime) / 1000)), step60 = Math.min(2.5, dtSec * 60);
     lastFrameTime = nowPerf;
+    const now = Date.now(), hostActive = isWorldHost || !isCloudMode || !realtimeConnected, lerpF = Math.min(1, 0.22 * step60);
 
-    const now = Date.now(), hasSpeedBuff = now < speedBuffUntil, hasJumpBuff = now < jumpBuffUntil;
+    const hasSpeedBuff = now < speedBuffUntil, hasJumpBuff = now < jumpBuffUntil;
     const nextBuff = (hasSpeedBuff && hasJumpBuff) ? '⚡ Turbo + Salto' : (hasSpeedBuff ? '🥖 +Velocidade' : (hasJumpBuff ? '🥤 +Super Salto' : ''));
     if (nextBuff !== lastBuffText) {
       lastBuffText = nextBuff; const buffUi = document.getElementById('buff-ui');
       if (nextBuff) { buffUi.style.display = 'inline'; buffUi.innerText = nextBuff; } else buffUi.style.display = 'none';
     }
 
-    gameTime = (gameTime + dtSec * (7 / 7200)) % 24;
+    gameTime = ((now / 1000) * (7 / 7200) + 12) % 24;
     const isNight = gameTime >= 19 || gameTime < 6;
     let targetHemi = ultraMode ? 0.72 : (isMobilePhone ? 0.80 : 0.72), targetSun = ultraMode ? 1.15 : 0.95;
     if (gameTime >= 19 || gameTime < 5.5) { skyTarget.copy(nightCol); targetHemi = 0.28; targetSun = 0.12; }
@@ -1555,12 +1731,7 @@ try {
     scene.fog.density += ((inCalembaHaze ? (ultraMode ? 0.0018 : 0.0024) : baseFogDensity) - scene.fog.density) * 0.04;
     scene.background.lerp(skyTarget, 0.05); scene.fog.color.copy(scene.background);
     hemiLight.intensity += (targetHemi - hemiLight.intensity) * 0.05; sun.intensity += (targetSun - sun.intensity) * 0.05;
-    if (ultraMode) {
-      const sx = Math.round(player.x / 4) * 4, sz = Math.round(player.z / 4) * 4;
-      sun.position.set(sx + 85, 145, sz + 65);
-      sun.target.position.set(sx, 0, sz);
-      sun.target.updateMatrixWorld();
-    }
+    if (ultraMode) { const sx = Math.round(player.x / 4) * 4, sz = Math.round(player.z / 4) * 4; sun.position.set(sx + 85, 145, sz + 65); sun.target.position.set(sx, 0, sz); sun.target.updateMatrixWorld(); }
     const nextTimeText = `${isNight ? '🌙' : '☀️'} ${Math.floor(gameTime).toString().padStart(2, '0')}:${Math.floor((gameTime % 1) * 60).toString().padStart(2, '0')}`;
     if (nextTimeText !== lastTimeText) { lastTimeText = nextTimeText; document.getElementById('time-ui').innerText = nextTimeText; }
 
@@ -1578,10 +1749,7 @@ try {
     if (player.currentCar) {
       const car = player.currentCar, maxSpd = boost ? 1.45 : 0.78;
       if (fwd > 0.15) car.speed = Math.min(maxSpd, car.speed + 0.032 * step60); else if (fwd < -0.15) car.speed = Math.max(-0.4, car.speed - 0.032 * step60); else car.speed *= Math.pow(0.95, step60);
-      if (Math.abs(car.speed) > 0.03) {
-        car.angle -= Math.max(-1, Math.min(1, turn)) * 0.042 * step60 * (car.speed > 0 ? 1 : -1);
-        car.cosA = Math.cos(car.angle); car.sinA = Math.sin(car.angle);
-      }
+      if (Math.abs(car.speed) > 0.03) { car.angle -= Math.max(-1, Math.min(1, turn)) * 0.042 * step60 * (car.speed > 0 ? 1 : -1); car.cosA = Math.cos(car.angle); car.sinA = Math.sin(car.angle); }
       const nX = Math.max(-420, Math.min(420, car.x + car.sinA * car.speed * step60)), nZ = Math.max(-320, Math.min(320, car.z + car.cosA * car.speed * step60));
       const cS = resolveCarCollisions(car, nX, nZ);
       if (cS.hit) car.speed *= 0.25;
@@ -1606,34 +1774,38 @@ try {
       player.mesh.position.set(player.x, player.y, player.z);
     }
 
+    drivableCars.forEach(c => {
+      if (c === player.currentCar) return;
+      if (c.driverId && c.driverId !== mySessionId) {
+        if (Math.hypot(c.netX - c.x, c.netZ - c.z) > 25) { c.x = c.netX; c.z = c.netZ; c.angle = c.netAngle; }
+        else { c.x += (c.netX - c.x) * lerpF; c.z += (c.netZ - c.z) * lerpF; c.angle = lerpAngle(c.angle, c.netAngle, lerpF); }
+        c.cosA = Math.cos(c.angle); c.sinA = Math.sin(c.angle); c.mesh.position.set(c.x, 0, c.z); c.mesh.rotation.y = c.angle;
+      } else if (!hostActive && !c.driverId) {
+        c.x += (c.netX - c.x) * lerpF; c.z += (c.netZ - c.z) * lerpF; c.angle = lerpAngle(c.angle, c.netAngle, lerpF);
+        c.cosA = Math.cos(c.angle); c.sinA = Math.sin(c.angle); c.mesh.position.set(c.x, 0, c.z); c.mesh.rotation.y = c.angle;
+      }
+    });
+
     if (arreiouDoorL && arreiouDoorR) {
-      const dDoor = Math.hypot(player.x - (ARREIOU_CX + 2), player.z - (ARREIOU_CZ + 10));
-      doorOpenFactor += ((dDoor < 7.0 ? 1 : 0) - doorOpenFactor) * 0.12;
+      let near = Math.hypot(player.x - (ARREIOU_CX + 2), player.z - (ARREIOU_CZ + 10)) < 7.0;
+      if (!near) remotePlayers.forEach(rp => { if (Math.hypot(rp.x - (ARREIOU_CX + 2), rp.z - (ARREIOU_CZ + 10)) < 7.0) near = true; });
+      doorOpenFactor += ((near ? 1 : 0) - doorOpenFactor) * 0.12;
       arreiouDoorL.position.x = 0.5 - doorOpenFactor * 2.65; arreiouDoorR.position.x = 3.5 + doorOpenFactor * 2.65;
     }
 
     if (epicDoorL && epicDoorR) {
-      const dEpicDoor = Math.hypot(player.x - 27, player.z - (-15));
-      epicDoorOpen += ((dEpicDoor < 7.5 ? 1 : 0) - epicDoorOpen) * 0.12;
+      let near = Math.hypot(player.x - 27, player.z - (-15)) < 7.5;
+      if (!near) remotePlayers.forEach(rp => { if (Math.hypot(rp.x - 27, rp.z - (-15)) < 7.5) near = true; });
+      epicDoorOpen += ((near ? 1 : 0) - epicDoorOpen) * 0.12;
       epicDoorL.position.x = 25.6 - epicDoorOpen * 2.55; epicDoorR.position.x = 28.4 + epicDoorOpen * 2.55;
     }
 
     if (epicDiscoBall && Math.abs(player.x - 27) < 70 && Math.abs(player.z - (-26)) < 70) {
-      epicDiscoBall.rotation.y += 0.03 * step60;
-      const partyT = nowPerf * 0.0022;
-      for (let i = 0; i < epicDanceTiles.length; i++) {
-        const dt = epicDanceTiles[i];
-        dt.mat.color.setHSL(((partyT * 0.25) + dt.phase * 0.15) % 1, 0.92, 0.56);
-      }
-      for (let i = 0; i < epicSpotBeams.length; i++) {
-        const bm = epicSpotBeams[i];
-        bm.rotation.y += 0.025 * step60 * (i % 2 === 0 ? 1 : -1);
-        bm.material.opacity = 0.10 + 0.10 * Math.abs(Math.sin(partyT * 2 + i));
-      }
-      if (epicPartyLight) {
-        epicPartyLight.color.setHSL((partyT * 0.35) % 1, 0.95, 0.60);
-        epicPartyLight.intensity = (player.x > EPIC_HALL.minX && player.x < EPIC_HALL.maxX && player.z > EPIC_HALL.minZ && player.z < EPIC_HALL.maxZ) ? 1.85 : 0.8;
-      }
+      const partyT = now * 0.0022;
+      epicDiscoBall.rotation.y = (now * 0.0018) % (Math.PI * 2);
+      for (let i = 0; i < epicDanceTiles.length; i++) epicDanceTiles[i].mat.color.setHSL(((partyT * 0.25) + epicDanceTiles[i].phase * 0.15) % 1, 0.92, 0.56);
+      for (let i = 0; i < epicSpotBeams.length; i++) { const bm = epicSpotBeams[i]; bm.rotation.y = ((now * 0.0015) * (i % 2 === 0 ? 1 : -1)) % (Math.PI * 2); bm.material.opacity = 0.10 + 0.10 * Math.abs(Math.sin(partyT * 2 + i)); }
+      if (epicPartyLight) { epicPartyLight.color.setHSL((partyT * 0.35) % 1, 0.95, 0.60); epicPartyLight.intensity = (player.x > EPIC_HALL.minX && player.x < EPIC_HALL.maxX && player.z > EPIC_HALL.minZ && player.z < EPIC_HALL.maxZ) ? 1.85 : 0.8; }
     }
 
     const isInsideArreiou = !player.currentCar && player.x > ARREIOU_CX - 12.6 && player.x < ARREIOU_CX + 12.6 && player.z > ARREIOU_CZ - 9.6 && player.z < ARREIOU_CZ + 9.6;
@@ -1651,7 +1823,7 @@ try {
         else if (currentZone === 'Calemba 2') showToast('🌫️ Calemba 2 — Cuidado com os Marginais!');
         else if (currentZone === 'Arredores') showToast('🌿 Área Livre para Expansão');
         else showToast('🏡 Bairro de NeoCity');
-        if (isCloudMode && presenceChannel) presenceChannel.track({ sessionId: mySessionId, name: myName, zone: currentZone, joinedAt: myJoinedAt });
+        if (isCloudMode && presenceChannel && realtimeConnected) presenceChannel.track(buildPresencePayload(currentZone));
         else if (liveOnlineList.length) { liveOnlineList[0].zone = currentZone; updateAdminUI(); }
       }
     }
@@ -1662,13 +1834,16 @@ try {
     const cullDist = ultraMode ? 450 : (isMobilePhone ? 185 : 250);
 
     traffic.forEach(c => {
-      const lx = c.x + c.sinA * 3.8, lz = c.z + c.cosA * 3.8;
-      let blocked = !player.currentCar && Math.hypot(player.x - lx, player.z - lz) < 2.2;
-      if (!blocked) for (let j = 0; j < drivableCars.length; j++) if (Math.hypot(drivableCars[j].x - lx, drivableCars[j].z - lz) < 3.0) { blocked = true; break; }
-      if (!blocked) for (let j = 0; j < calembaMotos.length; j++) if (Math.hypot((calembaMotos[j].drawX ?? calembaMotos[j].x) - lx, (calembaMotos[j].drawZ ?? calembaMotos[j].z) - lz) < 2.6) { blocked = true; break; }
-      if (!blocked) {
-        c.x += c.vx * step60; c.z += c.vz * step60;
-        if (c.z > 280) c.z = -280; if (c.z < -280) c.z = 280; if (c.x > 410) c.x = -410; if (c.x < -410) c.x = 410;
+      if (hostActive) {
+        const lx = c.x + c.sinA * 3.8, lz = c.z + c.cosA * 3.8;
+        let blocked = !player.currentCar && Math.hypot(player.x - lx, player.z - lz) < 2.2;
+        if (!blocked) remotePlayers.forEach(rp => { if (!rp.inCar && Math.hypot(rp.x - lx, rp.z - lz) < 2.2) blocked = true; });
+        if (!blocked) for (let j = 0; j < drivableCars.length; j++) if (Math.hypot(drivableCars[j].x - lx, drivableCars[j].z - lz) < 3.0) { blocked = true; break; }
+        if (!blocked) for (let j = 0; j < calembaMotos.length; j++) if (Math.hypot((calembaMotos[j].drawX ?? calembaMotos[j].x) - lx, (calembaMotos[j].drawZ ?? calembaMotos[j].z) - lz) < 2.6) { blocked = true; break; }
+        if (!blocked) { c.x += c.vx * step60; c.z += c.vz * step60; if (c.z > 280) c.z = -280; if (c.z < -280) c.z = 280; if (c.x > 410) c.x = -410; if (c.x < -410) c.x = 410; }
+      } else {
+        if (Math.abs(c.netX - c.x) > 35 || Math.abs(c.netZ - c.z) > 35) { c.x = c.netX; c.z = c.netZ; }
+        else { c.x += (c.netX - c.x) * lerpF; c.z += (c.netZ - c.z) * lerpF; }
       }
       const vis = Math.abs(c.x - player.x) < cullDist && Math.abs(c.z - player.z) < cullDist;
       if (c.mesh.visible !== vis) c.mesh.visible = vis;
@@ -1676,119 +1851,103 @@ try {
     });
 
     {
-      const redOn = Math.floor(nowPerf / (policePatrol.targetMarginal ? 130 : 280)) % 2 === 0;
+      const redOn = Math.floor(now / (policePatrol.targetMarginal ? 130 : 280)) % 2 === 0;
       policePatrol.mesh.userData.redMat.color.setHex(redOn ? 0xff2222 : 0x450a0a);
       policePatrol.mesh.userData.blueMat.color.setHex(redOn ? 0x0a1e45 : 0x2288ff);
-      if (!policePatrol.targetMarginal) {
-        let bestM = null, bestD = 48;
-        for (const m of marginais) if (m.arrestState === 'free' && isOnRoad(m.x, m.z)) { const dm = Math.hypot(m.x - policePatrol.x, m.z - policePatrol.z); if (dm < bestD) { bestD = dm; bestM = m; } }
-        if (bestM) policePatrol.targetMarginal = bestM;
-      }
-      const isPolFrontBlocked = (nx, nz, sinA, cosA) => {
-        const fx = nx + sinA * 3.4, fz = nz + cosA * 3.4;
-        for (let j = 0; j < drivableCars.length; j++) if (Math.hypot(drivableCars[j].x - fx, drivableCars[j].z - fz) < 2.9) return true;
-        for (let j = 0; j < calembaMotos.length; j++) if (Math.hypot((calembaMotos[j].drawX ?? calembaMotos[j].x) - fx, (calembaMotos[j].drawZ ?? calembaMotos[j].z) - fz) < 2.6) return true;
-        return false;
-      };
-      if (policePatrol.targetMarginal) {
-        const tm = policePatrol.targetMarginal;
-        if (tm.arrestState !== 'free') policePatrol.targetMarginal = null;
-        else {
-          const dx = tm.x - policePatrol.x, dz = tm.z - policePatrol.z, dist = Math.hypot(dx, dz);
-          if (dist < 3.5) {
-            tm.prisonerSlot = marginais.filter(x => x.arrestState === 'prisoner').length;
-            tm.arrestState = 'prisoner'; tm.chasing = false; tm.chaseElapsedMs = 0; tm.prisonerUntil = now + 18000;
-            policePatrol.targetMarginal = null;
-            showToast(`🚓 Polícia Nacional prendeu ${tm.name} na estrada e levou-o!`);
-          } else {
-            const ang = Math.atan2(dx, dz); policePatrol.angle = ang; policePatrol.cosA = Math.cos(ang); policePatrol.sinA = Math.sin(ang);
-            if (!isPolFrontBlocked(policePatrol.x, policePatrol.z, policePatrol.sinA, policePatrol.cosA)) {
-              policePatrol.x += (dx / dist) * 0.64 * step60; policePatrol.z += (dz / dist) * 0.64 * step60;
+      if (hostActive) {
+        if (!policePatrol.targetMarginal) {
+          let bestM = null, bestD = 48;
+          for (const m of marginais) if (m.arrestState === 'free' && isOnRoad(m.x, m.z)) { const dm = Math.hypot(m.x - policePatrol.x, m.z - policePatrol.z); if (dm < bestD) { bestD = dm; bestM = m; } }
+          if (bestM) policePatrol.targetMarginal = bestM;
+        }
+        const isPolFrontBlocked = (nx, nz, sinA, cosA) => {
+          const fx = nx + sinA * 3.4, fz = nz + cosA * 3.4;
+          for (let j = 0; j < drivableCars.length; j++) if (Math.hypot(drivableCars[j].x - fx, drivableCars[j].z - fz) < 2.9) return true;
+          for (let j = 0; j < calembaMotos.length; j++) if (Math.hypot((calembaMotos[j].drawX ?? calembaMotos[j].x) - fx, (calembaMotos[j].drawZ ?? calembaMotos[j].z) - fz) < 2.6) return true;
+          return false;
+        };
+        if (policePatrol.targetMarginal) {
+          const tm = policePatrol.targetMarginal;
+          if (tm.arrestState !== 'free') policePatrol.targetMarginal = null;
+          else {
+            const dx = tm.x - policePatrol.x, dz = tm.z - policePatrol.z, dist = Math.hypot(dx, dz);
+            if (dist < 3.5) {
+              tm.prisonerSlot = marginais.filter(x => x.arrestState === 'prisoner').length;
+              tm.arrestState = 'prisoner'; tm.chasing = false; tm.chaseTargetId = null; tm.chaseElapsedMs = 0; tm.prisonerUntil = now + 18000;
+              policePatrol.targetMarginal = null;
+              if (isCloudMode && presenceChannel && realtimeConnected) presenceChannel.send({ type: 'broadcast', event: 'world_evt', payload: { kind: 'arrest', name: tm.name } });
+              showToast(`🚓 Polícia Nacional prendeu ${tm.name} na estrada e levou-o!`);
+            } else {
+              const ang = Math.atan2(dx, dz); policePatrol.angle = ang; policePatrol.cosA = Math.cos(ang); policePatrol.sinA = Math.sin(ang);
+              if (!isPolFrontBlocked(policePatrol.x, policePatrol.z, policePatrol.sinA, policePatrol.cosA)) { policePatrol.x += (dx / dist) * 0.64 * step60; policePatrol.z += (dz / dist) * 0.64 * step60; }
             }
+          }
+        } else {
+          const wp = policeRoute[policePatrol.routeIndex], dx = wp.x - policePatrol.x, dz = wp.z - policePatrol.z, dist = Math.hypot(dx, dz);
+          if (dist < 2.2) policePatrol.routeIndex = (policePatrol.routeIndex + 1) % policeRoute.length;
+          else {
+            const ang = Math.atan2(dx, dz); policePatrol.angle = ang; policePatrol.cosA = Math.cos(ang); policePatrol.sinA = Math.sin(ang);
+            if (!isPolFrontBlocked(policePatrol.x, policePatrol.z, policePatrol.sinA, policePatrol.cosA)) { policePatrol.x += (dx / dist) * 0.48 * step60; policePatrol.z += (dz / dist) * 0.48 * step60; }
           }
         }
       } else {
-        const wp = policeRoute[policePatrol.routeIndex], dx = wp.x - policePatrol.x, dz = wp.z - policePatrol.z, dist = Math.hypot(dx, dz);
-        if (dist < 2.2) policePatrol.routeIndex = (policePatrol.routeIndex + 1) % policeRoute.length;
-        else {
-          const ang = Math.atan2(dx, dz); policePatrol.angle = ang; policePatrol.cosA = Math.cos(ang); policePatrol.sinA = Math.sin(ang);
-          if (!isPolFrontBlocked(policePatrol.x, policePatrol.z, policePatrol.sinA, policePatrol.cosA)) {
-            policePatrol.x += (dx / dist) * 0.48 * step60; policePatrol.z += (dz / dist) * 0.48 * step60;
-          }
-        }
+        if (Math.hypot(policePatrol.netX - policePatrol.x, policePatrol.netZ - policePatrol.z) > 30) { policePatrol.x = policePatrol.netX; policePatrol.z = policePatrol.netZ; }
+        else { policePatrol.x += (policePatrol.netX - policePatrol.x) * lerpF; policePatrol.z += (policePatrol.netZ - policePatrol.z) * lerpF; }
+        policePatrol.angle = lerpAngle(policePatrol.angle, policePatrol.netAngle, lerpF);
+        policePatrol.cosA = Math.cos(policePatrol.angle); policePatrol.sinA = Math.sin(policePatrol.angle);
       }
-      policePatrol.mesh.position.set(policePatrol.x, 0, policePatrol.z);
-      policePatrol.mesh.rotation.y = policePatrol.angle;
+      policePatrol.mesh.position.set(policePatrol.x, 0, policePatrol.z); policePatrol.mesh.rotation.y = policePatrol.angle;
     }
 
     calembaMotos.forEach((m, mi) => {
       const vis = Math.abs(m.x - player.x) < cullDist && Math.abs(m.z - player.z) < cullDist;
       if (m.mesh.visible !== vis) m.mesh.visible = vis;
-      const wp = m.route[m.routeIndex], dx = wp.x - m.x, dz = wp.z - m.z, dist = Math.hypot(dx, dz);
-      if (dist < 1.1) {
-        m.routeIndex = (m.routeIndex + 1) % m.route.length;
-      } else {
-        const ang = Math.atan2(dx, dz);
-        m.angle = ang; m.cosA = Math.cos(ang); m.sinA = Math.sin(ang);
-      }
-
-      let targetDodge = 0;
-      for (let j = 0; j < calembaMotos.length; j++) {
-        if (j === mi) continue;
-        const o = calembaMotos[j], ox = (o.drawX ?? o.x) - m.x, oz = (o.drawZ ?? o.z) - m.z;
-        const fwdO = ox * m.sinA + oz * m.cosA;
-        const latO = ox * m.cosA - oz * m.sinA;
-        const sameDir = (m.sinA * o.sinA + m.cosA * o.cosA) > 0.35;
-        if (sameDir && fwdO > -2.2 && fwdO < 9.5 && Math.abs(latO) < 1.85) {
-          targetDodge = Math.abs(latO) > 0.7 ? (latO > 0 ? -1.95 : 1.95) : (mi > j ? 1.95 : -1.95);
-          break;
-        } else if (!sameDir && fwdO > 0.2 && fwdO < 8.0 && Math.abs(latO) < 1.95) {
-          targetDodge = 1.9;
-          break;
+      if (hostActive) {
+        const wp = m.route[m.routeIndex], dx = wp.x - m.x, dz = wp.z - m.z, dist = Math.hypot(dx, dz);
+        if (dist < 1.1) m.routeIndex = (m.routeIndex + 1) % m.route.length;
+        else { const ang = Math.atan2(dx, dz); m.angle = ang; m.cosA = Math.cos(ang); m.sinA = Math.sin(ang); }
+        let targetDodge = 0;
+        for (let j = 0; j < calembaMotos.length; j++) {
+          if (j === mi) continue;
+          const o = calembaMotos[j], ox = (o.drawX ?? o.x) - m.x, oz = (o.drawZ ?? o.z) - m.z;
+          const fwdO = ox * m.sinA + oz * m.cosA, latO = ox * m.cosA - oz * m.sinA, sameDir = (m.sinA * o.sinA + m.cosA * o.cosA) > 0.35;
+          if (sameDir && fwdO > -2.2 && fwdO < 9.5 && Math.abs(latO) < 1.85) { targetDodge = Math.abs(latO) > 0.7 ? (latO > 0 ? -1.95 : 1.95) : (mi > j ? 1.95 : -1.95); break; }
+          else if (!sameDir && fwdO > 0.2 && fwdO < 8.0 && Math.abs(latO) < 1.95) { targetDodge = 1.9; break; }
         }
-      }
-      m.dodge += (targetDodge - m.dodge) * Math.min(1, 0.14 * step60);
-      const curX = m.x + m.cosA * m.dodge, curZ = m.z - m.sinA * m.dodge;
-      m.drawX = curX; m.drawZ = curZ;
-
-      const isInFront = (ex, ez, maxF = 6.5, maxL = 1.85) => {
-        const rx = ex - curX, rz = ez - curZ;
-        const fwdD = rx * m.sinA + rz * m.cosA;
-        if (fwdD <= 0.6 || fwdD >= maxF) return false;
-        return Math.abs(rx * m.cosA - rz * m.sinA) < maxL;
-      };
-      let hitPlayer = false, hitOther = false;
-      if (hasJoined && isInFront(player.x, player.z, player.currentCar ? 7.4 : 6.5, player.currentCar ? 2.1 : 1.85)) {
-        hitPlayer = true;
-      }
-      if (!hitPlayer) {
-        for (let j = 0; j < bots.length; j++) if (isInFront(bots[j].x, bots[j].z)) { hitOther = true; break; }
-        if (!hitOther) for (let j = 0; j < marginais.length; j++) if (marginais[j].arrestState === 'free' && isInFront(marginais[j].x, marginais[j].z)) { hitOther = true; break; }
-        if (!hitOther) for (let j = 0; j < drivableCars.length; j++) if (isInFront(drivableCars[j].x, drivableCars[j].z, 7.2, 2.05)) { hitOther = true; break; }
-        if (!hitOther) for (let j = 0; j < traffic.length; j++) if (isInFront(traffic[j].x, traffic[j].z, 7.2, 2.05)) { hitOther = true; break; }
-        if (!hitOther && isInFront(policePatrol.x, policePatrol.z, 7.4, 2.05)) hitOther = true;
-      }
-      m.blocked = hitPlayer || hitOther;
-      if (m.blocked) {
-        m.insultUntil = now + 2200;
-        if (hitPlayer && now - m.lastPlayerToast > 3500) {
-          m.lastPlayerToast = now;
-          showToast('🏍️ Mototaxista: "Sai da frente caralho, queres me trazer azar!"');
+        m.dodge += (targetDodge - m.dodge) * Math.min(1, 0.14 * step60);
+        const curX = m.x + m.cosA * m.dodge, curZ = m.z - m.sinA * m.dodge;
+        m.drawX = curX; m.drawZ = curZ;
+        const isInFront = (ex, ez, maxF = 6.5, maxL = 1.85) => { const rx = ex - curX, rz = ez - curZ, fwdD = rx * m.sinA + rz * m.cosA; return fwdD > 0.6 && fwdD < maxF && Math.abs(rx * m.cosA - rz * m.sinA) < maxL; };
+        let hitPlayer = hasJoined && isInFront(player.x, player.z, player.currentCar ? 7.4 : 6.5, player.currentCar ? 2.1 : 1.85), hitOther = false;
+        if (!hitPlayer) remotePlayers.forEach(rp => { if (isInFront(rp.x, rp.z, rp.inCar ? 7.4 : 6.5, rp.inCar ? 2.1 : 1.85)) hitOther = true; });
+        if (!hitPlayer && !hitOther) {
+          for (let j = 0; j < bots.length; j++) if (isInFront(bots[j].x, bots[j].z)) { hitOther = true; break; }
+          if (!hitOther) for (let j = 0; j < marginais.length; j++) if (marginais[j].arrestState === 'free' && isInFront(marginais[j].x, marginais[j].z)) { hitOther = true; break; }
+          if (!hitOther) for (let j = 0; j < drivableCars.length; j++) if (isInFront(drivableCars[j].x, drivableCars[j].z, 7.2, 2.05)) { hitOther = true; break; }
+          if (!hitOther) for (let j = 0; j < traffic.length; j++) if (isInFront(traffic[j].x, traffic[j].z, 7.2, 2.05)) { hitOther = true; break; }
+          if (!hitOther && isInFront(policePatrol.x, policePatrol.z, 7.4, 2.05)) hitOther = true;
+        }
+        m.blocked = hitPlayer || hitOther;
+        if (m.blocked) {
+          m.insultUntil = now + 2200;
+          if (hitPlayer && now - m.lastPlayerToast > 3500) { m.lastPlayerToast = now; showToast('🏍️ Mototaxista: "Sai da frente caralho, queres me trazer azar!"'); }
+        } else {
+          const w2 = m.route[m.routeIndex], vx = w2.x - m.x, vz = w2.z - m.z, vd = Math.hypot(vx, vz);
+          if (vd > 0.01) { m.x += (vx / vd) * m.speed * step60; m.z += (vz / vd) * m.speed * step60; }
         }
       } else {
-        const w2 = m.route[m.routeIndex], vx = w2.x - m.x, vz = w2.z - m.z, vd = Math.hypot(vx, vz);
-        if (vd > 0.01) {
-          m.x += (vx / vd) * m.speed * step60;
-          m.z += (vz / vd) * m.speed * step60;
+        if (Math.hypot(m.netX - m.x, m.netZ - m.z) > 25) { m.x = m.netX; m.z = m.netZ; m.drawX = m.netDrawX; m.drawZ = m.netDrawZ; m.angle = m.netAngle; }
+        else { m.x += (m.netX - m.x) * lerpF; m.z += (m.netZ - m.z) * lerpF; m.drawX += (m.netDrawX - m.drawX) * lerpF; m.drawZ += (m.netDrawZ - m.drawZ) * lerpF; m.angle = lerpAngle(m.angle, m.netAngle, lerpF); }
+        m.cosA = Math.cos(m.angle); m.sinA = Math.sin(m.angle);
+        if (m.blocked && hasJoined && now - m.lastPlayerToast > 3500) {
+          const rx = player.x - m.drawX, rz = player.z - m.drawZ, fwdD = rx * m.sinA + rz * m.cosA;
+          if (fwdD > 0.6 && fwdD < 7.5 && Math.abs(rx * m.cosA - rz * m.sinA) < 2.1) { m.lastPlayerToast = now; showToast('🏍️ Mototaxista: "Sai da frente caralho, queres me trazer azar!"'); }
         }
       }
       if (vis) {
-        m.mesh.position.set(curX, 0.14, curZ);
-        m.mesh.rotation.y = m.angle;
-        if (m.mesh.userData.hlMat) m.mesh.userData.hlMat.color.setHex((m.blocked && Math.floor(nowPerf / 140) % 2 === 0) ? 0xffffff : 0xfff5c0);
-        if (!m.blocked && m.mesh.userData.wheels) {
-          for (let w = 0; w < m.mesh.userData.wheels.length; w++) m.mesh.userData.wheels[w].rotation.x += m.speed * 0.45 * step60;
-        }
+        m.mesh.position.set(m.drawX, 0.14, m.drawZ); m.mesh.rotation.y = m.angle;
+        if (m.mesh.userData.hlMat) m.mesh.userData.hlMat.color.setHex((m.blocked && Math.floor(now / 140) % 2 === 0) ? 0xffffff : 0xfff5c0);
+        if (!m.blocked && m.mesh.userData.wheels) for (let w = 0; w < m.mesh.userData.wheels.length; w++) m.mesh.userData.wheels[w].rotation.x += m.speed * 0.45 * step60;
       }
     });
 
@@ -1805,44 +1964,41 @@ try {
       if (b.stationary) {
         if (!vis || b.isEsquadraGuard) return;
         if (b.isPartyDancer) {
-          b.cycle += 0.18 * step60;
-          const jump = Math.abs(Math.sin(b.cycle)) * 0.22;
-          b.mesh.position.set(b.x, botY + jump, b.z);
+          b.cycle += 0.18 * step60; b.mesh.position.set(b.x, botY + Math.abs(Math.sin(b.cycle)) * 0.22, b.z);
           b.mesh.rotation.y = Math.sin(b.cycle * 0.35) * 0.9;
-          b.mesh.userData.legL.rotation.x = Math.sin(b.cycle) * 0.45;
-          b.mesh.userData.legR.rotation.x = -Math.sin(b.cycle) * 0.45;
-          b.mesh.userData.armL.rotation.x = -1.7 + Math.sin(b.cycle) * 0.45;
-          b.mesh.userData.armR.rotation.x = -1.7 - Math.sin(b.cycle) * 0.45;
-          return;
+          b.mesh.userData.legL.rotation.x = Math.sin(b.cycle) * 0.45; b.mesh.userData.legR.rotation.x = -Math.sin(b.cycle) * 0.45;
+          b.mesh.userData.armL.rotation.x = -1.7 + Math.sin(b.cycle) * 0.45; b.mesh.userData.armR.rotation.x = -1.7 - Math.sin(b.cycle) * 0.45; return;
         }
         if (b.isDJ) {
-          b.cycle += 0.20 * step60;
-          b.mesh.position.set(b.x, 0.78, b.z);
-          b.mesh.rotation.y = b.fixedAngle || 0;
-          b.mesh.userData.armL.rotation.x = -1.1 + Math.sin(b.cycle) * 0.25;
-          b.mesh.userData.armR.rotation.x = -1.4 - Math.sin(b.cycle) * 0.35;
-          return;
+          b.cycle += 0.20 * step60; b.mesh.position.set(b.x, 0.78, b.z); b.mesh.rotation.y = b.fixedAngle || 0;
+          b.mesh.userData.armL.rotation.x = -1.1 + Math.sin(b.cycle) * 0.25; b.mesh.userData.armR.rotation.x = -1.4 - Math.sin(b.cycle) * 0.35; return;
         }
         b.mesh.position.set(b.x, b.isLotador ? 0.12 : botY, b.z); b.mesh.rotation.y = b.fixedAngle || 0;
-        if (b.isLotador) { b.mesh.userData.armR.rotation.x = -1.15 + Math.sin(nowPerf * 0.008 + b.x) * 0.35; b.mesh.userData.armR.rotation.z = 0.45; }
+        if (b.isLotador) { b.mesh.userData.armR.rotation.x = -1.15 + Math.sin(now * 0.008 + b.x) * 0.35; b.mesh.userData.armR.rotation.z = 0.45; }
         return;
       }
-      if (!vis && ((frameCount + bi) & 3) !== 0) return;
-      const mult = vis ? step60 : step60 * 3.5;
-      if (Math.random() < 0.012 * mult) { b.vx = (Math.random() - 0.5) * 0.08; b.vz = (Math.random() - 0.5) * 0.08; }
-      let bx = b.x + b.vx * mult, bz = b.z + b.vz * mult;
-      if (b.indoorArreiou) { bx = Math.max(ARREIOU_CX - 10, Math.min(ARREIOU_CX + 6, bx)); bz = Math.max(ARREIOU_CZ - 7, Math.min(ARREIOU_CZ + 4, bz)); }
-      else if (b.marketZungueira) {
-        if (bx < MARKET_CX - 34 || bx > MARKET_CX + 20) { b.vx *= -1; bx = Math.max(MARKET_CX - 34, Math.min(MARKET_CX + 20, bx)); }
-        if (bz < MARKET_CZ - 22 || bz > MARKET_CZ + 5) { b.vz *= -1; bz = Math.max(MARKET_CZ - 22, Math.min(MARKET_CZ + 5, bz)); }
+      if (hostActive) {
+        if (!vis && ((frameCount + bi) & 3) !== 0) return;
+        const mult = vis ? step60 : step60 * 3.5;
+        if (Math.random() < 0.012 * mult) { b.vx = (Math.random() - 0.5) * 0.08; b.vz = (Math.random() - 0.5) * 0.08; }
+        let bx = b.x + b.vx * mult, bz = b.z + b.vz * mult;
+        if (b.indoorArreiou) { bx = Math.max(ARREIOU_CX - 10, Math.min(ARREIOU_CX + 6, bx)); bz = Math.max(ARREIOU_CZ - 7, Math.min(ARREIOU_CZ + 4, bz)); }
+        else if (b.marketZungueira) {
+          if (bx < MARKET_CX - 34 || bx > MARKET_CX + 20) { b.vx *= -1; bx = Math.max(MARKET_CX - 34, Math.min(MARKET_CX + 20, bx)); }
+          if (bz < MARKET_CZ - 22 || bz > MARKET_CZ + 5) { b.vz *= -1; bz = Math.max(MARKET_CZ - 22, Math.min(MARKET_CZ + 5, bz)); }
+        }
+        else if (b.calembaBot) { bx = Math.max(-340, Math.min(-210, bx)); bz = Math.max(-45, Math.min(45, bz)); }
+        else { bx = Math.max(-220, Math.min(390, bx)); bz = Math.max(-220, Math.min(220, bz)); }
+        const bS = applySolidCollisions(bx, bz, 0.55, { returnHit: true, vehicles: vis });
+        if (bS.hit) { const tmp = b.vx; b.vx = -b.vz + (Math.random() - 0.5) * 0.03; b.vz = tmp + (Math.random() - 0.5) * 0.03; }
+        b.x = bS.x; b.z = bS.z;
+        if (!vis) return;
+        b.mesh.position.set(b.x, botY, b.z); b.mesh.rotation.y = Math.atan2(b.vx, b.vz);
+      } else {
+        b.x += (b.netX - b.x) * lerpF; b.z += (b.netZ - b.z) * lerpF;
+        if (!vis) return;
+        b.mesh.position.set(b.x, botY, b.z); b.mesh.rotation.y = lerpAngle(b.mesh.rotation.y, b.netAngle, lerpF);
       }
-      else if (b.calembaBot) { bx = Math.max(-340, Math.min(-210, bx)); bz = Math.max(-45, Math.min(45, bz)); }
-      else { bx = Math.max(-220, Math.min(390, bx)); bz = Math.max(-220, Math.min(220, bz)); }
-      const bS = applySolidCollisions(bx, bz, 0.55, { returnHit: true, vehicles: vis });
-      if (bS.hit) { const tmp = b.vx; b.vx = -b.vz + (Math.random() - 0.5) * 0.03; b.vz = tmp + (Math.random() - 0.5) * 0.03; }
-      b.x = bS.x; b.z = bS.z;
-      if (!vis) return;
-      b.mesh.position.set(b.x, botY, b.z); b.mesh.rotation.y = Math.atan2(b.vx, b.vz);
       b.cycle += 0.14 * step60; const sw = Math.sin(b.cycle) * 0.55;
       b.mesh.userData.legL.rotation.x = sw; b.mesh.userData.legR.rotation.x = -sw;
       b.mesh.userData.armL.rotation.x = b.marketZungueira ? -sw * 0.45 : -sw;
@@ -1852,38 +2008,42 @@ try {
 
     esquadraCallElems.forEach(({ bot: g, el }) => {
       if (!g.mesh.visible) { hideTag(el); return; }
-      const distP = Math.hypot(player.x - g.x, player.z - g.z);
-      const nearEsquadra = hasJoined && player.x >= 134 && player.x <= 196 && player.z >= 102 && player.z <= 128;
       let shoutMsg = '';
-      if (g.guardType === 'sentinela') {
-        g.mesh.position.set(g.homeX, g.homeY, g.homeZ);
-        g.mesh.rotation.y = nearEsquadra ? Math.atan2(player.x - g.x, player.z - g.z) : 0;
-        g.mesh.userData.armL.rotation.x = -0.85; g.mesh.userData.armR.rotation.x = -0.95;
-        if (nearEsquadra && distP < 12) shoutMsg = player.currentCar ? '👮 Zona da Esquadra — circule devagar!' : '👮 Alto! Porque está a circular aqui? Quer alguma coisa?';
-      } else {
-        let targetX = g.homeX, targetZ = g.homeZ, moving = false;
-        if (g !== activeChatBot && nearEsquadra && !player.currentCar && distP < 11.5 && now > g.approachCooldownUntil) g.approaching = true;
-        if (g.approaching) {
-          if (!nearEsquadra || player.currentCar || distP > 15 || g === activeChatBot) {
-            g.approaching = false;
-            if (g === activeChatBot) g.approachCooldownUntil = now + 25000;
-          } else {
-            shoutMsg = '👮 Porque está a circular aqui? Quer alguma coisa?';
-            if (distP > 2.4) { targetX = player.x; targetZ = player.z; moving = true; }
-            else { g.mesh.rotation.y = Math.atan2(player.x - g.x, player.z - g.z); g.mesh.userData.armR.rotation.x = -0.9; }
+      if (hostActive) {
+        let bestP = null, bestD = 999;
+        if (hasJoined && player.x >= 134 && player.x <= 196 && player.z >= 102 && player.z <= 128) { bestP = { x: player.x, z: player.z, inCar: Boolean(player.currentCar) }; bestD = Math.hypot(player.x - g.x, player.z - g.z); }
+        remotePlayers.forEach(rp => { if (rp.x >= 134 && rp.x <= 196 && rp.z >= 102 && rp.z <= 128) { const d = Math.hypot(rp.x - g.x, rp.z - g.z); if (d < bestD) { bestD = d; bestP = rp; } } });
+        if (g.guardType === 'sentinela') {
+          g.mesh.position.set(g.homeX, g.homeY, g.homeZ);
+          g.mesh.rotation.y = bestP ? Math.atan2(bestP.x - g.x, bestP.z - g.z) : 0;
+          g.mesh.userData.armL.rotation.x = -0.85; g.mesh.userData.armR.rotation.x = -0.95;
+          if (bestP && bestD < 12) shoutMsg = bestP.inCar ? '👮 Zona da Esquadra — circule devagar!' : '👮 Alto! Porque está a circular aqui? Quer alguma coisa?';
+        } else {
+          let targetX = g.homeX, targetZ = g.homeZ, moving = false;
+          if (g !== activeChatBot && bestP && !bestP.inCar && bestD < 11.5 && now > g.approachCooldownUntil) g.approaching = true;
+          if (g.approaching) {
+            if (!bestP || bestP.inCar || bestD > 15 || g === activeChatBot) { g.approaching = false; if (g === activeChatBot) g.approachCooldownUntil = now + 25000; }
+            else { shoutMsg = '👮 Porque está a circular aqui? Quer alguma coisa?'; if (bestD > 2.4) { targetX = bestP.x; targetZ = bestP.z; moving = true; } else { g.mesh.rotation.y = Math.atan2(bestP.x - g.x, bestP.z - g.z); g.mesh.userData.armR.rotation.x = -0.9; } }
           }
+          if (!g.approaching && Math.hypot(g.homeX - g.x, g.homeZ - g.z) > 0.35) moving = true;
+          if (moving) {
+            const dx = targetX - g.x, dz = targetZ - g.z, d = Math.hypot(dx, dz), spd = 0.095 * step60;
+            const ns = applySolidCollisions(g.x + (dx / d) * spd, g.z + (dz / d) * spd, 0.52);
+            g.x = ns.x; g.z = ns.z; g.mesh.rotation.y = Math.atan2(dx, dz);
+            g.cycle += 0.16 * step60; const sw = Math.sin(g.cycle) * 0.5;
+            g.mesh.userData.legL.rotation.x = sw; g.mesh.userData.legR.rotation.x = -sw; g.mesh.userData.armL.rotation.x = -sw; g.mesh.userData.armR.rotation.x = sw;
+          } else if (!g.approaching) { g.mesh.rotation.y = 0; g.mesh.userData.legL.rotation.x = 0; g.mesh.userData.legR.rotation.x = 0; g.mesh.userData.armL.rotation.x = 0; g.mesh.userData.armR.rotation.x = 0; }
+          g.mesh.position.set(g.x, g.homeY, g.z);
         }
-        if (!g.approaching && Math.hypot(g.homeX - g.x, g.homeZ - g.z) > 0.35) moving = true;
-        if (moving) {
-          const dx = targetX - g.x, dz = targetZ - g.z, d = Math.hypot(dx, dz), spd = 0.095 * step60;
-          const ns = applySolidCollisions(g.x + (dx / d) * spd, g.z + (dz / d) * spd, 0.52);
-          g.x = ns.x; g.z = ns.z; g.mesh.rotation.y = Math.atan2(dx, dz);
-          g.cycle += 0.16 * step60; const sw = Math.sin(g.cycle) * 0.5;
-          g.mesh.userData.legL.rotation.x = sw; g.mesh.userData.legR.rotation.x = -sw; g.mesh.userData.armL.rotation.x = -sw; g.mesh.userData.armR.rotation.x = sw;
-        } else if (!g.approaching) {
-          g.mesh.rotation.y = 0; g.mesh.userData.legL.rotation.x = 0; g.mesh.userData.legR.rotation.x = 0; g.mesh.userData.armL.rotation.x = 0; g.mesh.userData.armR.rotation.x = 0;
-        }
-        g.mesh.position.set(g.x, g.homeY, g.z);
+        g.netShout = shoutMsg;
+      } else {
+        const mv = Math.hypot(g.netX - g.x, g.netZ - g.z);
+        g.x += (g.netX - g.x) * lerpF; g.z += (g.netZ - g.z) * lerpF;
+        g.mesh.position.set(g.x, g.homeY, g.z); g.mesh.rotation.y = lerpAngle(g.mesh.rotation.y, g.netAngle, lerpF);
+        if (g.guardType === 'sentinela') { g.mesh.userData.armL.rotation.x = -0.85; g.mesh.userData.armR.rotation.x = -0.95; }
+        else if (mv > 0.03) { g.cycle += 0.16 * step60; const sw = Math.sin(g.cycle) * 0.5; g.mesh.userData.legL.rotation.x = sw; g.mesh.userData.legR.rotation.x = -sw; g.mesh.userData.armL.rotation.x = -sw; g.mesh.userData.armR.rotation.x = sw; }
+        else { g.mesh.userData.legL.rotation.x = 0; g.mesh.userData.legR.rotation.x = 0; g.mesh.userData.armL.rotation.x = 0; g.mesh.userData.armR.rotation.x = 0; }
+        shoutMsg = g.netShout || '';
       }
       if (!hasJoined || !shoutMsg || g === activeChatBot || g === nearbyBot) hideTag(el);
       else placeTag(el, g.x, g.homeY + 3.05, g.z, shoutMsg);
@@ -1892,17 +2052,23 @@ try {
     ambientZungueiras.forEach((z, zi) => {
       const vis = Math.abs(z.x - player.x) < cullDist && Math.abs(z.z - player.z) < cullDist;
       if (z.mesh.visible !== vis) z.mesh.visible = vis;
-      if (!vis && ((frameCount + zi) & 3) !== 0) return;
-      const mult = vis ? step60 : step60 * 3.5;
-      if (Math.random() < 0.015 * mult) { const ang = Math.random() * Math.PI * 2, sp = 0.038 + Math.random() * 0.025; z.vx = Math.sin(ang) * sp; z.vz = Math.cos(ang) * sp; }
-      let zx = z.x + z.vx * mult, zz = z.z + z.vz * mult;
-      if (zx < MARKET_CX - 38 || zx > MARKET_CX + 22) { z.vx *= -1; zx = Math.max(MARKET_CX - 38, Math.min(MARKET_CX + 22, zx)); }
-      if (zz < MARKET_CZ - 23 || zz > MARKET_CZ + 16) { z.vz *= -1; zz = Math.max(MARKET_CZ - 23, Math.min(MARKET_CZ + 16, zz)); }
-      const zS = applySolidCollisions(zx, zz, 0.55, { returnHit: true, vehicles: vis });
-      if (zS.hit) { z.vx *= -1; z.vz *= -1; }
-      z.x = zS.x; z.z = zS.z;
-      if (!vis) return;
-      z.mesh.position.set(z.x, 0.03, z.z); z.mesh.rotation.y = Math.atan2(z.vx, z.vz);
+      if (hostActive) {
+        if (!vis && ((frameCount + zi) & 3) !== 0) return;
+        const mult = vis ? step60 : step60 * 3.5;
+        if (Math.random() < 0.015 * mult) { const ang = Math.random() * Math.PI * 2, sp = 0.038 + Math.random() * 0.025; z.vx = Math.sin(ang) * sp; z.vz = Math.cos(ang) * sp; }
+        let zx = z.x + z.vx * mult, zz = z.z + z.vz * mult;
+        if (zx < MARKET_CX - 38 || zx > MARKET_CX + 22) { z.vx *= -1; zx = Math.max(MARKET_CX - 38, Math.min(MARKET_CX + 22, zx)); }
+        if (zz < MARKET_CZ - 23 || zz > MARKET_CZ + 16) { z.vz *= -1; zz = Math.max(MARKET_CZ - 23, Math.min(MARKET_CZ + 16, zz)); }
+        const zS = applySolidCollisions(zx, zz, 0.55, { returnHit: true, vehicles: vis });
+        if (zS.hit) { z.vx *= -1; z.vz *= -1; }
+        z.x = zS.x; z.z = zS.z;
+        if (!vis) return;
+        z.mesh.position.set(z.x, 0.03, z.z); z.mesh.rotation.y = Math.atan2(z.vx, z.vz);
+      } else {
+        z.x += (z.netX - z.x) * lerpF; z.z += (z.netZ - z.z) * lerpF;
+        if (!vis) return;
+        z.mesh.position.set(z.x, 0.03, z.z); z.mesh.rotation.y = lerpAngle(z.mesh.rotation.y, z.netAngle, lerpF);
+      }
       z.cycle += 0.14 * step60; const sw = Math.sin(z.cycle) * 0.5;
       z.mesh.userData.legL.rotation.x = sw; z.mesh.userData.legR.rotation.x = -sw; z.mesh.userData.armL.rotation.x = -sw * 0.45;
       if (z.steadyHand) { z.mesh.userData.armR.rotation.x = -2.45 + Math.sin(z.cycle) * 0.04; z.mesh.userData.armR.rotation.z = 0.22; }
@@ -1911,42 +2077,73 @@ try {
 
     remotePlayers.forEach(rp => {
       const mv = Math.hypot(rp.tx - rp.x, rp.tz - rp.z);
-      rp.x += (rp.tx - rp.x) * 0.25; rp.y += (rp.ty - rp.y) * 0.25; rp.z += (rp.tz - rp.z) * 0.25;
-      rp.mesh.position.set(rp.x, rp.y, rp.z); rp.mesh.rotation.y = rp.try;
-      if (mv > 0.03) { rp.cycle += 0.22 * step60; const sw = Math.sin(rp.cycle) * 0.6; rp.mesh.userData.legL.rotation.x = sw; rp.mesh.userData.legR.rotation.x = -sw; rp.mesh.userData.armL.rotation.x = -sw; rp.mesh.userData.armR.rotation.x = sw; }
+      if (mv > 28) { rp.x = rp.tx; rp.y = rp.ty; rp.z = rp.tz; rp.mesh.rotation.y = rp.try; }
+      else { rp.x += (rp.tx - rp.x) * lerpF; rp.y += (rp.ty - rp.y) * lerpF; rp.z += (rp.tz - rp.z) * lerpF; rp.mesh.rotation.y = lerpAngle(rp.mesh.rotation.y, rp.try, lerpF); }
+      rp.mesh.position.set(rp.x, rp.y, rp.z);
+      if (mv > 0.04 && !rp.inCar) { rp.cycle += 0.22 * step60; const sw = Math.sin(rp.cycle) * 0.6; rp.mesh.userData.legL.rotation.x = sw; rp.mesh.userData.legR.rotation.x = -sw; rp.mesh.userData.armL.rotation.x = -sw; rp.mesh.userData.armR.rotation.x = sw; }
       else { rp.mesh.userData.legL.rotation.x = 0; rp.mesh.userData.legR.rotation.x = 0; rp.mesh.userData.armL.rotation.x = 0; rp.mesh.userData.armR.rotation.x = 0; }
     });
 
-    const playerInCalemba = player.x <= -172 && player.x >= -372 && Math.abs(player.z) <= 130;
     marginais.forEach(m => {
       if (m.arrestState === 'prisoner') {
-        if (now >= m.prisonerUntil) { m.arrestState = 'jailed'; m.mesh.visible = false; m.respawnAt = now + 20000; return; }
+        if (hostActive && now >= m.prisonerUntil) { m.arrestState = 'jailed'; m.mesh.visible = false; m.respawnAt = now + 20000; return; }
         const localZ = -0.95 - (m.prisonerSlot % 3) * 0.50;
         m.x = policePatrol.x + policePatrol.sinA * localZ; m.z = policePatrol.z + policePatrol.cosA * localZ;
         m.mesh.visible = true; m.mesh.position.set(m.x, 0.02, m.z); m.mesh.rotation.set(0, policePatrol.angle + Math.PI, 0);
         m.mesh.userData.legL.rotation.x = -1.25; m.mesh.userData.legR.rotation.x = -1.25; m.mesh.userData.armL.rotation.x = -0.4; m.mesh.userData.armR.rotation.x = -0.4; return;
       }
-      if (m.arrestState === 'jailed') { if (now >= m.respawnAt) { const rs = applySolidCollisions(m.spawnX, m.spawnZ, 0.7, { vehicles: false }); m.arrestState = 'free'; m.x = rs.x; m.z = rs.z; m.mesh.position.set(m.x, 0, m.z); m.mesh.rotation.set(0, 0, 0); m.mesh.userData.legL.rotation.x = 0; m.mesh.userData.legR.rotation.x = 0; m.mesh.userData.armL.rotation.x = 0; m.mesh.userData.armR.rotation.x = 0; m.mesh.visible = true; m.cooldownUntil = now + 4000; } return; }
+      if (m.arrestState === 'jailed') {
+        m.mesh.visible = false;
+        if (hostActive && now >= m.respawnAt) { const rs = applySolidCollisions(m.spawnX, m.spawnZ, 0.7, { vehicles: false }); m.arrestState = 'free'; m.x = rs.x; m.z = rs.z; m.mesh.position.set(m.x, 0, m.z); m.mesh.rotation.set(0, 0, 0); m.mesh.userData.legL.rotation.x = 0; m.mesh.userData.legR.rotation.x = 0; m.mesh.userData.armL.rotation.x = 0; m.mesh.userData.armR.rotation.x = 0; m.mesh.visible = true; m.cooldownUntil = now + 4000; }
+        return;
+      }
       const vis = Math.abs(m.x - player.x) < cullDist && Math.abs(m.z - player.z) < cullDist;
       if (m.mesh.visible !== vis) m.mesh.visible = vis;
-      const dist = Math.hypot(player.x - m.x, player.z - m.z);
-      if (!m.chasing && hasJoined && !player.currentCar && player.money > 0 && playerInCalemba && now > m.cooldownUntil && dist < 24) { m.chasing = true; m.chaseElapsedMs = 0; if (now - lastMugWarnAt > 4500) { lastMugWarnAt = now; showToast('🚨 Marginal: "Xé mo puto, vem aqui, não corre!"'); } }
-      if (m.chasing) {
-        m.chaseElapsedMs += dtSec * 1000;
-        if (!hasJoined || player.currentCar || player.money <= 0) { m.chasing = false; m.chaseElapsedMs = 0; }
-        else if (!playerInCalemba) { m.chasing = false; m.cooldownUntil = now + 5000; showToast('😮‍💨 Saíste de Calemba 2, o marginal desistiu!'); }
-        else if (dist > 36) { m.chasing = false; m.cooldownUntil = now + 6000; showToast('🏃 Ganhaste distância! O marginal desistiu!'); }
-        else if (m.chaseElapsedMs >= 120000) { m.chasing = false; m.cooldownUntil = now + 15000; showToast('😮‍💨 Passaram 2 minutos! O marginal cansou e desistiu!'); }
-        else if (dist < 1.65) { const stolen = player.money; player.money = 0; savePlayerProgress(); m.chasing = false; m.chaseElapsedMs = 0; m.cooldownUntil = now + 10000; showToast(`💸 Foste assaltado em Calemba 2! Perdeste ${stolen}kz!`); }
-        else { const spd = 0.255 * step60; m.vx = ((player.x - m.x) / dist) * spd; m.vz = ((player.z - m.z) / dist) * spd; const s = applySolidCollisions(Math.max(-368, Math.min(-176, m.x + m.vx)), Math.max(-126, Math.min(126, m.z + m.vz)), 0.55); m.x = s.x; m.z = s.z; m.mesh.position.set(m.x, 0, m.z); m.mesh.rotation.y = Math.atan2(m.vx, m.vz); m.mesh.rotation.x = 0.14; m.cycle += 0.30 * step60; const sw = Math.sin(m.cycle) * 0.85; m.mesh.userData.legL.rotation.x = sw; m.mesh.userData.legR.rotation.x = -sw; m.mesh.userData.armL.rotation.x = -sw; m.mesh.userData.armR.rotation.x = sw; return; }
+      if (hostActive) {
+        const targets = [];
+        if (hasJoined && !player.currentCar && player.money > 0 && player.x <= -172 && player.x >= -372 && Math.abs(player.z) <= 130) targets.push({ id: mySessionId, x: player.x, z: player.z });
+        remotePlayers.forEach(rp => { if (!rp.inCar && rp.money > 0 && rp.x <= -172 && rp.x >= -372 && Math.abs(rp.z) <= 130) targets.push({ id: rp.sessionId, x: rp.x, z: rp.z }); });
+        if (!m.chasing && now > m.cooldownUntil) {
+          let bestT = null, bestD = 24;
+          for (const t of targets) { const d = Math.hypot(t.x - m.x, t.z - m.z); if (d < bestD) { bestD = d; bestT = t; } }
+          if (bestT) { m.chasing = true; m.chaseTargetId = bestT.id; m.chaseElapsedMs = 0; if (bestT.id === mySessionId && now - lastMugWarnAt > 4500) { lastMugWarnAt = now; showToast('🚨 Marginal: "Xé mo puto, vem aqui, não corre!"'); } }
+        }
+        if (m.chasing) {
+          m.chaseElapsedMs += dtSec * 1000;
+          const tgt = targets.find(t => t.id === m.chaseTargetId);
+          if (!tgt) { m.chasing = false; m.chaseTargetId = null; m.cooldownUntil = now + 5000; if (m.chaseTargetId === mySessionId) showToast('😮‍💨 O marginal desistiu!'); }
+          else {
+            const dist = Math.hypot(tgt.x - m.x, tgt.z - m.z);
+            if (dist > 36) { m.chasing = false; m.chaseTargetId = null; m.cooldownUntil = now + 6000; if (tgt.id === mySessionId) showToast('🏃 Ganhaste distância! O marginal desistiu!'); }
+            else if (m.chaseElapsedMs >= 120000) { m.chasing = false; m.chaseTargetId = null; m.cooldownUntil = now + 15000; if (tgt.id === mySessionId) showToast('😮‍💨 Passaram 2 minutos! O marginal cansou e desistiu!'); }
+            else if (dist < 1.65) {
+              if (tgt.id === mySessionId) { const stolen = player.money; player.money = 0; savePlayerProgress(); showToast(`💸 Foste assaltado em Calemba 2! Perdeste ${stolen}kz!`); }
+              else if (isCloudMode && presenceChannel && realtimeConnected) presenceChannel.send({ type: 'broadcast', event: 'world_evt', payload: { kind: 'mug', targetSessionId: tgt.id, marginalName: m.name } });
+              m.chasing = false; m.chaseTargetId = null; m.chaseElapsedMs = 0; m.cooldownUntil = now + 10000;
+            } else {
+              const spd = 0.255 * step60; m.vx = ((tgt.x - m.x) / dist) * spd; m.vz = ((tgt.z - m.z) / dist) * spd;
+              const s = applySolidCollisions(Math.max(-368, Math.min(-176, m.x + m.vx)), Math.max(-126, Math.min(126, m.z + m.vz)), 0.55);
+              m.x = s.x; m.z = s.z; m.mesh.position.set(m.x, 0, m.z); m.mesh.rotation.y = Math.atan2(m.vx, m.vz); m.mesh.rotation.x = 0.14;
+              m.cycle += 0.30 * step60; const sw = Math.sin(m.cycle) * 0.85; m.mesh.userData.legL.rotation.x = sw; m.mesh.userData.legR.rotation.x = -sw; m.mesh.userData.armL.rotation.x = -sw; m.mesh.userData.armR.rotation.x = sw; return;
+            }
+          }
+        }
+        m.mesh.rotation.x = 0; if (Math.random() < 0.015 * step60) { m.vx = (Math.random() - 0.5) * 0.08; m.vz = (Math.random() - 0.5) * 0.08; }
+        let mx = m.x + m.vx * step60, mz = m.z + m.vz * step60; if (mx < -368 || mx > -176) { m.vx *= -1; mx = Math.max(-368, Math.min(-176, mx)); } if (mz < -126 || mz > 126) { m.vz *= -1; mz = Math.max(-126, Math.min(126, mz)); }
+        const s = applySolidCollisions(mx, mz, 0.55, { returnHit: true, vehicles: vis });
+        if (s.hit) { m.vx *= -1; m.vz *= -1; }
+        m.x = s.x; m.z = s.z;
+        if (!vis) return;
+        m.mesh.position.set(m.x, 0, m.z); m.mesh.rotation.y = Math.atan2(m.vx, m.vz);
+        m.cycle += 0.13 * step60; const sw = Math.sin(m.cycle) * 0.5; m.mesh.userData.legL.rotation.x = sw; m.mesh.userData.legR.rotation.x = -sw; m.mesh.userData.armL.rotation.x = -sw; m.mesh.userData.armR.rotation.x = sw;
+      } else {
+        if (Math.hypot(m.netX - m.x, m.netZ - m.z) > 25) { m.x = m.netX; m.z = m.netZ; }
+        else { m.x += (m.netX - m.x) * lerpF; m.z += (m.netZ - m.z) * lerpF; }
+        if (!vis) return;
+        m.mesh.position.set(m.x, 0, m.z); m.mesh.rotation.y = lerpAngle(m.mesh.rotation.y, m.netAngle, lerpF); m.mesh.rotation.x = m.chasing ? 0.14 : 0;
+        m.cycle += (m.chasing ? 0.30 : 0.13) * step60; const sw = Math.sin(m.cycle) * (m.chasing ? 0.85 : 0.5);
+        m.mesh.userData.legL.rotation.x = sw; m.mesh.userData.legR.rotation.x = -sw; m.mesh.userData.armL.rotation.x = -sw; m.mesh.userData.armR.rotation.x = sw;
       }
-      m.mesh.rotation.x = 0; if (Math.random() < 0.015 * step60) { m.vx = (Math.random() - 0.5) * 0.08; m.vz = (Math.random() - 0.5) * 0.08; }
-      let mx = m.x + m.vx * step60, mz = m.z + m.vz * step60; if (mx < -368 || mx > -176) { m.vx *= -1; mx = Math.max(-368, Math.min(-176, mx)); } if (mz < -126 || mz > 126) { m.vz *= -1; mz = Math.max(-126, Math.min(126, mz)); }
-      const s = applySolidCollisions(mx, mz, 0.55, { returnHit: true, vehicles: vis });
-      if (s.hit) { m.vx *= -1; m.vz *= -1; }
-      m.x = s.x; m.z = s.z;
-      if (!vis) return;
-      m.mesh.position.set(m.x, 0, m.z); m.mesh.rotation.y = Math.atan2(m.vx, m.vz); m.cycle += 0.13 * step60; const sw = Math.sin(m.cycle) * 0.5; m.mesh.userData.legL.rotation.x = sw; m.mesh.userData.legR.rotation.x = -sw; m.mesh.userData.armL.rotation.x = -sw; m.mesh.userData.armR.rotation.x = sw;
     });
 
     if (player.money !== lastMoneyUi) { lastMoneyUi = player.money; document.getElementById('money-ui').innerText = player.money; }
@@ -1968,10 +2165,10 @@ try {
     if (activeChatBot && (!hasJoined || player.currentCar || Math.hypot(player.x - activeChatBot.x, player.z - activeChatBot.z) > 7.5)) window.closeChat();
 
     remotePlayers.forEach(rp => {
-      if (!hasJoined || !rp.mesh.visible || Math.hypot(player.x - rp.x, player.z - rp.z) > 65) hideTag(rp.tagEl);
+      if (!hasJoined || (!rp.mesh.visible && !rp.inCar) || Math.hypot(player.x - rp.x, player.z - rp.z) > 75) hideTag(rp.tagEl);
       else {
-        const hasMsg = rp.commentText && now < rp.commentUntil;
-        placeTag(rp.tagEl, rp.x, rp.y + 3.25, rp.z, hasMsg ? `${rp.name}: "${rp.commentText}"` : rp.name);
+        const hasMsg = rp.commentText && now < rp.commentUntil, prefix = rp.inCar ? `🚗 ${rp.name}` : rp.name;
+        placeTag(rp.tagEl, rp.x, rp.y + 3.25, rp.z, hasMsg ? `${prefix}: "${rp.commentText}"` : prefix);
       }
     });
 
@@ -1981,21 +2178,21 @@ try {
     lotadorCallElems.forEach((el, idx) => {
       const b = bots[idx], dL = Math.hypot(player.x - b.x, player.z - b.z);
       if (!hasJoined || dL > 32 || b === activeChatBot || b === nearbyBot) hideTag(el);
-      else placeTag(el, b.x, 3.15, b.z, b.shoutLines[Math.floor(nowPerf / 2800 + idx) % b.shoutLines.length]);
+      else placeTag(el, b.x, 3.15, b.z, b.shoutLines[Math.floor(now / 2800 + idx) % b.shoutLines.length]);
     });
 
     let zIdx = 0;
     zungaCallElems.forEach((el, zObj) => {
       const curIdx = zIdx++, dZ = Math.hypot(player.x - zObj.x, player.z - zObj.z), lines = zObj.shoutLines || zObj.shouts;
       if (!hasJoined || dZ > 24 || zObj === activeChatBot || zObj === nearbyBot || !lines) hideTag(el);
-      else placeTag(el, zObj.x, 3.45, zObj.z, lines[Math.floor(nowPerf / 3000 + curIdx) % lines.length]);
+      else placeTag(el, zObj.x, 3.45, zObj.z, lines[Math.floor(now / 3000 + curIdx) % lines.length]);
     });
 
     let pIdx = 0;
     partyCallElems.forEach((el, pBot) => {
       const curIdx = pIdx++, dP = Math.hypot(player.x - pBot.x, player.z - pBot.z);
       if (!hasJoined || !isInsideEpicHall || dP > 22 || pBot === activeChatBot || pBot === nearbyBot) hideTag(el);
-      else placeTag(el, pBot.x, pBot.isDJ ? 3.85 : 3.25, pBot.z, pBot.shoutLines[Math.floor(nowPerf / 3200 + curIdx) % pBot.shoutLines.length]);
+      else placeTag(el, pBot.x, pBot.isDJ ? 3.85 : 3.25, pBot.z, pBot.shoutLines[Math.floor(now / 3200 + curIdx) % pBot.shoutLines.length]);
     });
 
     marginais.forEach((m, i) => {
