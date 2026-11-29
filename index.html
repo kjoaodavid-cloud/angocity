@@ -71,19 +71,22 @@ html
     .marginal-shout { position: absolute; transform: translate(-50%,-100%); background: rgba(220,38,38,0.97); color: #fff; border: 2.5px solid #feca57; border-radius: 18px; padding: 8px 15px; font-size: 16px; font-weight: 900; width: max-content; max-width: min(320px, 84vw); white-space: normal; text-align: center; line-height: 1.25; box-shadow: 0 6px 18px rgba(0,0,0,0.6); text-shadow: 0 1px 3px rgba(0,0,0,0.7); pointer-events: none; }
     .police-shout { position: absolute; transform: translate(-50%,-100%); background: rgba(16,27,48,0.97); color: #fff; border: 2.5px solid #3b82f6; border-radius: 18px; padding: 8px 15px; font-size: 16px; font-weight: 900; width: max-content; max-width: min(340px, 86vw); white-space: normal; text-align: center; line-height: 1.25; box-shadow: 0 6px 18px rgba(0,0,0,0.6); text-shadow: 0 1px 3px rgba(0,0,0,0.7); pointer-events: none; }
     .moto-shout { position: absolute; transform: translate(-50%,-100%); background: rgba(192,57,43,0.98); color: #fff; border: 3px solid #feca57; border-radius: 18px; padding: 9px 16px; font-size: 16.5px; font-weight: 900; width: max-content; max-width: min(340px, 86vw); white-space: normal; text-align: center; line-height: 1.25; box-shadow: 0 6px 20px rgba(0,0,0,0.65); text-shadow: 0 1px 3px rgba(0,0,0,0.75); pointer-events: none; }
-    .player-shout { position: absolute; transform: translate(-50%,-100%); background: rgba(9,13,22,0.96); color: #fff; border: 3px solid #00d2d3; border-radius: 20px; padding: 9px 17px; font-size: 17px; font-weight: 900; width: max-content; max-width: min(340px, 86vw); white-space: normal; text-align: center; line-height: 1.25; box-shadow: 0 8px 24px rgba(0,210,211,0.35), 0 4px 14px rgba(0,0,0,0.65); pointer-events: none; z-index: 19; }
+    .player-shout { position: absolute; transform: translate(-50%,-100%); background: rgba(9,13,22,0.96); color: #fff; border: 3px solid #00d2d3; border-radius: 20px; padding: 9px 14px; font-size: 17px; font-weight: 900; width: max-content; max-width: min(360px, 88vw); white-space: normal; text-align: center; line-height: 1.25; box-shadow: 0 8px 24px rgba(0,210,211,0.35), 0 4px 14px rgba(0,0,0,0.65); pointer-events: none; z-index: 19; display: flex; align-items: center; gap: 10px; }
     .player-shout::after { content: ''; position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 10px solid #00d2d3; }
-    .remote-tag { position: absolute; transform: translate(-50%,-100%); background: rgba(9,13,22,0.92); color: #00d2d3; border: 2px solid #00d2d3; border-radius: 14px; padding: 5px 12px; font-size: 14.5px; font-weight: 900; width: max-content; max-width: min(300px, 80vw); white-space: normal; text-align: center; pointer-events: none; }
-    #player-say-box { position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); width: min(380px, 92vw); background: rgba(12,16,26,0.96); border: 2px solid #00d2d3; border-radius: 16px; padding: 10px; display: none; gap: 8px; align-items: center; z-index: 26; box-shadow: 0 12px 32px rgba(0,0,0,0.65); }
+    .player-shout-close { background: #ff4757; color: #fff; border: none; border-radius: 50%; width: 24px; height: 24px; font-size: 12px; font-weight: 900; cursor: pointer; flex-shrink: 0; pointer-events: auto; touch-action: manipulation; display: flex; align-items: center; justify-content: center; }
+    .public-chat-shout { position: absolute; transform: translate(-50%,-100%); background: linear-gradient(135deg, rgba(16,172,132,0.97), rgba(0,210,211,0.97)); color: #090d16; border: 2.5px solid #fff; border-radius: 18px; padding: 8px 15px; font-size: 15.5px; font-weight: 900; width: max-content; max-width: min(340px, 86vw); white-space: normal; text-align: center; line-height: 1.25; box-shadow: 0 8px 22px rgba(0,0,0,0.55); pointer-events: none; z-index: 20; }
+    .remote-tag { position: absolute; transform: translate(-50%,-100%); background: rgba(9,13,22,0.92); color: #00d2d3; border: 2px solid #00d2d3; border-radius: 14px; padding: 5px 12px; font-size: 14.5px; font-weight: 900; width: max-content; max-width: min(320px, 82vw); white-space: normal; text-align: center; pointer-events: none; }
+    #player-say-box { position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); width: min(440px, 94vw); background: rgba(12,16,26,0.96); border: 2px solid #00d2d3; border-radius: 16px; padding: 10px; display: none; gap: 8px; align-items: center; z-index: 26; box-shadow: 0 12px 32px rgba(0,0,0,0.65); }
     #player-say-input { flex: 1; background: rgba(255,255,255,0.1); border: 1.5px solid rgba(255,255,255,0.25); border-radius: 10px; padding: 9px 11px; color: #fff; font-size: 14px; outline: none; user-select: text; -webkit-user-select: text; touch-action: manipulation; }
     #player-say-input:focus { border-color: #00d2d3; }
+    .say-clear-btn { background: #ff4757; color: #fff; border: none; border-radius: 10px; padding: 9px 11px; font-weight: 800; font-size: 12.5px; cursor: pointer; touch-action: manipulation; display: none; white-space: nowrap; }
     #npc-bubble { position: fixed; left: 0; top: 0; transform: translate(-50%,-100%); z-index: 18; display: none; pointer-events: auto; }
-    .npc-prompt { background: rgba(12,16,26,0.94); border: 1.5px solid #00d2d3; border-radius: 20px; padding: 7px 14px; font-size: 12px; color: #fff; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px; touch-action: manipulation; }
+    .npc-prompt { background: rgba(12,16,26,0.95); border: 2px solid #00d2d3; border-radius: 22px; padding: 8px 15px; font-size: 13.5px; font-weight: 700; color: #fff; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 7px; touch-action: manipulation; box-shadow: 0 6px 18px rgba(0,0,0,0.5); }
     .npc-chat-box { width: 265px; background: rgba(12,16,26,0.96); border: 1.5px solid #00d2d3; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; position: relative; }
     .npc-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 6px; }
     .npc-name { font-weight: 800; font-size: 13px; color: #00d2d3; }
     .npc-role { font-size: 11px; color: #a4b0be; }
-    .npc-close { background: rgba(255,255,255,0.12); border: none; color: #fff; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 12px; font-weight: bold; touch-action: manipulation; }
+    .npc-close { background: rgba(255,255,255,0.12); border: none; color: #fff; width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 13px; font-weight: bold; touch-action: manipulation; }
     .npc-messages { max-height: 115px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.35; touch-action: pan-y; }
     .msg-npc { background: rgba(255,255,255,0.09); padding: 7px 10px; border-radius: 10px 10px 10px 2px; color: #f1f2f6; align-self: flex-start; }
     .msg-player { background: rgba(0,210,211,0.22); border: 1px solid rgba(0,210,211,0.4); padding: 6px 10px; border-radius: 10px 10px 2px 10px; color: #dff9fb; align-self: flex-end; }
@@ -92,7 +95,26 @@ html
     .npc-input-row { display: flex; gap: 6px; margin-top: 2px; }
     #chat-input { flex: 1; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 6px 8px; color: #fff; font-size: 12px; outline: none; user-select: text; -webkit-user-select: text; touch-action: manipulation; }
     .npc-send-btn { background: #00d2d3; color: #090d16; border: none; border-radius: 8px; padding: 0 10px; font-weight: 800; font-size: 12px; cursor: pointer; touch-action: manipulation; }
-    @media (max-width: 768px) { #pc-controls { display: none; } .pill { padding: 6px 9px; font-size: 11px; gap: 7px; } .money { font-size: 12px; } #shop-panel, #build-panel { top: 98px; } #toast { top: 94px; } #player-say-box { bottom: 155px; } .lotador-shout, .zunga-shout, .marginal-shout, .police-shout, .moto-shout, .player-shout { font-size: 14.5px; padding: 7px 13px; } }
+    #p2p-chat-box { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); width: min(510px, 95vw); max-height: calc(100vh - 90px); background: rgba(11,16,28,0.97); border: 2px solid #00d2d3; border-radius: 20px; padding: 14px; display: none; flex-direction: column; gap: 10px; z-index: 32; box-shadow: 0 22px 55px rgba(0,0,0,0.78); }
+    .p2p-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 8px; }
+    .p2p-title { font-size: 16.5px; font-weight: 800; color: #00d2d3; }
+    .p2p-sub { font-size: 12px; color: #a4b0be; }
+    .p2p-mode-bar { display: flex; gap: 6px; background: rgba(255,255,255,0.06); padding: 5px; border-radius: 12px; }
+    .p2p-mode-btn { flex: 1; border: none; border-radius: 9px; padding: 9px 8px; font-size: 13px; font-weight: 800; cursor: pointer; touch-action: manipulation; background: transparent; color: #a4b0be; transition: 0.15s; }
+    .p2p-mode-btn.off-active { background: #2f3640; color: #feca57; border: 1.5px solid #feca57; }
+    .p2p-mode-btn.on-active { background: linear-gradient(135deg,#1dd1a1,#00d2d3); color: #090d16; }
+    .p2p-mode-hint { font-size: 12px; text-align: center; font-weight: 700; padding: 4px 8px; border-radius: 8px; }
+    .p2p-messages { height: min(270px, 37vh); overflow-y: auto; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 9px; touch-action: pan-y; }
+    .p2p-msg { max-width: 86%; padding: 10px 13px; border-radius: 14px; font-size: 15.5px; line-height: 1.38; word-break: break-word; user-select: text; -webkit-user-select: text; }
+    .p2p-msg.me { align-self: flex-end; background: rgba(0,210,211,0.24); border: 1.5px solid rgba(0,210,211,0.55); color: #ffffff; border-bottom-right-radius: 4px; }
+    .p2p-msg.them { align-self: flex-start; background: rgba(255,255,255,0.12); border: 1.5px solid rgba(255,255,255,0.18); color: #ffffff; border-bottom-left-radius: 4px; }
+    .p2p-msg-meta { font-size: 11px; font-weight: 800; margin-bottom: 3px; opacity: 0.88; display: flex; justify-content: space-between; gap: 8px; }
+    .p2p-sys { align-self: center; font-size: 12px; color: #feca57; background: rgba(254,202,87,0.12); border-radius: 12px; padding: 4px 10px; text-align: center; }
+    .p2p-input-row { display: flex; gap: 8px; align-items: center; }
+    #p2p-chat-input { flex: 1; background: rgba(255,255,255,0.11); border: 1.5px solid rgba(255,255,255,0.24); border-radius: 12px; padding: 11px 13px; color: #fff; font-size: 15px; outline: none; user-select: text; -webkit-user-select: text; touch-action: manipulation; }
+    #p2p-chat-input:focus { border-color: #00d2d3; }
+    .p2p-send-btn { background: linear-gradient(135deg,#00d2d3,#1dd1a1); color: #090d16; border: none; border-radius: 12px; padding: 11px 18px; font-weight: 900; font-size: 14.5px; cursor: pointer; touch-action: manipulation; }
+    @media (max-width: 768px) { #pc-controls { display: none; } .pill { padding: 6px 9px; font-size: 11px; gap: 7px; } .money { font-size: 12px; } #shop-panel, #build-panel { top: 98px; } #toast { top: 94px; } #player-say-box { bottom: 155px; } #p2p-chat-box { top: 94px; padding: 12px; } .p2p-messages { height: min(220px, 32vh); } .lotador-shout, .zunga-shout, .marginal-shout, .police-shout, .moto-shout, .player-shout, .public-chat-shout { font-size: 14.5px; padding: 7px 13px; } }
   </style>
 </head>
 <body>
@@ -132,10 +154,29 @@ html
   </div>
   <div id="hud">
     <div class="pill"><span id="time-ui">☀️ 12:00</span><span class="money">💵 <span id="money-ui">200</span>kz</span><span class="zone-badge" id="zone-ui">📍 Centro</span><span class="buff-badge" id="buff-ui">⚡ Energia</span><span class="gp-badge" id="gp-ui">🎮 Comando</span><span class="online-badge" id="rt-badge"><span id="rt-dot">🟡</span> 👥 <span id="online-ui">1</span></span></div>
-    <div class="pill"><button class="icon-btn" onclick="openPlayerSayBox()">💬 Comentar</button><button class="icon-btn" id="perf-btn" onclick="togglePerfMode()">⚡ Ultra: OFF</button><button class="icon-btn" onclick="openAdminModal()">🔐 Admin</button><button class="icon-btn" onclick="toggleMobileUI()">📱 Controlos</button></div>
+    <div class="pill"><button class="icon-btn" id="hud-say-btn" onclick="openPlayerSayBox()">💬 Comentar</button><button class="icon-btn" id="perf-btn" onclick="togglePerfMode()">⚡ Ultra: OFF</button><button class="icon-btn" onclick="openAdminModal()">🔐 Admin</button><button class="icon-btn" onclick="toggleMobileUI()">📱 Controlos</button></div>
   </div>
   <div id="toast"></div><div id="lotador-calls"></div><div id="npc-bubble"></div>
-  <div id="player-say-box"><input id="player-say-input" type="text" maxlength="100" placeholder="Escreve o teu comentário..." autocomplete="off" /><button class="npc-send-btn" style="padding:9px 14px;font-size:13px;" onclick="sendPlayerSay()">Mostrar</button><button class="npc-close" onclick="closePlayerSayBox()">✕</button></div>
+  <div id="p2p-chat-box">
+    <div class="p2p-header">
+      <div>
+        <div class="p2p-title" id="p2p-peer-name">💬 Conversa</div>
+        <div class="p2p-sub" id="p2p-peer-status">🟢 Perto de ti</div>
+      </div>
+      <button type="button" class="npc-close" onclick="closePlayerChat()">✕</button>
+    </div>
+    <div class="p2p-mode-bar">
+      <button type="button" id="p2p-btn-off" class="p2p-mode-btn off-active" onclick="setP2PMode('off')">🔒 OFF • Só nós os 2</button>
+      <button type="button" id="p2p-btn-on" class="p2p-mode-btn" onclick="setP2PMode('on')">🌍 ON • Todo mundo vê</button>
+    </div>
+    <div class="p2p-mode-hint" id="p2p-mode-hint">🔒 Privado: Só tu e esta pessoa veem as mensagens.</div>
+    <div class="p2p-messages" id="p2p-messages"></div>
+    <div class="p2p-input-row">
+      <input id="p2p-chat-input" type="text" maxlength="160" placeholder="Escreve uma mensagem..." autocomplete="off" />
+      <button type="button" class="p2p-send-btn" onclick="sendP2PMessage()">Enviar</button>
+    </div>
+  </div>
+  <div id="player-say-box"><input id="player-say-input" type="text" maxlength="100" placeholder="Escreve o teu comentário (fica até tirares)..." autocomplete="off" /><button type="button" class="npc-send-btn" style="padding:9px 14px;font-size:13px;" onclick="sendPlayerSay()">Mostrar</button><button type="button" id="player-say-clear-btn" class="say-clear-btn" onclick="clearPlayerSay()">🗑️ Tirar</button><button type="button" class="npc-close" onclick="closePlayerSayBox()">✕</button></div>
   <div id="pc-controls"><span><span class="k">WASD</span> Mover</span><span><span class="k">Espaço</span> Saltar</span><span><span class="k">Shift</span> Correr/Nitro</span><span><span class="k">E</span> Conversar</span><span><span class="k">T</span> Comentar</span><span><span class="k">F</span> Carro</span><span>🎮 L3 Mover • R3 Câmara • ✕ Saltar • △ Carro • ◻️ Falar</span></div>
   <div id="mobile-ui"><div id="joystick-zone"><div id="joystick-knob"></div></div><div id="mobile-actions"><div class="m-row"><button class="m-btn" onclick="openPlayerSayBox()">💬</button><button class="m-btn" onclick="toggleCar()">🚗</button><button class="m-btn" id="btn-nitro">⚡</button></div><button class="m-btn" id="btn-jump" style="width:66px; height:66px; font-size:24px;">⬆️</button></div></div>
   <div id="build-panel"><strong style="color:#00d2d3; font-size:13px;">🏗️ Terreno Disponível</strong><button onclick="buildHere('torre')" style="background:#2e86de;">🏡 Vivenda Térrea (120kz)</button><button onclick="buildHere('loja')" style="background:#5f27cd;">🏪 Mini-Mercado Baixo (180kz)</button><button onclick="buildHere('parque')" style="background:#10ac84;">🌳 Parque 3D (80kz)</button></div>
@@ -1121,12 +1162,18 @@ try {
   const marginalCallElems = marginais.map(() => { const d = document.createElement('div'); d.className = 'marginal-shout'; d.style.display = 'none'; lotadorCallsEl.appendChild(d); return d; });
   const policeShoutEl = document.createElement('div'); policeShoutEl.className = 'police-shout'; policeShoutEl.style.display = 'none'; lotadorCallsEl.appendChild(policeShoutEl);
   const motoCallElems = calembaMotos.map(() => { const d = document.createElement('div'); d.className = 'moto-shout'; d.style.display = 'none'; lotadorCallsEl.appendChild(d); return d; });
-  const playerShoutEl = document.createElement('div'); playerShoutEl.className = 'player-shout'; playerShoutEl.style.display = 'none'; lotadorCallsEl.appendChild(playerShoutEl);
-  let myCommentText = '', myCommentUntil = 0;
+
+  const playerShoutEl = document.createElement('div'); playerShoutEl.className = 'player-shout'; playerShoutEl.style.display = 'none'; playerShoutEl.dataset.display = 'flex';
+  playerShoutEl.innerHTML = '<span class="ps-text"></span><button type="button" class="player-shout-close" title="Tirar comentário" onclick="clearPlayerSay()">✕</button>';
+  lotadorCallsEl.appendChild(playerShoutEl);
+  const publicSelfShoutEl = document.createElement('div'); publicSelfShoutEl.className = 'public-chat-shout'; publicSelfShoutEl.style.display = 'none'; lotadorCallsEl.appendChild(publicSelfShoutEl);
+  let myCommentText = '', myCommentActive = false, myPublicBubbleText = '', myPublicBubbleUntil = 0;
+
   window.openPlayerSayBox = () => {
     if (!hasJoined) return;
-    const box = document.getElementById('player-say-box'), inp = document.getElementById('player-say-input');
+    const box = document.getElementById('player-say-box'), inp = document.getElementById('player-say-input'), clr = document.getElementById('player-say-clear-btn');
     if (!box || !inp) return;
+    if (clr) clr.style.display = myCommentActive ? 'inline-block' : 'none';
     box.style.display = 'flex';
     Object.keys(keys).forEach(k => keys[k] = false);
     inp.focus();
@@ -1139,15 +1186,146 @@ try {
   window.sendPlayerSay = () => {
     const inp = document.getElementById('player-say-input'); if (!inp || !hasJoined) return;
     const txt = inp.value.trim(); if (!txt) return;
-    myCommentText = txt; myCommentUntil = Date.now() + 6500;
+    myCommentText = txt; myCommentActive = true;
+    const sp = playerShoutEl.querySelector('.ps-text'); if (sp) sp.innerText = txt;
+    const hudBtn = document.getElementById('hud-say-btn'); if (hudBtn) hudBtn.innerText = '💬 Comentário (✕)';
     inp.value = ''; window.closePlayerSayBox();
-    if (isCloudMode && presenceChannel) presenceChannel.send({ type: 'broadcast', event: 'say', payload: { sessionId: mySessionId, text: txt } });
+    sendRealtimeEvent('say', { sessionId: mySessionId, text: txt });
+    if (isCloudMode && presenceChannel && realtimeConnected) { try { presenceChannel.track(buildPresencePayload()); } catch {} }
+    showToast('💬 Comentário fixado! Clica no ✕ do balão quando quiseres tirar.');
+  };
+  window.clearPlayerSay = () => {
+    myCommentText = ''; myCommentActive = false;
+    const sp = playerShoutEl.querySelector('.ps-text'); if (sp) sp.innerText = '';
+    const hudBtn = document.getElementById('hud-say-btn'); if (hudBtn) hudBtn.innerText = '💬 Comentar';
+    hideTag(playerShoutEl);
+    const clr = document.getElementById('player-say-clear-btn'); if (clr) clr.style.display = 'none';
+    window.closePlayerSayBox();
+    sendRealtimeEvent('say', { sessionId: mySessionId, text: '' });
+    if (isCloudMode && presenceChannel && realtimeConnected) { try { presenceChannel.track(buildPresencePayload()); } catch {} }
+    showToast('🗑️ Comentário removido!');
   };
   const pSayInp = document.getElementById('player-say-input');
   if (pSayInp) {
     pSayInp.addEventListener('focus', () => { Object.keys(keys).forEach(k => keys[k] = false); });
     pSayInp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') window.sendPlayerSay(); if (e.key === 'Escape') window.closePlayerSayBox(); });
   }
+
+  const p2pConversations = new Map();
+  let activeP2PPeerId = null, nearbyRemotePlayer = null;
+  function getP2PConv(peerId) {
+    let c = p2pConversations.get(peerId);
+    if (!c) { c = { mode: 'off', messages: [] }; p2pConversations.set(peerId, c); }
+    return c;
+  }
+  function appendP2PSystemMsg(peerId, text) {
+    const c = getP2PConv(peerId);
+    c.messages.push({ sys: true, text, ts: Date.now() });
+    if (c.messages.length > 80) c.messages = c.messages.slice(-80);
+    if (activeP2PPeerId === peerId) renderP2PChat();
+  }
+  window.openPlayerChat = rp => {
+    if (!rp || !hasJoined) return;
+    if (activeChatBot) window.closeChat();
+    window.closePlayerSayBox();
+    activeP2PPeerId = rp.sessionId;
+    getP2PConv(rp.sessionId);
+    renderP2PChat();
+    document.getElementById('p2p-chat-box').style.display = 'flex';
+    const inp = document.getElementById('p2p-chat-input');
+    if (inp) setTimeout(() => inp.focus(), 40);
+  };
+  window.closePlayerChat = () => {
+    activeP2PPeerId = null;
+    const box = document.getElementById('p2p-chat-box'), inp = document.getElementById('p2p-chat-input');
+    if (box) box.style.display = 'none';
+    if (inp) inp.blur();
+  };
+  window.setP2PMode = mode => {
+    if (!activeP2PPeerId) return;
+    const c = getP2PConv(activeP2PPeerId);
+    if (c.mode === mode) return;
+    c.mode = mode;
+    appendP2PSystemMsg(activeP2PPeerId, mode === 'on' ? `🌍 ${myName} ativou modo ON (Todo mundo vê)` : `🔒 ${myName} ativou modo OFF (Só vocês os 2 veem)`);
+    sendRealtimeEvent('p2p_chat', { kind: 'mode', fromId: mySessionId, fromName: myName, toId: activeP2PPeerId, mode });
+    renderP2PChat();
+  };
+  window.sendP2PMessage = () => {
+    if (!activeP2PPeerId || !hasJoined) return;
+    const inp = document.getElementById('p2p-chat-input'); if (!inp) return;
+    const text = inp.value.trim(); if (!text) return;
+    const c = getP2PConv(activeP2PPeerId), rp = remotePlayers.get(activeP2PPeerId), toName = rp ? rp.name : 'Jogador';
+    const msgObj = { fromId: mySessionId, fromName: myName, text, mode: c.mode, ts: Date.now() };
+    c.messages.push(msgObj);
+    if (c.messages.length > 80) c.messages = c.messages.slice(-80);
+    inp.value = '';
+    if (c.mode === 'on') { myPublicBubbleText = `🌍 "${text}"`; myPublicBubbleUntil = Date.now() + 9000; }
+    sendRealtimeEvent('p2p_chat', { kind: 'msg', fromId: mySessionId, fromName: myName, toId: activeP2PPeerId, toName, text, mode: c.mode, ts: msgObj.ts });
+    renderP2PChat();
+  };
+  function handleP2PIncoming(p) {
+    if (!p || !hasJoined) return;
+    if (p.kind === 'mode') {
+      if (p.toId !== mySessionId) return;
+      const c = getP2PConv(p.fromId);
+      c.mode = p.mode === 'on' ? 'on' : 'off';
+      appendP2PSystemMsg(p.fromId, p.mode === 'on' ? `🌍 ${p.fromName} ativou modo ON (Todo mundo vê)` : `🔒 ${p.fromName} ativou modo OFF (Só vocês os 2 veem)`);
+      if (activeP2PPeerId === p.fromId) renderP2PChat();
+      return;
+    }
+    if (p.kind !== 'msg') return;
+    const isForMe = p.toId === mySessionId;
+    if (p.mode === 'off' && !isForMe) return;
+    if (p.mode === 'on') {
+      const senderRp = remotePlayers.get(p.fromId);
+      if (senderRp) { senderRp.publicBubbleText = `🌍 ${p.fromName} ➜ ${p.toName || ''}: "${p.text}"`; senderRp.publicBubbleUntil = Date.now() + 9000; }
+      if (!isForMe) {
+        const dist = senderRp ? Math.hypot(player.x - senderRp.x, player.z - senderRp.z) : 999;
+        if (dist < 45) showToast(`🌍 ${p.fromName} (para ${p.toName}): "${p.text}"`);
+        return;
+      }
+    }
+    const c = getP2PConv(p.fromId);
+    c.mode = p.mode === 'on' ? 'on' : 'off';
+    c.messages.push({ fromId: p.fromId, fromName: p.fromName, text: p.text, mode: c.mode, ts: p.ts || Date.now() });
+    if (c.messages.length > 80) c.messages = c.messages.slice(-80);
+    const senderRp = remotePlayers.get(p.fromId);
+    if (activeP2PPeerId === p.fromId) renderP2PChat();
+    else if (!activeChatBot && document.getElementById('login-screen').style.display !== 'flex' && senderRp) {
+      window.openPlayerChat(senderRp);
+      showToast(`💬 ${p.fromName}: "${p.text}"`);
+    } else {
+      showToast(`💬 Nova msg (${c.mode.toUpperCase()}) de ${p.fromName}: "${p.text}"`);
+    }
+  }
+  function renderP2PChat() {
+    if (!activeP2PPeerId) return;
+    const c = getP2PConv(activeP2PPeerId), rp = remotePlayers.get(activeP2PPeerId);
+    const nameEl = document.getElementById('p2p-peer-name'), subEl = document.getElementById('p2p-peer-status');
+    const bOff = document.getElementById('p2p-btn-off'), bOn = document.getElementById('p2p-btn-on'), hint = document.getElementById('p2p-mode-hint'), list = document.getElementById('p2p-messages');
+    if (nameEl) nameEl.innerText = `💬 Conversa com ${rp ? rp.name : 'Jogador'}`;
+    if (subEl) {
+      if (!rp) subEl.innerText = '🔴 Jogador desconectado';
+      else { const d = Math.round(Math.hypot(player.x - rp.x, player.z - rp.z)); subEl.innerText = d <= 10 ? `🟢 Perto de ti (${d}m)` : `🟡 A ${d}m de distância`; }
+    }
+    const isOn = c.mode === 'on';
+    bOff.className = 'p2p-mode-btn' + (!isOn ? ' off-active' : '');
+    bOn.className = 'p2p-mode-btn' + (isOn ? ' on-active' : '');
+    if (isOn) { hint.style.background = 'rgba(29,209,161,0.16)'; hint.style.color = '#1dd1a1'; hint.innerText = '🌍 MODO ON: Todo mundo na cidade vê o que vocês escrevem!'; }
+    else { hint.style.background = 'rgba(254,202,87,0.14)'; hint.style.color = '#feca57'; hint.innerText = '🔒 MODO OFF: Privado — só tu e esta pessoa veem!'; }
+    list.innerHTML = c.messages.length ? c.messages.map(m => {
+      if (m.sys) return `<div class="p2p-sys">${esc(m.text)}</div>`;
+      const isMe = m.fromId === mySessionId;
+      return `<div class="p2p-msg ${isMe ? 'me' : 'them'}"><div class="p2p-msg-meta"><span>${isMe ? 'Tu' : esc(m.fromName)}</span><span>${m.mode === 'on' ? '🌍 ON' : '🔒 OFF'}</span></div><div>${esc(m.text)}</div></div>`;
+    }).join('') : `<div class="p2p-sys">Escreve a primeira mensagem para ${esc(rp ? rp.name : 'este jogador')}!</div>`;
+    list.scrollTop = list.scrollHeight;
+  }
+  const p2pInp = document.getElementById('p2p-chat-input');
+  if (p2pInp) {
+    p2pInp.addEventListener('focus', () => { Object.keys(keys).forEach(k => keys[k] = false); });
+    p2pInp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') window.sendP2PMessage(); if (e.key === 'Escape') window.closePlayerChat(); });
+  }
+
   const esquadraCallElems = bots.filter(b => b.isEsquadraGuard).map(b => {
     if (b.guardType === 'sentinela') {
       const gun = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.12, 0.95), mkLambert(0x111111));
@@ -1157,7 +1335,7 @@ try {
     lotadorCallsEl.appendChild(d); return { bot: b, el: d };
   });
 
- const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+  const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
   function lerpAngle(cur, target, t) { let d = target - cur; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return cur + d * t; }
 
   const localBus = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('neocity_rt_bus') : null;
@@ -1188,6 +1366,12 @@ try {
     window.closeOnlineModal();
     showToast(`📍 Foste até ${rp.name}!`);
   };
+  window.chatWithOnlinePlayer = sid => {
+    const rp = remotePlayers.get(sid);
+    if (!rp || !hasJoined) return;
+    window.closeOnlineModal();
+    window.openPlayerChat(rp);
+  };
   function renderOnlineModal() {
     if (onlineModal.style.display !== 'flex') return;
     const stEl = document.getElementById('rt-status-line'), listEl = document.getElementById('online-players-list');
@@ -1196,7 +1380,7 @@ try {
     remotePlayers.forEach((rp, sid) => {
       const dist = Math.round(Math.hypot(player.x - rp.x, player.z - rp.z));
       const zone = detectZone(rp.x, rp.z);
-      html += `<div class="admin-row"><span>${rp.inCar ? '🚗' : '🧑'} <strong>${esc(rp.name)}</strong> <span style="color:#a4b0be;font-size:11px;">(${dist}m • ${esc(zone)})</span></span><button class="adm-mini-btn" style="background:#00d2d3;color:#090d16;" onclick="teleportToPlayer('${esc(sid)}')">📍 Ir até ele</button></div>`;
+      html += `<div class="admin-row"><span>${rp.inCar ? '🚗' : '🧑'} <strong>${esc(rp.name)}</strong> <span style="color:#a4b0be;font-size:11px;">(${dist}m • ${esc(zone)})</span></span><span style="display:flex;gap:5px;"><button class="adm-mini-btn" style="background:#1dd1a1;color:#090d16;" onclick="chatWithOnlinePlayer('${esc(sid)}')">💬 Conversar</button><button class="adm-mini-btn" style="background:#00d2d3;color:#090d16;" onclick="teleportToPlayer('${esc(sid)}')">📍 Ir</button></span></div>`;
     });
     if (remotePlayers.size === 0) html += '<div style="color:#a4b0be;text-align:center;padding:8px;">Ainda não há outros jogadores ligados neste momento.</div>';
     listEl.innerHTML = html;
@@ -1239,8 +1423,9 @@ try {
 
     if (!rp) {
       const tagEl = document.createElement('div'); tagEl.className = 'remote-tag'; tagEl.innerText = p.name || 'Jogador'; lotadorCallsEl.appendChild(tagEl);
+      const publicBubbleEl = document.createElement('div'); publicBubbleEl.className = 'public-chat-shout'; publicBubbleEl.style.display = 'none'; lotadorCallsEl.appendChild(publicBubbleEl);
       const mesh = mkAvatarMesh(av);
-      rp = { sessionId: p.sessionId, joinedAt: Number(p.joinedAt) || Date.now(), mesh, avatarSig: avSig, x: px, y: py, z: pz, tx: px, ty: py, tz: pz, try: pry, cycle: 0, tagEl, name: p.name || 'Jogador', inCar: Boolean(p.inCar), carIdx: typeof p.carIdx === 'number' ? p.carIdx : -1, money: typeof p.money === 'number' ? p.money : 200, commentText: '', commentUntil: 0, lastSeen: Date.now(), lastRtAt: viaRt ? Date.now() : 0 };
+      rp = { sessionId: p.sessionId, joinedAt: Number(p.joinedAt) || Date.now(), mesh, avatarSig: avSig, x: px, y: py, z: pz, tx: px, ty: py, tz: pz, try: pry, cycle: 0, tagEl, publicBubbleEl, publicBubbleText: '', publicBubbleUntil: 0, name: p.name || 'Jogador', inCar: Boolean(p.inCar), carIdx: typeof p.carIdx === 'number' ? p.carIdx : -1, money: typeof p.money === 'number' ? p.money : 200, commentText: '', commentActive: false, lastSeen: Date.now(), lastRtAt: viaRt ? Date.now() : 0 };
       rp.mesh.position.set(px, py, pz); rp.mesh.rotation.y = pry; rp.mesh.visible = !rp.inCar;
       remotePlayers.set(p.sessionId, rp);
       if (hasJoined && !knownOnlineIds.has(p.sessionId)) { knownOnlineIds.add(p.sessionId); showToast(`👋 ${rp.name} está na cidade!`); }
@@ -1264,7 +1449,7 @@ try {
       if (typeof p.money === 'number') rp.money = p.money;
       rp.mesh.visible = !rp.inCar;
     }
-    if (p.say && p.say !== rp.commentText) { rp.commentText = p.say; rp.commentUntil = Date.now() + 6000; }
+    if (typeof p.say === 'string') { rp.commentText = p.say; rp.commentActive = p.say.length > 0; }
     if (rp.inCar && rp.carIdx >= 0 && drivableCars[rp.carIdx]) {
       const dc = drivableCars[rp.carIdx];
       dc.driverId = rp.sessionId; dc.driverName = rp.name;
@@ -1279,20 +1464,20 @@ try {
     const rp = remotePlayers.get(sid);
     if (!rp) return;
     if (hasJoined && rp.name) showToast(`👋 ${rp.name} saiu da cidade.`);
-    knownOnlineIds.delete(sid); scene.remove(rp.mesh); if (rp.tagEl) rp.tagEl.remove(); remotePlayers.delete(sid);
+    knownOnlineIds.delete(sid); scene.remove(rp.mesh); if (rp.tagEl) rp.tagEl.remove(); if (rp.publicBubbleEl) rp.publicBubbleEl.remove(); remotePlayers.delete(sid);
+    if (activeP2PPeerId === sid) appendP2PSystemMsg(sid, `🔴 ${rp.name || 'Jogador'} saiu da cidade.`);
     drivableCars.forEach(dc => { if (dc.driverId === sid) { dc.driverId = null; dc.driverName = ''; } });
     refreshOnlineHud();
   }
 
   function buildPresencePayload(zoneOverride) {
-    const now = Date.now();
     return {
       sessionId: mySessionId, name: myName || 'Jogador', zone: zoneOverride || lastZone, joinedAt: myJoinedAt,
       x: r1(player.x), y: r1(player.y), z: r1(player.z),
       ry: r2(player.currentCar ? player.currentCar.angle : (player.mesh ? player.mesh.rotation.y : 0)),
       avatar: myAvatar, inCar: Boolean(player.currentCar),
       carIdx: player.currentCar ? drivableCars.indexOf(player.currentCar) : -1,
-      money: player.money, say: myCommentUntil > now ? myCommentText : ''
+      money: player.money, say: myCommentActive ? myCommentText : ''
     };
   }
 
@@ -1362,7 +1547,8 @@ try {
       }
       electWorldHost(liveOnlineList);
     }
-    else if (event === 'say') { const rp = remotePlayers.get(p.sessionId); if (rp) { rp.commentText = p.text; rp.commentUntil = Date.now() + 6500; rp.lastSeen = Date.now(); rp.lastRtAt = Date.now(); } }
+    else if (event === 'say') { const rp = remotePlayers.get(p.sessionId); if (rp) { rp.commentText = p.text || ''; rp.commentActive = Boolean(p.text && p.text.length > 0); rp.lastSeen = Date.now(); rp.lastRtAt = Date.now(); } }
+    else if (event === 'p2p_chat') handleP2PIncoming(p);
     else if (event === 'car_evt') {
       if (typeof p.idx !== 'number' || !drivableCars[p.idx]) return;
       const c = drivableCars[p.idx];
@@ -1441,7 +1627,7 @@ try {
           }
         });
       });
-      ['pos', 'hello', 'say', 'car_evt', 'plot_built', 'world_req', 'world_init', 'world', 'world_evt', 'adm_money'].forEach(ev => {
+      ['pos', 'hello', 'say', 'p2p_chat', 'car_evt', 'plot_built', 'world_req', 'world_init', 'world', 'world_evt', 'adm_money'].forEach(ev => {
         presenceChannel.on('broadcast', { event: ev }, ({ payload }) => handleRtMessage(ev, payload));
       });
       presenceChannel.subscribe(async s => {
@@ -1666,9 +1852,12 @@ try {
   function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block'; setTimeout(() => { t.style.display = 'none'; }, 3200); }
 
   const bubbleEl = document.getElementById('npc-bubble');
-  let nearbyBot = null, activeChatBot = null, chatHistory = [], currentOptions = [], lastBubbleState = '';
-  function openChat(bot) { if (!bot) return; activeChatBot = bot; const sn = bot.dialogue.start; chatHistory = [{ from: 'npc', text: sn.text }]; currentOptions = sn.options; renderChatBubble(); }
-  window.openNearbyChat = () => { if (nearbyBot) openChat(nearbyBot); };
+  let nearbyBot = null, activeChatBot = null, chatHistory = [], currentOptions = [], lastBubbleState = '', currentPromptIsPlayer = false;
+  function openChat(bot) { if (!bot) return; window.closePlayerChat(); activeChatBot = bot; const sn = bot.dialogue.start; chatHistory = [{ from: 'npc', text: sn.text }]; currentOptions = sn.options; renderChatBubble(); }
+  window.openNearbyChat = () => {
+    if (currentPromptIsPlayer && nearbyRemotePlayer) window.openPlayerChat(nearbyRemotePlayer);
+    else if (nearbyBot) openChat(nearbyBot);
+  };
   window.closeChat = () => { activeChatBot = null; chatHistory = []; currentOptions = []; lastBubbleState = ''; bubbleEl.style.display = 'none'; bubbleEl.innerHTML = ''; };
   window.selectChatOption = idx => {
     if (!activeChatBot) return; const opt = currentOptions[idx]; if (!opt) return;
@@ -1703,7 +1892,12 @@ try {
     return ['Haha, tens razão! Este bairro de casas baixas com o Epic Sana ao centro está lindo!', 'Já foste dançar no Salão de Festa do Epic Sana?', 'Boa conversa! Se precisares de algo, estou por aqui.', 'NeoCity, Calemba 2 e Kilamba nunca param!'][Math.floor(Math.random() * 4)];
   }
   window.sendCustomChat = () => { const inp = document.getElementById('chat-input'); if (!inp || !activeChatBot) return; const t = inp.value.trim(); if (!t) return; chatHistory.push({ from: 'player', text: t }); chatHistory.push({ from: 'npc', text: getSmartReply(activeChatBot, t) }); renderChatBubble(true); };
-  function renderPromptBubble(bot) { const sk = `prompt:${bot.name}`; if (lastBubbleState === sk) return; lastBubbleState = sk; bubbleEl.innerHTML = `<button class="npc-prompt" onclick="openNearbyChat()">💬 <strong>${esc(bot.name)}</strong> <span>• Conversar <span class="k" style="font-size:10px;">E / ◻️</span></span></button>`; }
+  function renderPromptBubble(target, isPlayer = false) {
+    const sk = `prompt:${isPlayer ? 'P:' + target.sessionId : 'B:' + target.name}`;
+    if (lastBubbleState === sk) return;
+    lastBubbleState = sk;
+    bubbleEl.innerHTML = `<button class="npc-prompt" style="border-color:${isPlayer ? '#1dd1a1' : '#00d2d3'};" onclick="openNearbyChat()">💬 <strong>${esc(target.name)}</strong> <span>• Conversar <span class="k" style="font-size:10px;">E / ◻️</span></span></button>`;
+  }
   function renderChatBubble(refocus = false) {
     if (!activeChatBot) return; lastBubbleState = `chat:${activeChatBot.name}:${chatHistory.length}`;
     const mH = chatHistory.map(m => `<div class="${m.from === 'npc' ? 'msg-npc' : 'msg-player'}">${esc(m.text)}</div>`).join('');
@@ -1733,7 +1927,12 @@ try {
     if (document.activeElement && document.activeElement.tagName === 'INPUT') return; if (!hasJoined) return;
     const k = e.key.toLowerCase(); keys[k] = true;
     if (k === 'f') window.toggleCar();
-    if (k === 'e') { if (activeChatBot) window.closeChat(); else if (nearbyBot) openChat(nearbyBot); }
+    if (k === 'e') {
+      if (activeP2PPeerId) window.closePlayerChat();
+      else if (activeChatBot) window.closeChat();
+      else if (currentPromptIsPlayer && nearbyRemotePlayer) window.openPlayerChat(nearbyRemotePlayer);
+      else if (nearbyBot) openChat(nearbyBot);
+    }
     if (k === 't') { e.preventDefault(); window.openPlayerSayBox(); }
     const gy = getGroundY(player.x, player.z);
     if (e.code === 'Space' && !player.currentCar && player.y <= gy + 0.01) player.vy = Date.now() < jumpBuffUntil ? 0.48 : 0.32;
@@ -1763,8 +1962,12 @@ try {
       const gy = getGroundY(player.x, player.z);
       if (pA && !player.currentCar && player.y <= gy + 0.01) player.vy = hasJumpBuff ? 0.48 : 0.32;
       if (pY) window.toggleCar();
-      if (pX) { if (activeChatBot && currentOptions.length) window.selectChatOption(0); else if (nearbyBot && !activeChatBot) openChat(nearbyBot); }
-      if (pB && activeChatBot) window.closeChat();
+      if (pX) {
+        if (activeChatBot && currentOptions.length) window.selectChatOption(0);
+        else if (currentPromptIsPlayer && nearbyRemotePlayer && !activeP2PPeerId) window.openPlayerChat(nearbyRemotePlayer);
+        else if (nearbyBot && !activeChatBot) openChat(nearbyBot);
+      }
+      if (pB) { if (activeChatBot) window.closeChat(); if (activeP2PPeerId) window.closePlayerChat(); }
     }
     return { gpFwd, gpTurn, gpNitro };
   }
@@ -1850,7 +2053,7 @@ try {
     if (projVec.z > 1) { if (el._vis !== false) { el.style.display = 'none'; el._vis = false; } return; }
     const sx = Math.round((projVec.x * 0.5 + 0.5) * winW), sy = Math.round((-projVec.y * 0.5 + 0.5) * winH);
     if (sx < -220 || sx > winW + 220 || sy < -90 || sy > winH + 90) { if (el._vis !== false) { el.style.display = 'none'; el._vis = false; } return; }
-    if (el._vis !== true) { el.style.display = 'block'; el._vis = true; }
+    if (el._vis !== true) { el.style.display = el.dataset.display || 'block'; el._vis = true; }
     if (txt !== undefined && el._txt !== txt) { el.innerText = txt; el._txt = txt; }
     if (el._lx !== sx || el._ly !== sy) { el.style.left = sx + 'px'; el.style.top = sy + 'px'; el._lx = sx; el._ly = sy; }
   }
@@ -2317,21 +2520,56 @@ try {
     renderer.render(scene, camera);
 
     nearbyBot = null;
-    if (hasJoined && !player.currentCar) { let bd = 5.8; for (const b of bots) { const d = Math.hypot(player.x - b.x, player.z - b.z); if (d < bd) { bd = d; nearbyBot = b; } } }
+    let bestBotDist = 5.8;
+    if (hasJoined && !player.currentCar) {
+      for (const b of bots) {
+        const d = Math.hypot(player.x - b.x, player.z - b.z);
+        if (d < bestBotDist) { bestBotDist = d; nearbyBot = b; }
+      }
+    }
+
+    nearbyRemotePlayer = null;
+    let bestPlayerDist = 7.0;
+    if (hasJoined) {
+      remotePlayers.forEach(rp => {
+        const d = Math.hypot(player.x - rp.x, player.z - rp.z);
+        if (d < bestPlayerDist) { bestPlayerDist = d; nearbyRemotePlayer = rp; }
+      });
+    }
+    currentPromptIsPlayer = Boolean(nearbyRemotePlayer && (!nearbyBot || bestPlayerDist <= bestBotDist));
+
     if (activeChatBot && (!hasJoined || player.currentCar || Math.hypot(player.x - activeChatBot.x, player.z - activeChatBot.z) > 7.5)) window.closeChat();
+
+    if (activeP2PPeerId && frameCount % 25 === 0) {
+      const rp = remotePlayers.get(activeP2PPeerId), subEl = document.getElementById('p2p-peer-status');
+      if (subEl) {
+        if (!rp) subEl.innerText = '🔴 Jogador desconectado';
+        else { const d = Math.round(Math.hypot(player.x - rp.x, player.z - rp.z)); subEl.innerText = d <= 10 ? `🟢 Perto de ti (${d}m)` : `🟡 A ${d}m de distância`; }
+      }
+    }
 
     remotePlayers.forEach(rp => {
       const distR = Math.hypot(player.x - rp.x, player.z - rp.z);
-      if (!hasJoined || distR > 160) hideTag(rp.tagEl);
-      else {
-        const hasMsg = rp.commentText && now < rp.commentUntil, prefix = rp.inCar ? `🚗 ${rp.name}` : rp.name;
+      if (!hasJoined || distR > 160) {
+        hideTag(rp.tagEl);
+        if (rp.publicBubbleEl) hideTag(rp.publicBubbleEl);
+      } else {
+        const hasMsg = rp.commentActive && rp.commentText, prefix = rp.inCar ? `🚗 ${rp.name}` : rp.name;
         const distTxt = distR > 35 ? ` (${Math.round(distR)}m)` : '';
-        placeTag(rp.tagEl, rp.x, rp.y + 3.25, rp.z, hasMsg ? `${prefix}: "${rp.commentText}"` : `${prefix}${distTxt}`);
+        placeTag(rp.tagEl, rp.x, rp.y + 3.35, rp.z, hasMsg ? `${prefix}: "${rp.commentText}"` : `${prefix}${distTxt}`);
+        if (rp.publicBubbleEl) {
+          if (rp.publicBubbleText && now < rp.publicBubbleUntil && distR <= 130) {
+            placeTag(rp.publicBubbleEl, rp.x, rp.y + 4.35, rp.z, rp.publicBubbleText);
+          } else hideTag(rp.publicBubbleEl);
+        }
       }
     });
 
-    if (!hasJoined || !myCommentText || now >= myCommentUntil) hideTag(playerShoutEl);
-    else placeTag(playerShoutEl, player.x, player.y + (player.currentCar ? 3.25 : 3.45), player.z, myCommentText);
+    if (!hasJoined || !myCommentActive || !myCommentText) hideTag(playerShoutEl);
+    else placeTag(playerShoutEl, player.x, player.y + (player.currentCar ? 3.25 : 3.45), player.z);
+
+    if (!hasJoined || !myPublicBubbleText || now >= myPublicBubbleUntil) hideTag(publicSelfShoutEl);
+    else placeTag(publicSelfShoutEl, player.x, player.y + (myCommentActive ? 4.45 : 3.45), player.z, myPublicBubbleText);
 
     lotadorCallElems.forEach((el, idx) => {
       const b = bots[idx], dL = Math.hypot(player.x - b.x, player.z - b.z);
@@ -2372,19 +2610,38 @@ try {
       else placeTag(policeShoutEl, policePatrol.x, 3.05, policePatrol.z, policePatrol.targetMarginal ? `🚨 POLÍCIA NACIONAL: Parado aí, ${policePatrol.targetMarginal.name}!` : `🚓 Polícia Nacional • A levar ${pCnt} preso(s)`);
     }
 
-    const targetBot = activeChatBot || nearbyBot;
-    if (targetBot) {
-      if (!activeChatBot) renderPromptBubble(targetBot);
-      const tY = (targetBot.homeY || (targetBot.isDJ ? 0.78 : 0)) + (targetBot.marketZungueira ? 3.45 : 3.05);
-      projVec.set(targetBot.x, tY, targetBot.z); projVec.project(camera);
+    if (activeChatBot) {
+      const tY = (activeChatBot.homeY || (activeChatBot.isDJ ? 0.78 : 0)) + (activeChatBot.marketZungueira ? 3.45 : 3.05);
+      projVec.set(activeChatBot.x, tY, activeChatBot.z); projVec.project(camera);
       if (projVec.z > 1) hideTag(bubbleEl);
       else {
         let sx = Math.round((projVec.x * 0.5 + 0.5) * winW), sy = Math.round((-projVec.y * 0.5 + 0.5) * winH);
-        if (activeChatBot) { sx = Math.max(140, Math.min(winW - 140, sx)); sy = Math.max(240, Math.min(winH - 20, sy)); }
+        sx = Math.max(140, Math.min(winW - 140, sx)); sy = Math.max(240, Math.min(winH - 20, sy));
         if (bubbleEl._vis !== true) { bubbleEl.style.display = 'block'; bubbleEl._vis = true; }
         if (bubbleEl._lx !== sx || bubbleEl._ly !== sy) { bubbleEl.style.left = sx + 'px'; bubbleEl.style.top = sy + 'px'; bubbleEl._lx = sx; bubbleEl._ly = sy; }
       }
-    } else { lastBubbleState = ''; hideTag(bubbleEl); }
+    } else if (!activeP2PPeerId && currentPromptIsPlayer && nearbyRemotePlayer) {
+      renderPromptBubble(nearbyRemotePlayer, true);
+      projVec.set(nearbyRemotePlayer.x, nearbyRemotePlayer.y + 2.55, nearbyRemotePlayer.z); projVec.project(camera);
+      if (projVec.z > 1) hideTag(bubbleEl);
+      else {
+        const sx = Math.round((projVec.x * 0.5 + 0.5) * winW), sy = Math.round((-projVec.y * 0.5 + 0.5) * winH);
+        if (bubbleEl._vis !== true) { bubbleEl.style.display = 'block'; bubbleEl._vis = true; }
+        if (bubbleEl._lx !== sx || bubbleEl._ly !== sy) { bubbleEl.style.left = sx + 'px'; bubbleEl.style.top = sy + 'px'; bubbleEl._lx = sx; bubbleEl._ly = sy; }
+      }
+    } else if (!activeP2PPeerId && nearbyBot) {
+      renderPromptBubble(nearbyBot, false);
+      const tY = (nearbyBot.homeY || (nearbyBot.isDJ ? 0.78 : 0)) + (nearbyBot.marketZungueira ? 3.45 : 3.05);
+      projVec.set(nearbyBot.x, tY, nearbyBot.z); projVec.project(camera);
+      if (projVec.z > 1) hideTag(bubbleEl);
+      else {
+        const sx = Math.round((projVec.x * 0.5 + 0.5) * winW), sy = Math.round((-projVec.y * 0.5 + 0.5) * winH);
+        if (bubbleEl._vis !== true) { bubbleEl.style.display = 'block'; bubbleEl._vis = true; }
+        if (bubbleEl._lx !== sx || bubbleEl._ly !== sy) { bubbleEl.style.left = sx + 'px'; bubbleEl.style.top = sy + 'px'; bubbleEl._lx = sx; bubbleEl._ly = sy; }
+      }
+    } else {
+      lastBubbleState = ''; hideTag(bubbleEl);
+    }
   }
   animate();
 } catch (err) {
