@@ -1157,41 +1157,107 @@ try {
     lotadorCallsEl.appendChild(d); return { bot: b, el: d };
   });
 
-  const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+ const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
   function lerpAngle(cur, target, t) { let d = target - cur; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return cur + d * t; }
+
+  const localBus = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('neocity_rt_bus') : null;
+  function sendRealtimeEvent(event, payload) {
+    if (isCloudMode && presenceChannel && realtimeConnected) {
+      try { presenceChannel.send({ type: 'broadcast', event, payload }); } catch {}
+    }
+    if (localBus) {
+      try { localBus.postMessage({ event, payload, from: mySessionId }); } catch {}
+    }
+  }
+
+  const onlineModal = document.createElement('div');
+  onlineModal.id = 'online-modal';
+  onlineModal.style.cssText = 'position:fixed;inset:0;background:rgba(9,13,22,0.82);z-index:56;display:none;justify-content:center;align-items:center;padding:14px;';
+  onlineModal.innerHTML = `<div class="modal-card" style="max-width:420px;border-color:#70a1ff;"><div class="admin-top"><strong style="color:#70a1ff;font-size:16px;">👥 Jogadores Online Agora</strong><button class="npc-close" onclick="closeOnlineModal()">✕</button></div><div id="rt-status-line" class="badge-mode" style="background:rgba(112,161,255,0.16);color:#70a1ff;"></div><div class="admin-list" id="online-players-list" style="max-height:260px;"></div></div>`;
+  document.body.appendChild(onlineModal);
+
+  window.openOnlineModal = () => { onlineModal.style.display = 'flex'; renderOnlineModal(); };
+  window.closeOnlineModal = () => { onlineModal.style.display = 'none'; };
+  window.teleportToPlayer = sid => {
+    const rp = remotePlayers.get(sid);
+    if (!rp || !hasJoined) return;
+    if (player.currentCar) window.toggleCar();
+    const safe = applySolidCollisions(rp.x + 2.2, rp.z + 2.2, 0.55);
+    player.x = safe.x; player.z = safe.z; player.y = getGroundY(player.x, player.z); player.vy = 0;
+    player.mesh.position.set(player.x, player.y, player.z);
+    window.closeOnlineModal();
+    showToast(`📍 Foste até ${rp.name}!`);
+  };
+  function renderOnlineModal() {
+    if (onlineModal.style.display !== 'flex') return;
+    const stEl = document.getElementById('rt-status-line'), listEl = document.getElementById('online-players-list');
+    stEl.innerText = realtimeConnected ? `🟢 Tempo Real Ligado • ${remotePlayers.size} outro(s) jogador(es) visível(eis)` : '🟡 A ligar ao Tempo Real (a sincronizar)...';
+    let html = `<div class="admin-row"><span>🟢 <strong>${esc(myName || 'Tu')}</strong> (Tu)</span><span style="color:#feca57;">📍 ${esc(lastZone)}</span></div>`;
+    remotePlayers.forEach((rp, sid) => {
+      const dist = Math.round(Math.hypot(player.x - rp.x, player.z - rp.z));
+      const zone = detectZone(rp.x, rp.z);
+      html += `<div class="admin-row"><span>${rp.inCar ? '🚗' : '🧑'} <strong>${esc(rp.name)}</strong> <span style="color:#a4b0be;font-size:11px;">(${dist}m • ${esc(zone)})</span></span><button class="adm-mini-btn" style="background:#00d2d3;color:#090d16;" onclick="teleportToPlayer('${esc(sid)}')">📍 Ir até ele</button></div>`;
+    });
+    if (remotePlayers.size === 0) html += '<div style="color:#a4b0be;text-align:center;padding:8px;">Ainda não há outros jogadores ligados neste momento.</div>';
+    listEl.innerHTML = html;
+  }
+  const rtBadgeEl = document.getElementById('rt-badge');
+  if (rtBadgeEl) { rtBadgeEl.style.cursor = 'pointer'; rtBadgeEl.title = 'Clica para ver quem está online e ir até eles'; rtBadgeEl.onclick = () => window.openOnlineModal(); }
 
   function electWorldHost(onlineArr) {
     if (!isCloudMode) { isWorldHost = true; worldHostId = mySessionId; return; }
-    if (!onlineArr || !onlineArr.length) { isWorldHost = false; worldHostId = ''; return; }
-    const sorted = [...onlineArr].filter(u => u && u.sessionId).sort((a, b) => {
+    const candidates = (onlineArr && onlineArr.length) ? onlineArr : [...remotePlayers.values()].map(r => ({ sessionId: r.sessionId, joinedAt: r.joinedAt || 0 }));
+    if (hasJoined && !candidates.some(c => c.sessionId === mySessionId)) candidates.push({ sessionId: mySessionId, joinedAt: myJoinedAt });
+    const sorted = candidates.filter(u => u && u.sessionId).sort((a, b) => {
       const ja = Number(a.joinedAt) || 0, jb = Number(b.joinedAt) || 0;
       return ja !== jb ? ja - jb : String(a.sessionId).localeCompare(String(b.sessionId));
     });
-    if (!sorted.length) { isWorldHost = false; worldHostId = ''; return; }
+    if (!sorted.length) { isWorldHost = Boolean(hasJoined); worldHostId = hasJoined ? mySessionId : ''; return; }
     worldHostId = sorted[0].sessionId;
     isWorldHost = Boolean(hasJoined && worldHostId === mySessionId);
   }
 
-  function upsertRemotePlayer(p, snapNow = false) {
+  function refreshOnlineHud() {
+    const cnt = Math.max(1, remotePlayers.size + (hasJoined ? 1 : 0), liveOnlineList.length);
+    const el = document.getElementById('online-ui');
+    if (el) el.innerText = cnt;
+    const dot = document.getElementById('rt-dot');
+    if (dot) dot.innerText = (isCloudMode && realtimeConnected) ? '🟢' : '🟡';
+    if (onlineModal.style.display === 'flex') renderOnlineModal();
+  }
+
+  function upsertRemotePlayer(p, snapNow = false, viaRt = true) {
     if (!p || !p.sessionId || p.sessionId === mySessionId) return;
-    const av = p.avatar || { gender: 'male', skin: 0xc66f34, shirt: 0x00c8ff };
-    const avSig = `${av.gender || 'male'}|${av.skin || 0xc66f34}|${av.shirt || 0x00c8ff}`;
+    const avRaw = p.avatar || { gender: 'male', skin: 0xc66f34, shirt: 0x00c8ff };
+    const av = { gender: avRaw.gender === 'female' ? 'female' : 'male', skin: Number(avRaw.skin) || 0xc66f34, shirt: Number(avRaw.shirt) || 0x00c8ff };
+    const avSig = `${av.gender}|${av.skin}|${av.shirt}`;
     let rp = remotePlayers.get(p.sessionId);
-    const px = typeof p.x === 'number' ? p.x : -12, py = typeof p.y === 'number' ? p.y : 0, pz = typeof p.z === 'number' ? p.z : 10, pry = typeof p.ry === 'number' ? p.ry : 0;
+    const px = Number.isFinite(Number(p.x)) ? Number(p.x) : -12;
+    const py = Number.isFinite(Number(p.y)) ? Number(p.y) : 0;
+    const pz = Number.isFinite(Number(p.z)) ? Number(p.z) : 10;
+    const pry = Number.isFinite(Number(p.ry)) ? Number(p.ry) : 0;
+
     if (!rp) {
       const tagEl = document.createElement('div'); tagEl.className = 'remote-tag'; tagEl.innerText = p.name || 'Jogador'; lotadorCallsEl.appendChild(tagEl);
-      rp = { sessionId: p.sessionId, mesh: mkAvatarMesh(av), avatarSig: avSig, x: px, y: py, z: pz, tx: px, ty: py, tz: pz, try: pry, cycle: 0, tagEl, name: p.name || 'Jogador', inCar: Boolean(p.inCar), carIdx: typeof p.carIdx === 'number' ? p.carIdx : -1, money: typeof p.money === 'number' ? p.money : 200, commentText: '', commentUntil: 0 };
+      const mesh = mkAvatarMesh(av);
+      rp = { sessionId: p.sessionId, joinedAt: Number(p.joinedAt) || Date.now(), mesh, avatarSig: avSig, x: px, y: py, z: pz, tx: px, ty: py, tz: pz, try: pry, cycle: 0, tagEl, name: p.name || 'Jogador', inCar: Boolean(p.inCar), carIdx: typeof p.carIdx === 'number' ? p.carIdx : -1, money: typeof p.money === 'number' ? p.money : 200, commentText: '', commentUntil: 0, lastSeen: Date.now(), lastRtAt: viaRt ? Date.now() : 0 };
       rp.mesh.position.set(px, py, pz); rp.mesh.rotation.y = pry; rp.mesh.visible = !rp.inCar;
       remotePlayers.set(p.sessionId, rp);
+      if (hasJoined && !knownOnlineIds.has(p.sessionId)) { knownOnlineIds.add(p.sessionId); showToast(`👋 ${rp.name} está na cidade!`); }
+      refreshOnlineHud();
     } else {
+      rp.lastSeen = Date.now();
+      if (viaRt) rp.lastRtAt = Date.now();
+      if (p.joinedAt) rp.joinedAt = Number(p.joinedAt);
       if (rp.avatarSig !== avSig) {
         scene.remove(rp.mesh); rp.mesh = mkAvatarMesh(av); rp.avatarSig = avSig; rp.mesh.position.set(rp.x, rp.y, rp.z); rp.mesh.rotation.y = rp.try;
       }
+      if (!rp.mesh.parent) scene.add(rp.mesh);
       if (p.name) rp.name = p.name;
-      if (typeof p.x === 'number') rp.tx = p.x;
-      if (typeof p.y === 'number') rp.ty = p.y;
-      if (typeof p.z === 'number') rp.tz = p.z;
-      if (typeof p.ry === 'number') rp.try = p.ry;
+      if (Number.isFinite(Number(p.x))) rp.tx = Number(p.x);
+      if (Number.isFinite(Number(p.y))) rp.ty = Number(p.y);
+      if (Number.isFinite(Number(p.z))) rp.tz = Number(p.z);
+      if (Number.isFinite(Number(p.ry))) rp.try = Number(p.ry);
       if (snapNow || Math.hypot(rp.tx - rp.x, rp.tz - rp.z) > 28) { rp.x = rp.tx; rp.y = rp.ty; rp.z = rp.tz; rp.mesh.position.set(rp.x, rp.y, rp.z); }
       if (typeof p.inCar === 'boolean') rp.inCar = p.inCar;
       if (typeof p.carIdx === 'number') rp.carIdx = p.carIdx;
@@ -1202,17 +1268,32 @@ try {
     if (rp.inCar && rp.carIdx >= 0 && drivableCars[rp.carIdx]) {
       const dc = drivableCars[rp.carIdx];
       dc.driverId = rp.sessionId; dc.driverName = rp.name;
-      if (typeof p.x === 'number') dc.netX = p.x;
-      if (typeof p.z === 'number') dc.netZ = p.z;
-      if (typeof p.ry === 'number') dc.netAngle = p.ry;
+      dc.netX = rp.tx; dc.netZ = rp.tz; dc.netAngle = rp.try;
       if (snapNow) { dc.x = dc.netX; dc.z = dc.netZ; dc.angle = dc.netAngle; dc.cosA = Math.cos(dc.angle); dc.sinA = Math.sin(dc.angle); dc.mesh.position.set(dc.x, 0, dc.z); dc.mesh.rotation.y = dc.angle; }
     } else if (!rp.inCar) {
       drivableCars.forEach(dc => { if (dc.driverId === rp.sessionId) { dc.driverId = null; dc.driverName = ''; } });
     }
   }
 
+  function removeRemotePlayer(sid) {
+    const rp = remotePlayers.get(sid);
+    if (!rp) return;
+    if (hasJoined && rp.name) showToast(`👋 ${rp.name} saiu da cidade.`);
+    knownOnlineIds.delete(sid); scene.remove(rp.mesh); if (rp.tagEl) rp.tagEl.remove(); remotePlayers.delete(sid);
+    drivableCars.forEach(dc => { if (dc.driverId === sid) { dc.driverId = null; dc.driverName = ''; } });
+    refreshOnlineHud();
+  }
+
   function buildPresencePayload(zoneOverride) {
-    return { sessionId: mySessionId, name: myName, zone: zoneOverride || lastZone, joinedAt: myJoinedAt, x: r1(player.x), y: r1(player.y), z: r1(player.z), ry: r2(player.currentCar ? player.currentCar.angle : (player.mesh ? player.mesh.rotation.y : 0)), avatar: myAvatar, inCar: Boolean(player.currentCar), carIdx: player.currentCar ? drivableCars.indexOf(player.currentCar) : -1, money: player.money };
+    const now = Date.now();
+    return {
+      sessionId: mySessionId, name: myName || 'Jogador', zone: zoneOverride || lastZone, joinedAt: myJoinedAt,
+      x: r1(player.x), y: r1(player.y), z: r1(player.z),
+      ry: r2(player.currentCar ? player.currentCar.angle : (player.mesh ? player.mesh.rotation.y : 0)),
+      avatar: myAvatar, inCar: Boolean(player.currentCar),
+      carIdx: player.currentCar ? drivableCars.indexOf(player.currentCar) : -1,
+      money: player.money, say: myCommentUntil > now ? myCommentText : ''
+    };
   }
 
   function buildWorldSnapshot() {
@@ -1270,9 +1351,64 @@ try {
     });
   }
 
+  function handleRtMessage(event, p) {
+    if (!p || p.sessionId === mySessionId) return;
+    if (event === 'pos') upsertRemotePlayer(p, false, true);
+    else if (event === 'hello') {
+      upsertRemotePlayer(p, !remotePlayers.has(p.sessionId), true);
+      if (hasJoined) {
+        sendRealtimeEvent('pos', buildPresencePayload());
+        if (isWorldHost) sendRealtimeEvent('world_init', { plots: sharedWorldPlots, world: buildWorldSnapshot() });
+      }
+      electWorldHost(liveOnlineList);
+    }
+    else if (event === 'say') { const rp = remotePlayers.get(p.sessionId); if (rp) { rp.commentText = p.text; rp.commentUntil = Date.now() + 6500; rp.lastSeen = Date.now(); rp.lastRtAt = Date.now(); } }
+    else if (event === 'car_evt') {
+      if (typeof p.idx !== 'number' || !drivableCars[p.idx]) return;
+      const c = drivableCars[p.idx];
+      if (p.action === 'enter') { c.driverId = p.driverId; c.driverName = p.driverName || ''; if (typeof p.x === 'number') { c.netX = p.x; c.netZ = p.z; c.netAngle = p.angle; } }
+      else if (p.action === 'exit') { c.driverId = null; c.driverName = ''; if (typeof p.x === 'number') { c.netX = p.x; c.netZ = p.z; c.netAngle = p.angle; c.x = p.x; c.z = p.z; c.angle = p.angle; c.cosA = Math.cos(p.angle); c.sinA = Math.sin(p.angle); c.mesh.position.set(c.x, 0, c.z); c.mesh.rotation.y = c.angle; } }
+    }
+    else if (event === 'plot_built') {
+      if (typeof p.idx !== 'number') return;
+      const wasBuilt = plots[p.idx]?.built;
+      applyPlotBuild(p.idx, p.type);
+      if (!wasBuilt && p.by && p.by !== myName && hasJoined) showToast(`🏗️ ${p.by} construiu na cidade!`);
+    }
+    else if (event === 'world_req') {
+      if (isWorldHost && hasJoined) sendRealtimeEvent('world_init', { plots: sharedWorldPlots, world: buildWorldSnapshot() });
+    }
+    else if (event === 'world_init') {
+      if (isWorldHost) return;
+      if (p.plots) Object.keys(p.plots).forEach(k => applyPlotBuild(parseInt(k, 10), p.plots[k]));
+      if (p.world) applyWorldSnapshot(p.world, true);
+    }
+    else if (event === 'world') applyWorldSnapshot(p, false);
+    else if (event === 'world_evt') {
+      if (p.kind === 'arrest' && hasJoined) showToast(`🚓 Polícia Nacional prendeu ${p.name} na estrada e levou-o!`);
+      else if (p.kind === 'mug' && p.targetSessionId === mySessionId && hasJoined && player.money > 0) {
+        const stolen = player.money; player.money = 0; savePlayerProgress();
+        showToast(`💸 Foste assaltado por ${p.marginalName} em Calemba 2! Perdeste ${stolen}kz!`);
+      }
+    }
+    else if (event === 'adm_money' && p.user_key === myUserKey) { player.money = p.money; showToast(`🔐 Admin definiu o teu saldo para ${p.money}kz!`); }
+  }
+
+  if (localBus) localBus.onmessage = ev => { if (ev.data && ev.data.from !== mySessionId) handleRtMessage(ev.data.event, ev.data.payload); };
+
+  let reconnectTimer = null;
+  function scheduleReconnect() {
+    if (reconnectTimer || !isCloudMode || !sb) return;
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null;
+      if (presenceChannel) { try { sb.removeChannel(presenceChannel); } catch {} presenceChannel = null; }
+      startPresence();
+    }, 2500);
+  }
+
   function startPresence() {
     if (isCloudMode && sb) {
-      presenceChannel = sb.channel('neocity-online', { config: { broadcast: { self: false }, presence: { key: mySessionId } } });
+      presenceChannel = sb.channel('neocity-online', { config: { broadcast: { self: false, ack: false }, presence: { key: mySessionId, enabled: true }, private: false } });
       presenceChannel.on('presence', { event: 'sync' }, () => {
         const st = presenceChannel.presenceState(), arr = [], activeIds = new Set();
         Object.values(st).forEach(l => { if (l && l.length) { arr.push(l[0]); if (l[0].sessionId) activeIds.add(l[0].sessionId); } });
@@ -1280,77 +1416,87 @@ try {
         const prevHost = isWorldHost;
         electWorldHost(arr);
         arr.forEach(u => {
-          if (u.sessionId && u.sessionId !== mySessionId) {
-            if (!knownOnlineIds.has(u.sessionId)) { knownOnlineIds.add(u.sessionId); if (hasJoined && u.name) showToast(`👋 ${u.name} entrou em tempo real!`); }
-            upsertRemotePlayer(u, !remotePlayers.has(u.sessionId));
-          }
+          if (u.sessionId && u.sessionId !== mySessionId) upsertRemotePlayer(u, !remotePlayers.has(u.sessionId), true);
         });
+        const now = Date.now();
         remotePlayers.forEach((rp, sid) => {
-          if (!activeIds.has(sid)) {
-            if (hasJoined && rp.name) showToast(`👋 ${rp.name} saiu da cidade.`);
-            knownOnlineIds.delete(sid); scene.remove(rp.mesh); if (rp.tagEl) rp.tagEl.remove(); remotePlayers.delete(sid);
-            drivableCars.forEach(dc => { if (dc.driverId === sid) { dc.driverId = null; dc.driverName = ''; } });
-          }
+          if (!activeIds.has(sid) && (now - rp.lastSeen > 12000)) removeRemotePlayer(sid);
         });
         if (!prevHost && isWorldHost && hasJoined) showToast('🌐 Assumiste como Host da Cidade em tempo real!');
-        updateAdminUI();
+        refreshOnlineHud(); updateAdminUI();
       });
-      presenceChannel.on('broadcast', { event: 'pos' }, ({ payload: p }) => upsertRemotePlayer(p, false));
-      presenceChannel.on('broadcast', { event: 'say' }, ({ payload: p }) => { if (!p || p.sessionId === mySessionId) return; const rp = remotePlayers.get(p.sessionId); if (rp) { rp.commentText = p.text; rp.commentUntil = Date.now() + 6500; } });
-      presenceChannel.on('broadcast', { event: 'car_evt' }, ({ payload: p }) => {
-        if (!p || typeof p.idx !== 'number' || !drivableCars[p.idx]) return;
-        const c = drivableCars[p.idx];
-        if (p.action === 'enter') {
-          c.driverId = p.driverId; c.driverName = p.driverName || '';
-          if (typeof p.x === 'number') { c.netX = p.x; c.netZ = p.z; c.netAngle = p.angle; }
-        } else if (p.action === 'exit') {
-          c.driverId = null; c.driverName = '';
-          if (typeof p.x === 'number') { c.netX = p.x; c.netZ = p.z; c.netAngle = p.angle; c.x = p.x; c.z = p.z; c.angle = p.angle; c.cosA = Math.cos(p.angle); c.sinA = Math.sin(p.angle); c.mesh.position.set(c.x, 0, c.z); c.mesh.rotation.y = c.angle; }
-        }
+      presenceChannel.on('presence', { event: 'join' }, ({ newPresences }) => {
+        (newPresences || []).forEach(u => {
+          if (u && u.sessionId && u.sessionId !== mySessionId) {
+            upsertRemotePlayer(u, !remotePlayers.has(u.sessionId), true);
+            if (hasJoined) sendRealtimeEvent('pos', buildPresencePayload());
+          }
+        });
       });
-      presenceChannel.on('broadcast', { event: 'plot_built' }, ({ payload: p }) => {
-        if (!p || typeof p.idx !== 'number') return;
-        const wasBuilt = plots[p.idx]?.built;
-        applyPlotBuild(p.idx, p.type);
-        if (!wasBuilt && p.by && p.by !== myName && hasJoined) showToast(`🏗️ ${p.by} construiu na cidade!`);
+      presenceChannel.on('presence', { event: 'leave' }, ({ leftPresences }) => {
+        (leftPresences || []).forEach(u => {
+          if (u && u.sessionId && u.sessionId !== mySessionId) {
+            const rp = remotePlayers.get(u.sessionId);
+            if (rp && (Date.now() - rp.lastRtAt > 2500)) removeRemotePlayer(u.sessionId);
+          }
+        });
       });
-      presenceChannel.on('broadcast', { event: 'world_req' }, () => {
-        if (!isWorldHost || !hasJoined) return;
-        presenceChannel.send({ type: 'broadcast', event: 'world_init', payload: { plots: sharedWorldPlots, world: buildWorldSnapshot() } });
+      ['pos', 'hello', 'say', 'car_evt', 'plot_built', 'world_req', 'world_init', 'world', 'world_evt', 'adm_money'].forEach(ev => {
+        presenceChannel.on('broadcast', { event: ev }, ({ payload }) => handleRtMessage(ev, payload));
       });
-      presenceChannel.on('broadcast', { event: 'world_init' }, ({ payload: p }) => {
-        if (!p || isWorldHost) return;
-        if (p.plots) Object.keys(p.plots).forEach(k => applyPlotBuild(parseInt(k, 10), p.plots[k]));
-        if (p.world) applyWorldSnapshot(p.world, true);
-      });
-      presenceChannel.on('broadcast', { event: 'world' }, ({ payload: s }) => applyWorldSnapshot(s, false));
-      presenceChannel.on('broadcast', { event: 'world_evt' }, ({ payload: p }) => {
-        if (!p) return;
-        if (p.kind === 'arrest' && hasJoined) showToast(`🚓 Polícia Nacional prendeu ${p.name} na estrada e levou-o!`);
-        else if (p.kind === 'mug' && p.targetSessionId === mySessionId && hasJoined && player.money > 0) {
-          const stolen = player.money; player.money = 0; savePlayerProgress();
-          showToast(`💸 Foste assaltado por ${p.marginalName} em Calemba 2! Perdeste ${stolen}kz!`);
-        }
-      });
-      presenceChannel.on('broadcast', { event: 'adm_money' }, ({ payload: p }) => { if (p && p.user_key === myUserKey) { player.money = p.money; showToast(`🔐 Admin definiu o teu saldo para ${p.money}kz!`); } });
       presenceChannel.subscribe(async s => {
         if (s === 'SUBSCRIBED') {
-          realtimeConnected = true; updateAdminUI();
+          realtimeConnected = true; refreshOnlineHud(); updateAdminUI();
           if (hasJoined) {
-            await presenceChannel.track(buildPresencePayload());
-            if (!isWorldHost) presenceChannel.send({ type: 'broadcast', event: 'world_req', payload: { sessionId: mySessionId } });
+            const pl = buildPresencePayload();
+            try { await presenceChannel.track(pl); } catch {}
+            sendRealtimeEvent('hello', pl);
+            sendRealtimeEvent('world_req', { sessionId: mySessionId });
+            setTimeout(() => { if (hasJoined && realtimeConnected && presenceChannel) { try { presenceChannel.track(buildPresencePayload()); } catch {} sendRealtimeEvent('hello', buildPresencePayload()); } }, 800);
           }
-        } else if (s === 'CLOSED' || s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') { realtimeConnected = false; updateAdminUI(); }
+        } else if (s === 'CLOSED' || s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') {
+          realtimeConnected = false; refreshOnlineHud(); updateAdminUI(); scheduleReconnect();
+        }
       });
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden && hasJoined && presenceChannel && realtimeConnected) {
-          presenceChannel.track(buildPresencePayload());
-          if (!isWorldHost) presenceChannel.send({ type: 'broadcast', event: 'world_req', payload: { sessionId: mySessionId } });
+          try { presenceChannel.track(buildPresencePayload()); } catch {}
+          sendRealtimeEvent('hello', buildPresencePayload());
+          sendRealtimeEvent('world_req', { sessionId: mySessionId });
         }
       });
       fetchCloudAdminData();
     } else { liveUsersList = Object.values(getLDB()); liveTotalEntradas = parseInt(localStorage.getItem('neocity_local_total') || '0', 10); try { liveLogsList = JSON.parse(localStorage.getItem('neocity_local_logs') || '[]'); } catch { liveLogsList = []; } updateAdminUI(); }
   }
+
+  setInterval(() => {
+    if (!hasJoined || !isCloudMode || !sb || !cloudDbOk) return;
+    const cutoff = Date.now() - 25000;
+    sb.from('neocity_users').select('user_key, name, money, x, z, built_plots, last_seen').gt('last_seen', cutoff).limit(50).then(({ data }) => {
+      if (!data) return;
+      const now = Date.now(), seenDbSids = new Set();
+      data.forEach(u => {
+        if (!u || u.user_key === myUserKey) return;
+        const rt = u.built_plots?._rt;
+        if (rt && rt.offline) return;
+        const sid = (rt && rt.sessionId) ? rt.sessionId : ('db_' + u.user_key);
+        seenDbSids.add(sid);
+        const ex = remotePlayers.get(sid);
+        if (!ex || (now - ex.lastRtAt > 4500)) {
+          upsertRemotePlayer({
+            sessionId: sid, name: u.name, x: u.x, y: rt?.y || 0, z: u.z, ry: rt?.ry || 0,
+            avatar: u.built_plots?._avatar || { gender: 'male', skin: 0xc66f34, shirt: 0x00c8ff },
+            inCar: Boolean(rt?.inCar), carIdx: typeof rt?.carIdx === 'number' ? rt.carIdx : -1,
+            money: u.money, joinedAt: u.last_seen
+          }, !ex, false);
+        }
+      });
+      remotePlayers.forEach((rp, sid) => {
+        if (now - rp.lastSeen > 18000 && !seenDbSids.has(sid)) removeRemotePlayer(sid);
+      });
+      electWorldHost(liveOnlineList);
+    }).catch(() => {});
+  }, 3000);
 
   let speedBuffUntil = 0, jumpBuffUntil = 0, lastMugWarnAt = 0;
   window.buyArreiouItem = itemKey => {
@@ -1362,7 +1508,8 @@ try {
 
   function savePlayerProgress(isExiting = false) {
     if (!hasJoined || !myUserKey) return;
-    const plotsOut = { ...savedBuiltPlots, _avatar: myAvatar };
+    const rtMeta = { sessionId: mySessionId, y: r1(player.y), ry: r2(player.currentCar ? player.currentCar.angle : (player.mesh ? player.mesh.rotation.y : 0)), inCar: Boolean(player.currentCar), carIdx: player.currentCar ? drivableCars.indexOf(player.currentCar) : -1, offline: Boolean(isExiting) };
+    const plotsOut = { ...savedBuiltPlots, _avatar: myAvatar, _rt: rtMeta };
     const payload = { name: myName, pin: myPin, money: player.money, x: r1(player.x), z: r1(player.z), built_plots: plotsOut, rewarded_bots: savedRewardedBots, last_seen: Date.now() };
     if (isCloudMode && sb && cloudDbOk) {
       if (isExiting) fetch(`${SUPABASE_URL}/rest/v1/neocity_users?user_key=eq.${encodeURIComponent(myUserKey)}`, { method: 'PATCH', keepalive: true, headers: sbHeaders, body: JSON.stringify(payload) }).catch(() => {});
@@ -1371,9 +1518,9 @@ try {
   }
   function sendExitLog() {
     if (!hasJoined || exitSent) return; exitSent = true;
-    if (player.currentCar && isCloudMode && presenceChannel) {
+    if (player.currentCar) {
       const car = player.currentCar, idx = drivableCars.indexOf(car);
-      presenceChannel.send({ type: 'broadcast', event: 'car_evt', payload: { action: 'exit', idx, x: r1(car.x), z: r1(car.z), angle: r2(car.angle) } });
+      sendRealtimeEvent('car_evt', { action: 'exit', idx, x: r1(car.x), z: r1(car.z), angle: r2(car.angle) });
     }
     savePlayerProgress(true);
     if (isCloudMode && cloudDbOk) fetch(`${SUPABASE_URL}/rest/v1/neocity_logs`, { method: 'POST', keepalive: true, headers: sbHeaders, body: JSON.stringify({ name: myName, action: 'saiu', zone: lastZone, created_at: Date.now() }) }).catch(() => {});
@@ -1398,7 +1545,7 @@ try {
     player.money = typeof d.money === 'number' ? d.money : 200; player.x = typeof d.x === 'number' ? d.x : -12; player.z = typeof d.z === 'number' ? d.z : 10;
     const bp = d.built_plots || {};
     if (bp._avatar) { myAvatar = { ...myAvatar, ...bp._avatar }; localStorage.setItem('neocity_player_gender', myAvatar.gender); localStorage.setItem('neocity_player_skin', String(myAvatar.skin)); localStorage.setItem('neocity_player_shirt', String(myAvatar.shirt)); rebuildPlayerAvatar(); }
-    savedBuiltPlots = {}; Object.keys(bp).forEach(k => { if (k !== '_avatar') { savedBuiltPlots[k] = bp[k]; applyPlotBuild(parseInt(k, 10), bp[k]); } });
+    savedBuiltPlots = {}; Object.keys(bp).forEach(k => { if (k !== '_avatar' && k !== '_rt') { savedBuiltPlots[k] = bp[k]; applyPlotBuild(parseInt(k, 10), bp[k]); } });
     const sp = applySolidCollisions(player.x, player.z, 0.55); player.x = sp.x; player.z = sp.z;
     player.y = getGroundY(player.x, player.z);
     player.mesh.position.set(player.x, player.y, player.z);
@@ -1411,15 +1558,21 @@ try {
     if (existingData) { applySavedUserData(existingData); showToast(`🔄 Bem-vindo de volta, ${name}! (${player.money}kz)`); }
     else showToast(`✅ Conta registada! Bem-vindo(a), ${name}!`);
     hasJoined = true; document.getElementById('login-screen').style.display = 'none';
-    if (cloudDbOk) savePlayerProgress();
     const sz = detectZone(player.x, player.z); lastZone = sz; document.getElementById('zone-ui').innerText = `📍 ${sz}`;
+    electWorldHost(liveOnlineList);
+    if (cloudDbOk) savePlayerProgress();
+
+    const pl = buildPresencePayload(sz);
+    sendRealtimeEvent('hello', pl);
+    sendRealtimeEvent('world_req', { sessionId: mySessionId });
+    Object.keys(savedBuiltPlots).forEach(k => sendRealtimeEvent('plot_built', { idx: parseInt(k, 10), type: savedBuiltPlots[k], by: myName }));
+
     if (isCloudMode && sb) {
-      if (cloudDbOk) try { await sb.from('neocity_logs').insert({ name: myName, action: 'entrou', zone: sz, created_at: myJoinedAt }); } catch {}
       if (presenceChannel && realtimeConnected) {
-        try { await presenceChannel.track(buildPresencePayload(sz)); } catch {}
-        if (!isWorldHost) presenceChannel.send({ type: 'broadcast', event: 'world_req', payload: { sessionId: mySessionId } });
-        Object.keys(savedBuiltPlots).forEach(k => presenceChannel.send({ type: 'broadcast', event: 'plot_built', payload: { idx: parseInt(k, 10), type: savedBuiltPlots[k], by: myName } }));
+        try { await presenceChannel.track(pl); } catch {}
+        setTimeout(() => { if (hasJoined && realtimeConnected) { try { presenceChannel.track(buildPresencePayload()); } catch {} sendRealtimeEvent('hello', buildPresencePayload()); } }, 900);
       }
+      if (cloudDbOk) try { await sb.from('neocity_logs').insert({ name: myName, action: 'entrou', zone: sz, created_at: myJoinedAt }); } catch {}
       if (cloudDbOk) fetchCloudAdminData();
     }
     if (!isCloudMode || !cloudDbOk) {
@@ -1429,6 +1582,7 @@ try {
       if (liveLogsList.length > 100) liveLogsList = liveLogsList.slice(-100);
       localStorage.setItem('neocity_local_logs', JSON.stringify(liveLogsList)); updateAdminUI();
     }
+    refreshOnlineHud();
   }
 
   window.submitLogin = async () => {
@@ -1486,25 +1640,26 @@ try {
   if (pI) pI.addEventListener('keydown', e => { if (e.key === 'Enter') window.submitLogin(); });
   if (aI) aI.addEventListener('keydown', e => { if (e.key === 'Enter') window.unlockAdmin(); });
   startPresence();
-  setInterval(() => { if (hasJoined) savePlayerProgress(); }, 5000);
+  setInterval(() => { if (hasJoined) savePlayerProgress(); }, 3500);
 
   let lastSentPos = '', lastForcePosAt = 0;
   setInterval(() => {
-    if (!hasJoined || !isCloudMode || !presenceChannel || !realtimeConnected) return;
-    const now = Date.now(), carIdx = player.currentCar ? drivableCars.indexOf(player.currentCar) : -1;
-    const ryVal = r2(player.currentCar ? player.currentCar.angle : (player.mesh ? player.mesh.rotation.y : 0));
-    const sayVal = myCommentUntil > now ? myCommentText : '';
-    const p = { sessionId: mySessionId, name: myName, x: r1(player.x), y: r1(player.y), z: r1(player.z), ry: ryVal, avatar: myAvatar, inCar: Boolean(player.currentCar), carIdx, money: player.money, say: sayVal };
+    if (!hasJoined) return;
+    const now = Date.now(), p = buildPresencePayload();
     const sig = `${p.x},${p.y},${p.z},${p.ry},${p.inCar},${p.carIdx},${p.money},${p.say}`;
-    if (sig !== lastSentPos || now - lastForcePosAt > 1400) {
+    if (sig !== lastSentPos || now - lastForcePosAt > 1000) {
       lastSentPos = sig; lastForcePosAt = now;
-      presenceChannel.send({ type: 'broadcast', event: 'pos', payload: p });
+      sendRealtimeEvent('pos', p);
     }
   }, 100);
 
   setInterval(() => {
+    if (hasJoined && realtimeConnected && presenceChannel) sendRealtimeEvent('hello', buildPresencePayload());
+  }, 4000);
+
+  setInterval(() => {
     if (hasJoined && isCloudMode && presenceChannel && realtimeConnected && isWorldHost && remotePlayers.size > 0) {
-      presenceChannel.send({ type: 'broadcast', event: 'world', payload: buildWorldSnapshot() });
+      sendRealtimeEvent('world', buildWorldSnapshot());
     }
   }, 150);
 
@@ -1622,7 +1777,7 @@ try {
       let ep = applySolidCollisions(car.x + Math.cos(car.angle) * 2.8, car.z - Math.sin(car.angle) * 2.8, 0.55, { returnHit: true });
       if (ep.hit) ep = applySolidCollisions(car.x - Math.cos(car.angle) * 2.8, car.z + Math.sin(car.angle) * 2.8, 0.55, { returnHit: true });
       player.x = ep.x; player.z = ep.z; car.speed = 0; car.driverId = null; car.driverName = ''; car.localEditAt = Date.now();
-      if (isCloudMode && presenceChannel && realtimeConnected) presenceChannel.send({ type: 'broadcast', event: 'car_evt', payload: { action: 'exit', idx, x: r1(car.x), z: r1(car.z), angle: r2(car.angle) } });
+      sendRealtimeEvent('car_evt', { action: 'exit', idx, x: r1(car.x), z: r1(car.z), angle: r2(car.angle) });
       savePlayerProgress();
     } else {
       let cl = null, bd = 6.0; for (const c of drivableCars) { const d = Math.hypot(player.x - c.x, player.z - c.z); if (d < bd) { bd = d; cl = c; } }
@@ -1631,7 +1786,7 @@ try {
         if (activeChatBot) window.closeChat();
         const idx = drivableCars.indexOf(cl);
         player.currentCar = cl; player.mesh.visible = false; cl.driverId = mySessionId; cl.driverName = myName; cl.localEditAt = Date.now();
-        if (isCloudMode && presenceChannel && realtimeConnected) presenceChannel.send({ type: 'broadcast', event: 'car_evt', payload: { action: 'enter', idx, driverId: mySessionId, driverName: myName, x: r1(cl.x), z: r1(cl.z), angle: r2(cl.angle) } });
+        sendRealtimeEvent('car_evt', { action: 'enter', idx, driverId: mySessionId, driverName: myName, x: r1(cl.x), z: r1(cl.z), angle: r2(cl.angle) });
         showToast(`🚐 A conduzir: ${cl.name}!`);
       } else showToast('Aproxima-te de um carro ou Candongueiro!');
     }
@@ -1643,7 +1798,7 @@ try {
     if (nearPlotIndex < 0 || plots[nearPlotIndex].built) return;
     if (player.money < costs[type]) { showToast('Dinheiro insuficiente!'); return; }
     player.money -= costs[type]; savedBuiltPlots[nearPlotIndex] = type; applyPlotBuild(nearPlotIndex, type); savePlayerProgress();
-    if (isCloudMode && presenceChannel && realtimeConnected) presenceChannel.send({ type: 'broadcast', event: 'plot_built', payload: { idx: nearPlotIndex, type, by: myName } });
+    sendRealtimeEvent('plot_built', { idx: nearPlotIndex, type, by: myName });
     showToast('🏡 Construção 3D concluída e visível para todos!');
   };
 
@@ -1823,7 +1978,7 @@ try {
         else if (currentZone === 'Calemba 2') showToast('🌫️ Calemba 2 — Cuidado com os Marginais!');
         else if (currentZone === 'Arredores') showToast('🌿 Área Livre para Expansão');
         else showToast('🏡 Bairro de NeoCity');
-        if (isCloudMode && presenceChannel && realtimeConnected) presenceChannel.track(buildPresencePayload(currentZone));
+        if (isCloudMode && presenceChannel && realtimeConnected) { try { presenceChannel.track(buildPresencePayload(currentZone)); } catch {} }
         else if (liveOnlineList.length) { liveOnlineList[0].zone = currentZone; updateAdminUI(); }
       }
     }
@@ -1875,7 +2030,7 @@ try {
               tm.prisonerSlot = marginais.filter(x => x.arrestState === 'prisoner').length;
               tm.arrestState = 'prisoner'; tm.chasing = false; tm.chaseTargetId = null; tm.chaseElapsedMs = 0; tm.prisonerUntil = now + 18000;
               policePatrol.targetMarginal = null;
-              if (isCloudMode && presenceChannel && realtimeConnected) presenceChannel.send({ type: 'broadcast', event: 'world_evt', payload: { kind: 'arrest', name: tm.name } });
+              sendRealtimeEvent('world_evt', { kind: 'arrest', name: tm.name });
               showToast(`🚓 Polícia Nacional prendeu ${tm.name} na estrada e levou-o!`);
             } else {
               const ang = Math.atan2(dx, dz); policePatrol.angle = ang; policePatrol.cosA = Math.cos(ang); policePatrol.sinA = Math.sin(ang);
@@ -2080,6 +2235,7 @@ try {
       if (mv > 28) { rp.x = rp.tx; rp.y = rp.ty; rp.z = rp.tz; rp.mesh.rotation.y = rp.try; }
       else { rp.x += (rp.tx - rp.x) * lerpF; rp.y += (rp.ty - rp.y) * lerpF; rp.z += (rp.tz - rp.z) * lerpF; rp.mesh.rotation.y = lerpAngle(rp.mesh.rotation.y, rp.try, lerpF); }
       rp.mesh.position.set(rp.x, rp.y, rp.z);
+      rp.mesh.visible = !rp.inCar;
       if (mv > 0.04 && !rp.inCar) { rp.cycle += 0.22 * step60; const sw = Math.sin(rp.cycle) * 0.6; rp.mesh.userData.legL.rotation.x = sw; rp.mesh.userData.legR.rotation.x = -sw; rp.mesh.userData.armL.rotation.x = -sw; rp.mesh.userData.armR.rotation.x = sw; }
       else { rp.mesh.userData.legL.rotation.x = 0; rp.mesh.userData.legR.rotation.x = 0; rp.mesh.userData.armL.rotation.x = 0; rp.mesh.userData.armR.rotation.x = 0; }
     });
@@ -2111,14 +2267,14 @@ try {
         if (m.chasing) {
           m.chaseElapsedMs += dtSec * 1000;
           const tgt = targets.find(t => t.id === m.chaseTargetId);
-          if (!tgt) { m.chasing = false; m.chaseTargetId = null; m.cooldownUntil = now + 5000; if (m.chaseTargetId === mySessionId) showToast('😮‍💨 O marginal desistiu!'); }
+          if (!tgt) { const wasMe = m.chaseTargetId === mySessionId; m.chasing = false; m.chaseTargetId = null; m.cooldownUntil = now + 5000; if (wasMe) showToast('😮‍💨 O marginal desistiu!'); }
           else {
             const dist = Math.hypot(tgt.x - m.x, tgt.z - m.z);
             if (dist > 36) { m.chasing = false; m.chaseTargetId = null; m.cooldownUntil = now + 6000; if (tgt.id === mySessionId) showToast('🏃 Ganhaste distância! O marginal desistiu!'); }
             else if (m.chaseElapsedMs >= 120000) { m.chasing = false; m.chaseTargetId = null; m.cooldownUntil = now + 15000; if (tgt.id === mySessionId) showToast('😮‍💨 Passaram 2 minutos! O marginal cansou e desistiu!'); }
             else if (dist < 1.65) {
               if (tgt.id === mySessionId) { const stolen = player.money; player.money = 0; savePlayerProgress(); showToast(`💸 Foste assaltado em Calemba 2! Perdeste ${stolen}kz!`); }
-              else if (isCloudMode && presenceChannel && realtimeConnected) presenceChannel.send({ type: 'broadcast', event: 'world_evt', payload: { kind: 'mug', targetSessionId: tgt.id, marginalName: m.name } });
+              else sendRealtimeEvent('world_evt', { kind: 'mug', targetSessionId: tgt.id, marginalName: m.name });
               m.chasing = false; m.chaseTargetId = null; m.chaseElapsedMs = 0; m.cooldownUntil = now + 10000;
             } else {
               const spd = 0.255 * step60; m.vx = ((tgt.x - m.x) / dist) * spd; m.vz = ((tgt.z - m.z) / dist) * spd;
@@ -2165,10 +2321,12 @@ try {
     if (activeChatBot && (!hasJoined || player.currentCar || Math.hypot(player.x - activeChatBot.x, player.z - activeChatBot.z) > 7.5)) window.closeChat();
 
     remotePlayers.forEach(rp => {
-      if (!hasJoined || (!rp.mesh.visible && !rp.inCar) || Math.hypot(player.x - rp.x, player.z - rp.z) > 75) hideTag(rp.tagEl);
+      const distR = Math.hypot(player.x - rp.x, player.z - rp.z);
+      if (!hasJoined || distR > 160) hideTag(rp.tagEl);
       else {
         const hasMsg = rp.commentText && now < rp.commentUntil, prefix = rp.inCar ? `🚗 ${rp.name}` : rp.name;
-        placeTag(rp.tagEl, rp.x, rp.y + 3.25, rp.z, hasMsg ? `${prefix}: "${rp.commentText}"` : prefix);
+        const distTxt = distR > 35 ? ` (${Math.round(distR)}m)` : '';
+        placeTag(rp.tagEl, rp.x, rp.y + 3.25, rp.z, hasMsg ? `${prefix}: "${rp.commentText}"` : `${prefix}${distTxt}`);
       }
     });
 
