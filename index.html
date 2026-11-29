@@ -75,6 +75,9 @@ html
     .player-shout::after { content: ''; position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 10px solid #00d2d3; }
     .player-shout-close { background: #ff4757; color: #fff; border: none; border-radius: 50%; width: 24px; height: 24px; font-size: 12px; font-weight: 900; cursor: pointer; flex-shrink: 0; pointer-events: auto; touch-action: manipulation; display: flex; align-items: center; justify-content: center; }
     .public-chat-shout { position: absolute; transform: translate(-50%,-100%); background: linear-gradient(135deg, rgba(16,172,132,0.97), rgba(0,210,211,0.97)); color: #090d16; border: 2.5px solid #fff; border-radius: 18px; padding: 8px 15px; font-size: 15.5px; font-weight: 900; width: max-content; max-width: min(340px, 86vw); white-space: normal; text-align: center; line-height: 1.25; box-shadow: 0 8px 22px rgba(0,0,0,0.55); pointer-events: none; z-index: 20; }
+    .public-chat-shout::after { content: ''; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 9px solid #fff; }
+    .private-chat-shout { background: rgba(15,22,38,0.97); color: #fff; border-color: #feca57; box-shadow: 0 8px 22px rgba(0,0,0,0.65); }
+    .private-chat-shout::after { border-top-color: #feca57; }
     .remote-tag { position: absolute; transform: translate(-50%,-100%); background: rgba(9,13,22,0.92); color: #00d2d3; border: 2px solid #00d2d3; border-radius: 14px; padding: 5px 12px; font-size: 14.5px; font-weight: 900; width: max-content; max-width: min(320px, 82vw); white-space: normal; text-align: center; pointer-events: none; }
     #player-say-box { position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); width: min(440px, 94vw); background: rgba(12,16,26,0.96); border: 2px solid #00d2d3; border-radius: 16px; padding: 10px; display: none; gap: 8px; align-items: center; z-index: 26; box-shadow: 0 12px 32px rgba(0,0,0,0.65); }
     #player-say-input { flex: 1; background: rgba(255,255,255,0.1); border: 1.5px solid rgba(255,255,255,0.25); border-radius: 10px; padding: 9px 11px; color: #fff; font-size: 14px; outline: none; user-select: text; -webkit-user-select: text; touch-action: manipulation; }
@@ -82,7 +85,8 @@ html
     .say-clear-btn { background: #ff4757; color: #fff; border: none; border-radius: 10px; padding: 9px 11px; font-weight: 800; font-size: 12.5px; cursor: pointer; touch-action: manipulation; display: none; white-space: nowrap; }
     #npc-bubble { position: fixed; left: 0; top: 0; transform: translate(-50%,-100%); z-index: 18; display: none; pointer-events: auto; }
     .npc-prompt { background: rgba(12,16,26,0.95); border: 2px solid #00d2d3; border-radius: 22px; padding: 8px 15px; font-size: 13.5px; font-weight: 700; color: #fff; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 7px; touch-action: manipulation; box-shadow: 0 6px 18px rgba(0,0,0,0.5); }
-    .npc-chat-box { width: 265px; background: rgba(12,16,26,0.96); border: 1.5px solid #00d2d3; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+    .npc-chat-box { width: 265px; background: rgba(12,16,26,0.96); border: 1.5px solid #00d2d3; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; position: relative; box-shadow: 0 14px 36px rgba(0,0,0,0.7); }
+    .npc-chat-box::after { content: ''; position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 10px solid #00d2d3; }
     .npc-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 6px; }
     .npc-name { font-weight: 800; font-size: 13px; color: #00d2d3; }
     .npc-role { font-size: 11px; color: #a4b0be; }
@@ -95,26 +99,27 @@ html
     .npc-input-row { display: flex; gap: 6px; margin-top: 2px; }
     #chat-input { flex: 1; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 6px 8px; color: #fff; font-size: 12px; outline: none; user-select: text; -webkit-user-select: text; touch-action: manipulation; }
     .npc-send-btn { background: #00d2d3; color: #090d16; border: none; border-radius: 8px; padding: 0 10px; font-weight: 800; font-size: 12px; cursor: pointer; touch-action: manipulation; }
-    #p2p-chat-box { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); width: min(510px, 95vw); max-height: calc(100vh - 90px); background: rgba(11,16,28,0.97); border: 2px solid #00d2d3; border-radius: 20px; padding: 14px; display: none; flex-direction: column; gap: 10px; z-index: 32; box-shadow: 0 22px 55px rgba(0,0,0,0.78); }
-    .p2p-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 8px; }
-    .p2p-title { font-size: 16.5px; font-weight: 800; color: #00d2d3; }
-    .p2p-sub { font-size: 12px; color: #a4b0be; }
-    .p2p-mode-bar { display: flex; gap: 6px; background: rgba(255,255,255,0.06); padding: 5px; border-radius: 12px; }
-    .p2p-mode-btn { flex: 1; border: none; border-radius: 9px; padding: 9px 8px; font-size: 13px; font-weight: 800; cursor: pointer; touch-action: manipulation; background: transparent; color: #a4b0be; transition: 0.15s; }
+    #p2p-chat-box { position: fixed; top: 0; left: 0; transform: translate(-50%,-100%); width: min(320px, 88vw); max-height: min(370px, 60vh); background: rgba(11,16,28,0.97); border: 2px solid #00d2d3; border-radius: 18px; padding: 11px; display: none; flex-direction: column; gap: 7px; z-index: 32; box-shadow: 0 16px 42px rgba(0,0,0,0.78); pointer-events: auto; }
+    #p2p-chat-box::after { content: ''; position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 10px solid #00d2d3; }
+    .p2p-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 6px; }
+    .p2p-title { font-size: 14px; font-weight: 800; color: #00d2d3; }
+    .p2p-sub { font-size: 11px; color: #a4b0be; }
+    .p2p-mode-bar { display: flex; gap: 5px; background: rgba(255,255,255,0.06); padding: 4px; border-radius: 10px; }
+    .p2p-mode-btn { flex: 1; border: none; border-radius: 8px; padding: 6px 6px; font-size: 11.5px; font-weight: 800; cursor: pointer; touch-action: manipulation; background: transparent; color: #a4b0be; transition: 0.15s; }
     .p2p-mode-btn.off-active { background: #2f3640; color: #feca57; border: 1.5px solid #feca57; }
     .p2p-mode-btn.on-active { background: linear-gradient(135deg,#1dd1a1,#00d2d3); color: #090d16; }
-    .p2p-mode-hint { font-size: 12px; text-align: center; font-weight: 700; padding: 4px 8px; border-radius: 8px; }
-    .p2p-messages { height: min(270px, 37vh); overflow-y: auto; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 9px; touch-action: pan-y; }
-    .p2p-msg { max-width: 86%; padding: 10px 13px; border-radius: 14px; font-size: 15.5px; line-height: 1.38; word-break: break-word; user-select: text; -webkit-user-select: text; }
+    .p2p-mode-hint { font-size: 11px; text-align: center; font-weight: 700; padding: 3px 6px; border-radius: 7px; }
+    .p2p-messages { height: min(150px, 24vh); overflow-y: auto; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 7px; touch-action: pan-y; }
+    .p2p-msg { max-width: 88%; padding: 7px 10px; border-radius: 12px; font-size: 13.5px; line-height: 1.32; word-break: break-word; user-select: text; -webkit-user-select: text; }
     .p2p-msg.me { align-self: flex-end; background: rgba(0,210,211,0.24); border: 1.5px solid rgba(0,210,211,0.55); color: #ffffff; border-bottom-right-radius: 4px; }
     .p2p-msg.them { align-self: flex-start; background: rgba(255,255,255,0.12); border: 1.5px solid rgba(255,255,255,0.18); color: #ffffff; border-bottom-left-radius: 4px; }
-    .p2p-msg-meta { font-size: 11px; font-weight: 800; margin-bottom: 3px; opacity: 0.88; display: flex; justify-content: space-between; gap: 8px; }
-    .p2p-sys { align-self: center; font-size: 12px; color: #feca57; background: rgba(254,202,87,0.12); border-radius: 12px; padding: 4px 10px; text-align: center; }
-    .p2p-input-row { display: flex; gap: 8px; align-items: center; }
-    #p2p-chat-input { flex: 1; background: rgba(255,255,255,0.11); border: 1.5px solid rgba(255,255,255,0.24); border-radius: 12px; padding: 11px 13px; color: #fff; font-size: 15px; outline: none; user-select: text; -webkit-user-select: text; touch-action: manipulation; }
+    .p2p-msg-meta { font-size: 10px; font-weight: 800; margin-bottom: 2px; opacity: 0.88; display: flex; justify-content: space-between; gap: 8px; }
+    .p2p-sys { align-self: center; font-size: 11px; color: #feca57; background: rgba(254,202,87,0.12); border-radius: 10px; padding: 3px 8px; text-align: center; }
+    .p2p-input-row { display: flex; gap: 6px; align-items: center; }
+    #p2p-chat-input { flex: 1; background: rgba(255,255,255,0.11); border: 1.5px solid rgba(255,255,255,0.24); border-radius: 10px; padding: 8px 10px; color: #fff; font-size: 13.5px; outline: none; user-select: text; -webkit-user-select: text; touch-action: manipulation; }
     #p2p-chat-input:focus { border-color: #00d2d3; }
-    .p2p-send-btn { background: linear-gradient(135deg,#00d2d3,#1dd1a1); color: #090d16; border: none; border-radius: 12px; padding: 11px 18px; font-weight: 900; font-size: 14.5px; cursor: pointer; touch-action: manipulation; }
-    @media (max-width: 768px) { #pc-controls { display: none; } .pill { padding: 6px 9px; font-size: 11px; gap: 7px; } .money { font-size: 12px; } #shop-panel, #build-panel { top: 98px; } #toast { top: 94px; } #player-say-box { bottom: 155px; } #p2p-chat-box { top: 94px; padding: 12px; } .p2p-messages { height: min(220px, 32vh); } .lotador-shout, .zunga-shout, .marginal-shout, .police-shout, .moto-shout, .player-shout, .public-chat-shout { font-size: 14.5px; padding: 7px 13px; } }
+    .p2p-send-btn { background: linear-gradient(135deg,#00d2d3,#1dd1a1); color: #090d16; border: none; border-radius: 10px; padding: 8px 12px; font-weight: 900; font-size: 13px; cursor: pointer; touch-action: manipulation; }
+    @media (max-width: 768px) { #pc-controls { display: none; } .pill { padding: 6px 9px; font-size: 11px; gap: 7px; } .money { font-size: 12px; } #shop-panel, #build-panel { top: 98px; } #toast { top: 94px; } #player-say-box { bottom: 155px; } .p2p-messages { height: min(130px, 21vh); } .lotador-shout, .zunga-shout, .marginal-shout, .police-shout, .moto-shout, .player-shout, .public-chat-shout { font-size: 14.5px; padding: 7px 13px; } }
   </style>
 </head>
 <body>
@@ -199,7 +204,7 @@ try {
   window.toggleMobileUI = () => { mobileUI.style.display = mobileUI.style.display === 'block' ? 'none' : 'block'; };
 
   let sb = null, isCloudMode = false, cloudDbOk = true, presenceChannel = null, authMode = 'login';
-  let realtimeConnected = false, isWorldHost = true, worldHostId = '';
+  let realtimeConnected = false, isWorldHost = true, worldHostId = '', lastWorldRecvAt = 0;
   let myName = localStorage.getItem('neocity_player_name') || '', myPin = localStorage.getItem('neocity_player_pin') || '';
   let myAvatar = { gender: localStorage.getItem('neocity_player_gender') || 'male', skin: parseInt(localStorage.getItem('neocity_player_skin') || '0xc66f34', 10) || 0xc66f34, shirt: parseInt(localStorage.getItem('neocity_player_shirt') || '0x00c8ff', 10) || 0x00c8ff };
   let myUserKey = '', mySessionId = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), myJoinedAt = Date.now();
@@ -642,8 +647,9 @@ try {
         }
         for (let j = 0; j < traffic.length; j++) {
           const tc = traffic[j];
-          if (Math.abs(pos.x - tc.x) < maxRange && Math.abs(pos.z - tc.z) < maxRange) {
-            const np = resolveCircleOBB(pos.x, pos.z, r, tc.x, tc.z, tc.cosA, tc.sinA, tc.hw || 1.15, tc.hl || 2.45);
+          const tx = tc.drawX ?? tc.x, tz = tc.drawZ ?? tc.z;
+          if (Math.abs(pos.x - tx) < maxRange && Math.abs(pos.z - tz) < maxRange) {
+            const np = resolveCircleOBB(pos.x, pos.z, r, tx, tz, tc.cosA, tc.sinA, tc.hw || 1.15, tc.hl || 2.45);
             if (np.hit) { pos = { x: np.x, z: np.z }; hit = true; }
           }
         }
@@ -1074,10 +1080,10 @@ try {
   window.selectGender = g => { myAvatar.gender = g === 'female' ? 'female' : 'male'; localStorage.setItem('neocity_player_gender', myAvatar.gender); document.getElementById('btn-gender-male').classList.toggle('selected', myAvatar.gender === 'male'); document.getElementById('btn-gender-female').classList.toggle('selected', myAvatar.gender === 'female'); rebuildPlayerAvatar(); };
   renderAvatarSwatches(); window.selectGender(myAvatar.gender);
 
-  const drivableCars = [{ name: 'Carro Desportivo', mesh: createCar3D(0xff4757), x: 5, z: 14, angle: 0, speed: 0, hw: 1.15, hl: 2.3 }, { name: 'Candongueiro', mesh: createCandongueiro3D(), x: -16, z: -8, angle: Math.PI / 2, speed: 0, hw: 1.12, hl: 2.55 }, { name: 'Candongueiro', mesh: createCandongueiro3D(), x: 10, z: 26, angle: 0, speed: 0, hw: 1.12, hl: 2.55 }, { name: 'Candongueiro Kilamba', mesh: createCandongueiro3D(), x: 205, z: 12, angle: 0, speed: 0, hw: 1.12, hl: 2.55 }, { name: 'Carro Desportivo', mesh: createCar3D(0xfeca57), x: 294, z: -14, angle: Math.PI / 2, speed: 0, hw: 1.15, hl: 2.3 }, { name: 'Candongueiro Calemba 2', mesh: createCandongueiro3D(), x: -288, z: -12, angle: Math.PI, speed: 0, hw: 1.12, hl: 2.55 }];
+  const drivableCars = [{ name: 'Carro Desportivo', mesh: createCar3D(0xff4757), x: 8.5, z: 16, angle: 0, speed: 0, hw: 1.15, hl: 2.3 }, { name: 'Candongueiro', mesh: createCandongueiro3D(), x: -16, z: -8, angle: Math.PI / 2, speed: 0, hw: 1.12, hl: 2.55 }, { name: 'Candongueiro', mesh: createCandongueiro3D(), x: 10, z: 26, angle: 0, speed: 0, hw: 1.12, hl: 2.55 }, { name: 'Candongueiro Kilamba', mesh: createCandongueiro3D(), x: 205, z: 12, angle: 0, speed: 0, hw: 1.12, hl: 2.55 }, { name: 'Carro Desportivo', mesh: createCar3D(0xfeca57), x: 294, z: -14, angle: Math.PI / 2, speed: 0, hw: 1.15, hl: 2.3 }, { name: 'Candongueiro Calemba 2', mesh: createCandongueiro3D(), x: -288, z: -12, angle: Math.PI, speed: 0, hw: 1.12, hl: 2.55 }];
   drivableCars.forEach(c => { c.cosA = Math.cos(c.angle); c.sinA = Math.sin(c.angle); c.driverId = null; c.driverName = ''; c.netX = c.x; c.netZ = c.z; c.netAngle = c.angle; c.localEditAt = 0; c.mesh.position.set(c.x, 0, c.z); c.mesh.rotation.y = c.angle; });
   const traffic = [{ mesh: createCandongueiro3D(), x: -3.5, z: -180, vz: 0.45, vx: 0, angle: 0, hw: 1.12, hl: 2.55 }, { mesh: createCandongueiro3D(), x: 3.5, z: 190, vz: -0.44, vx: 0, angle: Math.PI, hw: 1.12, hl: 2.55 }, { mesh: createCandongueiro3D(), x: -240, z: 3.5, vz: 0, vx: 0.46, angle: Math.PI / 2, hw: 1.12, hl: 2.55 }, { mesh: createCandongueiro3D(), x: 280, z: -3.5, vz: 0, vx: -0.46, angle: -Math.PI / 2, hw: 1.12, hl: 2.55 }, { mesh: createCar3D(0xfeca57), x: 61.5, z: -120, vz: 0.48, vx: 0, angle: 0, hw: 1.15, hl: 2.3 }, { mesh: createCar3D(0xffffff), x: 196.5, z: -80, vz: 0.45, vx: 0, angle: 0, hw: 1.15, hl: 2.3 }, { mesh: createCandongueiro3D(), x: 293.5, z: 120, vz: -0.42, vx: 0, angle: Math.PI, hw: 1.12, hl: 2.55 }, { mesh: createCandongueiro3D(), x: -298.5, z: -115, vz: 0.44, vx: 0, angle: 0, hw: 1.12, hl: 2.55 }, { mesh: createCar3D(0xffffff), x: -291.5, z: 115, vz: -0.46, vx: 0, angle: Math.PI, hw: 1.15, hl: 2.3 }];
-  traffic.forEach(c => { c.cosA = Math.cos(c.angle); c.sinA = Math.sin(c.angle); c.netX = c.x; c.netZ = c.z; c.mesh.rotation.y = c.angle; });
+  traffic.forEach(c => { c.cosA = Math.cos(c.angle); c.sinA = Math.sin(c.angle); c.netX = c.x; c.netZ = c.z; c.dodge = 0; c.drawX = c.x; c.drawZ = c.z; c.blockedAt = 0; c.mesh.position.set(c.x, 0, c.z); c.mesh.rotation.y = c.angle; });
   [{ x: 146, z: 120.2, angle: Math.PI / 2 }, { x: 176, z: 120.2, angle: -Math.PI / 2 }, { x: 190.8, z: 97, angle: 0 }].forEach(p => { const pc = createPoliciaNacional3D(); pc.position.set(p.x, 0, p.z); pc.rotation.y = p.angle; pc.scale.set(0.92, 0.92, 0.92); pushStaticVehicle(p.x, p.z, p.angle, 1.10, 2.65); });
 
   [
@@ -1101,9 +1107,9 @@ try {
     { name: 'Rececionista Cláudia', role: 'Receção — Epic Sana Hospedaria', rewarded: false, stationary: true, fixedAngle: 0, indoorEpic: true, mesh: createHuman(0xf5b915, 0xa5694f, 0x151517, 0xf5b915, 0x1b1429, { gender: 'female', style: 'casual', hairStyle: 'puff' }), x: 17.6, z: -19.2, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Bem-vindo ao Epic Sana — Hospedaria e Salão de Festa! Queres reservar um quarto ou curtir a festa?', options: [{ label: '🏨 Check-in na Hospedaria (30kz • Energia Total)', next: 'checkin' }, { label: '🎉 Trabalhar como promotor da festa (+25kz)', next: 'promo' }] }, checkin: { text: 'Suite preparada com vista para a piscina! Aproveita a festa!', buy: { cost: 30, msg: '🏨 Descansaste na Suite Epic Sana! +Velocidade e +Salto por 30s!', speedMs: 30000, jumpMs: 30000 }, options: [{ label: 'Obrigado!', next: 'start' }] }, promo: { text: 'Excelente! Ajudaste a receber os convidados. Toma 25kz!', reward: 25, options: [{ label: 'Valeu!', next: 'start' }] } } },
     { name: 'DJ Kuduro', role: 'DJ — Salão de Festa Epic Sana', rewarded: false, stationary: true, fixedAngle: 0, indoorEpic: true, isDJ: true, shoutLines: ['🎧 A festa tá no auge no Epic Sana!', '🔥 Mão no ar pessoal!'], mesh: createHuman(0x9b59b6, 0x9c5527, 0x151517, 0x00d2d3, 0x111111), x: 28.5, z: -34.8, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Yoooo! Bem-vindo ao Salão de Festa do Epic Sana! Que som queres na pista?', options: [{ label: '🔥 Toca um Kuduro pesado!', next: 'kuduro' }, { label: '💃 Toca Semba & Kizomba!', next: 'semba' }] }, kuduro: { text: 'Aumenta o grave! Toda a gente na pista LED agora! 🎉', options: [{ label: 'Tá bater!', next: 'start' }] }, semba: { text: 'Aquele Semba clássico para dançar até amanhecer no Epic Sana! 🎶', options: [{ label: 'Show!', next: 'start' }] } } },
     { name: 'Barman Félix', role: 'Bar VIP — Salão de Festa', rewarded: false, stationary: true, fixedAngle: -Math.PI / 2, indoorEpic: true, mesh: createHuman(0x111111, 0x8d5524, 0x151517, 0xfeca57, 0x1e272e), x: 37.8, z: -24.0, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Boa festa! O Bar VIP do Epic Sana tem bebidas frescas para aguentares a pista toda!', options: [{ label: '🍹 Sumo Tropical VIP (15kz • +Velocidade)', next: 'drink1' }, { label: '🥂 Brinde Festivo (25kz • +Super Salto)', next: 'drink2' }] }, drink1: { text: 'Sai um tropical gelado!', buy: { cost: 15, msg: '🍹 Sumo Tropical VIP! +Velocidade por 20s!', speedMs: 20000 }, options: [{ label: 'Obrigado!', next: 'start' }] }, drink2: { text: 'Um brinde à grande festa do Epic Sana!', buy: { cost: 25, msg: '🥂 Brinde VIP! +Super Salto por 20s!', jumpMs: 20000 }, options: [{ label: 'Saúde!', next: 'start' }] } } },
-    { name: 'Convidado Yuri', role: 'Convidado na Festa', rewarded: false, stationary: true, indoorEpic: true, isPartyDancer: true, shoutLines: ['🎉 Que festa incrível no Epic Sana!', '🕺 A pista LED tá pegar fogo!'], mesh: createHuman(0x00d2d3, 0xb86b35, 0x151517, 0xfeca57, 0x1e272e), x: 26.8, z: -25.2, vx: 0, vz: 0, cycle: 0.4, dialogue: { start: { text: 'Esta festa no Epic Sana tá demais! Ainda bem que este é o prédio mais bonito do bairro!', options: [{ label: 'Bora dançar!', next: 'dance' }] }, dance: { text: 'Mexe o pé na pista iluminada! 🎉', options: [{ label: 'Simbora!', next: 'start' }] } } },
-    { name: 'Convidada Vanessa', role: 'Convidada na Festa', rewarded: false, stationary: true, indoorEpic: true, isPartyDancer: true, shoutLines: ['💃 Adoro o Salão de Festa do Epic Sana!', '✨ Já viste a piscina lá fora?'], mesh: createHuman(0xe84393, 0xc66f34, 0x151517, 0xff6b81, 0x1c2a44, { gender: 'female', style: 'casual', hairStyle: 'braids', hasBag: false }), x: 30.2, z: -26.8, vx: 0, vz: 0, cycle: 1.9, dialogue: { start: { text: 'O salão de festa e a piscina do Epic Sana são top! Toma 10kz para brindares no bar!', options: [{ label: '🥂 Aceitar brinde (+10kz)', next: 'gift' }] }, gift: { text: 'Aproveita a noite no Epic Sana!', reward: 10, options: [{ label: 'Obrigado!', next: 'start' }] } } },
-    { name: 'Convidado Mauro', role: 'Convidado na Festa', rewarded: false, stationary: true, indoorEpic: true, isPartyDancer: true, shoutLines: ['🎶 Kuduro no Epic Sana!', '🥳 Feliz festa a todos!'], mesh: createHuman(0xfeca57, 0x9c5527, 0x151517, 0x00c8ff, 0x111111), x: 28.4, z: -28.6, vx: 0, vz: 0, cycle: 3.1, dialogue: { start: { text: 'O bairro todo aqui à volta é tranquilo com casas baixas, e a festa rola toda aqui no Epic Sana!', options: [{ label: 'Verdade!', next: 'ok' }] }, ok: { text: 'Bora aproveitar a música do DJ Kuduro!', options: [{ label: 'Fechado!', next: 'start' }] } } },
+    { name: 'Convidado Yuri', role: 'Convidado na Festa', rewarded: false, stationary: true, fixedAngle: 0, indoorEpic: true, isPartyDancer: true, shoutLines: ['🎉 Que festa incrível no Epic Sana!', '🕺 A pista LED tá pegar fogo!'], mesh: createHuman(0x00d2d3, 0xb86b35, 0x151517, 0xfeca57, 0x1e272e), x: 26.8, z: -25.2, vx: 0, vz: 0, cycle: 0.4, dialogue: { start: { text: 'Esta festa no Epic Sana tá demais! Ainda bem que este é o prédio mais bonito do bairro!', options: [{ label: 'Bora dançar!', next: 'dance' }] }, dance: { text: 'Mexe o pé na pista iluminada! 🎉', options: [{ label: 'Simbora!', next: 'start' }] } } },
+    { name: 'Convidada Vanessa', role: 'Convidada na Festa', rewarded: false, stationary: true, fixedAngle: 0, indoorEpic: true, isPartyDancer: true, shoutLines: ['💃 Adoro o Salão de Festa do Epic Sana!', '✨ Já viste a piscina lá fora?'], mesh: createHuman(0xe84393, 0xc66f34, 0x151517, 0xff6b81, 0x1c2a44, { gender: 'female', style: 'casual', hairStyle: 'braids', hasBag: false }), x: 30.2, z: -26.8, vx: 0, vz: 0, cycle: 1.9, dialogue: { start: { text: 'O salão de festa e a piscina do Epic Sana são top! Toma 10kz para brindares no bar!', options: [{ label: '🥂 Aceitar brinde (+10kz)', next: 'gift' }] }, gift: { text: 'Aproveita a noite no Epic Sana!', reward: 10, options: [{ label: 'Obrigado!', next: 'start' }] } } },
+    { name: 'Convidado Mauro', role: 'Convidado na Festa', rewarded: false, stationary: true, fixedAngle: 0, indoorEpic: true, isPartyDancer: true, shoutLines: ['🎶 Kuduro no Epic Sana!', '🥳 Feliz festa a todos!'], mesh: createHuman(0xfeca57, 0x9c5527, 0x151517, 0x00c8ff, 0x111111), x: 28.4, z: -28.6, vx: 0, vz: 0, cycle: 3.1, dialogue: { start: { text: 'O bairro todo aqui à volta é tranquilo com casas baixas, e a festa rola toda aqui no Epic Sana!', options: [{ label: 'Verdade!', next: 'ok' }] }, ok: { text: 'Bora aproveitar a música do DJ Kuduro!', options: [{ label: 'Fechado!', next: 'start' }] } } },
     { name: 'Agente Divaldo', role: 'Sentinela da Esquadra', rewarded: false, stationary: true, fixedAngle: 0, isEsquadraGuard: true, guardType: 'sentinela', homeX: 151.5, homeY: 0.72, homeZ: 108.6, approachCooldownUntil: 0, mesh: createHuman(0x74b9ff, 0x9c5527, 0x111820, 0x111820, 0x11161f), x: 151.5, z: 108.6, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Alto! Porque está a circular aqui junto à Esquadra? Quer alguma coisa?', options: [{ label: 'Estou só de passagem pelo passeio.', next: 'passar' }, { label: 'Quero denunciar marginais em Calemba 2!', next: 'denuncia' }, { label: 'Preciso de informações.', next: 'info' }] }, passar: { text: 'Certo, cidadão. Pode continuar o seu caminho, mas mantenha a ordem!', options: [{ label: 'Obrigado, agente!', next: 'start' }] }, denuncia: { text: 'Boa atitude! A nossa viatura patrulha a cidade e prende todo marginal na estrada! Toma 15kz pelo apoio cívico.', reward: 15, options: [{ label: 'Valeu!', next: 'start' }] }, info: { text: 'Esta é a Esquadra da Polícia Nacional no Kilamba. As viaturas estão aqui no passeio prontas a sair!', options: [{ label: 'Entendido!', next: 'start' }] } } },
     { name: 'Agente Bento', role: 'Polícia da Esquadra', rewarded: false, stationary: true, fixedAngle: 0, isEsquadraGuard: true, guardType: 'approach', homeX: 160, homeY: 0.16, homeZ: 113.5, approachCooldownUntil: 0, approaching: false, mesh: createHuman(0x142746, 0x8d5524, 0x111820, 0x111820, 0x182338), x: 160, z: 113.5, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Boa tarde! Porque está a circular aqui na frente da Esquadra? Precisa de alguma coisa?', options: [{ label: 'Só estou a passear pela zona.', next: 'passar' }, { label: 'Vim ver as viaturas e pedir ajuda.', next: 'ajuda' }] }, passar: { text: 'Tudo bem, cidadão. Pode seguir viagem com tranquilidade!', options: [{ label: 'Obrigado!', next: 'start' }] }, ajuda: { text: 'Se algum marginal te incomodar em Calemba 2, corre para a estrada que a nossa viatura prende-o na hora!', options: [{ label: 'Ótima dica!', next: 'start' }] } } },
     { name: 'Agente Domingas', role: 'Polícia de Ronda', rewarded: false, stationary: true, fixedAngle: 0, isEsquadraGuard: true, guardType: 'approach', homeX: 172, homeY: 0.16, homeZ: 115.2, approachCooldownUntil: 0, approaching: false, mesh: createHuman(0x142746, 0xa5694f, 0x111820, 0x111820, 0x182338, { gender: 'female', hairStyle: 'puff' }), x: 172, z: 115.2, vx: 0, vz: 0, cycle: 0, dialogue: { start: { text: 'Olá cidadão! Porque está a circular aqui perto das viaturas no passeio? Quer alguma coisa?', options: [{ label: 'Estou só a olhar a Esquadra.', next: 'olhar' }, { label: 'Quero ajudar a manter a segurança (+10kz)', next: 'coop' }] }, olhar: { text: 'Está muito bem. Respeite as viaturas estacionadas no passeio e tenha um bom dia!', options: [{ label: 'Bom trabalho!', next: 'start' }] }, coop: { text: 'Obrigada pela colaboração com a Polícia Nacional! Toma 10kz.', reward: 10, options: [{ label: 'Obrigado!', next: 'start' }] } } },
@@ -1167,7 +1173,7 @@ try {
   playerShoutEl.innerHTML = '<span class="ps-text"></span><button type="button" class="player-shout-close" title="Tirar comentário" onclick="clearPlayerSay()">✕</button>';
   lotadorCallsEl.appendChild(playerShoutEl);
   const publicSelfShoutEl = document.createElement('div'); publicSelfShoutEl.className = 'public-chat-shout'; publicSelfShoutEl.style.display = 'none'; lotadorCallsEl.appendChild(publicSelfShoutEl);
-  let myCommentText = '', myCommentActive = false, myPublicBubbleText = '', myPublicBubbleUntil = 0;
+  let myCommentText = '', myCommentActive = false, myPublicBubbleText = '', myPublicBubbleUntil = 0, myPrivateBubbleText = '', myPrivateBubbleUntil = 0;
 
   window.openPlayerSayBox = () => {
     if (!hasJoined) return;
@@ -1211,6 +1217,7 @@ try {
     pSayInp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') window.sendPlayerSay(); if (e.key === 'Escape') window.closePlayerSayBox(); });
   }
 
+  const p2pBoxEl = document.getElementById('p2p-chat-box');
   const p2pConversations = new Map();
   let activeP2PPeerId = null, nearbyRemotePlayer = null;
   function getP2PConv(peerId) {
@@ -1231,14 +1238,14 @@ try {
     activeP2PPeerId = rp.sessionId;
     getP2PConv(rp.sessionId);
     renderP2PChat();
-    document.getElementById('p2p-chat-box').style.display = 'flex';
+    p2pBoxEl.style.display = 'flex';
     const inp = document.getElementById('p2p-chat-input');
     if (inp) setTimeout(() => inp.focus(), 40);
   };
   window.closePlayerChat = () => {
     activeP2PPeerId = null;
-    const box = document.getElementById('p2p-chat-box'), inp = document.getElementById('p2p-chat-input');
-    if (box) box.style.display = 'none';
+    const inp = document.getElementById('p2p-chat-input');
+    if (p2pBoxEl) { p2pBoxEl.style.display = 'none'; p2pBoxEl._vis = false; }
     if (inp) inp.blur();
   };
   window.setP2PMode = mode => {
@@ -1260,6 +1267,7 @@ try {
     if (c.messages.length > 80) c.messages = c.messages.slice(-80);
     inp.value = '';
     if (c.mode === 'on') { myPublicBubbleText = `🌍 "${text}"`; myPublicBubbleUntil = Date.now() + 9000; }
+    else { myPrivateBubbleText = `🔒 "${text}"`; myPrivateBubbleUntil = Date.now() + 8500; }
     sendRealtimeEvent('p2p_chat', { kind: 'msg', fromId: mySessionId, fromName: myName, toId: activeP2PPeerId, toName, text, mode: c.mode, ts: msgObj.ts });
     renderP2PChat();
   };
@@ -1276,20 +1284,22 @@ try {
     if (p.kind !== 'msg') return;
     const isForMe = p.toId === mySessionId;
     if (p.mode === 'off' && !isForMe) return;
+    const senderRp = remotePlayers.get(p.fromId);
     if (p.mode === 'on') {
-      const senderRp = remotePlayers.get(p.fromId);
       if (senderRp) { senderRp.publicBubbleText = `🌍 ${p.fromName} ➜ ${p.toName || ''}: "${p.text}"`; senderRp.publicBubbleUntil = Date.now() + 9000; }
       if (!isForMe) {
         const dist = senderRp ? Math.hypot(player.x - senderRp.x, player.z - senderRp.z) : 999;
         if (dist < 45) showToast(`🌍 ${p.fromName} (para ${p.toName}): "${p.text}"`);
         return;
       }
+    } else if (isForMe && senderRp) {
+      senderRp.privateBubbleText = `🔒 ${p.fromName}: "${p.text}"`;
+      senderRp.privateBubbleUntil = Date.now() + 8500;
     }
     const c = getP2PConv(p.fromId);
     c.mode = p.mode === 'on' ? 'on' : 'off';
     c.messages.push({ fromId: p.fromId, fromName: p.fromName, text: p.text, mode: c.mode, ts: p.ts || Date.now() });
     if (c.messages.length > 80) c.messages = c.messages.slice(-80);
-    const senderRp = remotePlayers.get(p.fromId);
     if (activeP2PPeerId === p.fromId) renderP2PChat();
     else if (!activeChatBot && document.getElementById('login-screen').style.display !== 'flex' && senderRp) {
       window.openPlayerChat(senderRp);
@@ -1303,7 +1313,7 @@ try {
     const c = getP2PConv(activeP2PPeerId), rp = remotePlayers.get(activeP2PPeerId);
     const nameEl = document.getElementById('p2p-peer-name'), subEl = document.getElementById('p2p-peer-status');
     const bOff = document.getElementById('p2p-btn-off'), bOn = document.getElementById('p2p-btn-on'), hint = document.getElementById('p2p-mode-hint'), list = document.getElementById('p2p-messages');
-    if (nameEl) nameEl.innerText = `💬 Conversa com ${rp ? rp.name : 'Jogador'}`;
+    if (nameEl) nameEl.innerText = `💬 ${rp ? rp.name : 'Jogador'}`;
     if (subEl) {
       if (!rp) subEl.innerText = '🔴 Jogador desconectado';
       else { const d = Math.round(Math.hypot(player.x - rp.x, player.z - rp.z)); subEl.innerText = d <= 10 ? `🟢 Perto de ti (${d}m)` : `🟡 A ${d}m de distância`; }
@@ -1311,13 +1321,13 @@ try {
     const isOn = c.mode === 'on';
     bOff.className = 'p2p-mode-btn' + (!isOn ? ' off-active' : '');
     bOn.className = 'p2p-mode-btn' + (isOn ? ' on-active' : '');
-    if (isOn) { hint.style.background = 'rgba(29,209,161,0.16)'; hint.style.color = '#1dd1a1'; hint.innerText = '🌍 MODO ON: Todo mundo na cidade vê o que vocês escrevem!'; }
-    else { hint.style.background = 'rgba(254,202,87,0.14)'; hint.style.color = '#feca57'; hint.innerText = '🔒 MODO OFF: Privado — só tu e esta pessoa veem!'; }
+    if (isOn) { hint.style.background = 'rgba(29,209,161,0.16)'; hint.style.color = '#1dd1a1'; hint.innerText = '🌍 MODO ON: Todo mundo na cidade vê!'; }
+    else { hint.style.background = 'rgba(254,202,87,0.14)'; hint.style.color = '#feca57'; hint.innerText = '🔒 MODO OFF: Só tu e esta pessoa veem!'; }
     list.innerHTML = c.messages.length ? c.messages.map(m => {
       if (m.sys) return `<div class="p2p-sys">${esc(m.text)}</div>`;
       const isMe = m.fromId === mySessionId;
       return `<div class="p2p-msg ${isMe ? 'me' : 'them'}"><div class="p2p-msg-meta"><span>${isMe ? 'Tu' : esc(m.fromName)}</span><span>${m.mode === 'on' ? '🌍 ON' : '🔒 OFF'}</span></div><div>${esc(m.text)}</div></div>`;
-    }).join('') : `<div class="p2p-sys">Escreve a primeira mensagem para ${esc(rp ? rp.name : 'este jogador')}!</div>`;
+    }).join('') : `<div class="p2p-sys">Escreve para ${esc(rp ? rp.name : 'este jogador')}!</div>`;
     list.scrollTop = list.scrollHeight;
   }
   const p2pInp = document.getElementById('p2p-chat-input');
@@ -1425,7 +1435,7 @@ try {
       const tagEl = document.createElement('div'); tagEl.className = 'remote-tag'; tagEl.innerText = p.name || 'Jogador'; lotadorCallsEl.appendChild(tagEl);
       const publicBubbleEl = document.createElement('div'); publicBubbleEl.className = 'public-chat-shout'; publicBubbleEl.style.display = 'none'; lotadorCallsEl.appendChild(publicBubbleEl);
       const mesh = mkAvatarMesh(av);
-      rp = { sessionId: p.sessionId, joinedAt: Number(p.joinedAt) || Date.now(), mesh, avatarSig: avSig, x: px, y: py, z: pz, tx: px, ty: py, tz: pz, try: pry, cycle: 0, tagEl, publicBubbleEl, publicBubbleText: '', publicBubbleUntil: 0, name: p.name || 'Jogador', inCar: Boolean(p.inCar), carIdx: typeof p.carIdx === 'number' ? p.carIdx : -1, money: typeof p.money === 'number' ? p.money : 200, commentText: '', commentActive: false, lastSeen: Date.now(), lastRtAt: viaRt ? Date.now() : 0 };
+      rp = { sessionId: p.sessionId, joinedAt: Number(p.joinedAt) || Date.now(), mesh, avatarSig: avSig, x: px, y: py, z: pz, tx: px, ty: py, tz: pz, try: pry, cycle: 0, tagEl, publicBubbleEl, publicBubbleText: '', publicBubbleUntil: 0, privateBubbleText: '', privateBubbleUntil: 0, name: p.name || 'Jogador', inCar: Boolean(p.inCar), carIdx: typeof p.carIdx === 'number' ? p.carIdx : -1, money: typeof p.money === 'number' ? p.money : 200, commentText: '', commentActive: false, lastSeen: Date.now(), lastRtAt: viaRt ? Date.now() : 0 };
       rp.mesh.position.set(px, py, pz); rp.mesh.rotation.y = pry; rp.mesh.visible = !rp.inCar;
       remotePlayers.set(p.sessionId, rp);
       if (hasJoined && !knownOnlineIds.has(p.sessionId)) { knownOnlineIds.add(p.sessionId); showToast(`👋 ${rp.name} está na cidade!`); }
@@ -1487,7 +1497,7 @@ try {
       p: [r1(policePatrol.x), r1(policePatrol.z), r2(policePatrol.angle), policePatrol.targetMarginal ? marginais.indexOf(policePatrol.targetMarginal) : -1],
       m: marginais.map(m => [r1(m.x), r1(m.z), m.arrestState === 'prisoner' ? 1 : (m.arrestState === 'jailed' ? 2 : 0), m.chasing ? 1 : 0, Math.round(m.chaseElapsedMs), m.prisonerSlot || 0, Math.max(0, Math.ceil((m.prisonerUntil - now) / 1000)), r2(m.mesh.rotation.y)]),
       mt: calembaMotos.map(m => [r1(m.x), r1(m.z), r1(m.drawX), r1(m.drawZ), r2(m.angle), m.blocked ? 1 : 0, now <= m.insultUntil ? 1 : 0]),
-      t: traffic.map(c => [r1(c.x), r1(c.z)]),
+      t: traffic.map(c => [r1(c.x), r1(c.z), r1(c.drawX ?? c.x), r1(c.drawZ ?? c.z)]),
       b: syncedBotIndices.map(i => [i, r1(bots[i].x), r1(bots[i].z), r2(bots[i].mesh.rotation.y), bots[i].netShout || '']),
       z: ambientZungueiras.map(z => [r1(z.x), r1(z.z), r2(z.mesh.rotation.y)]),
       c: drivableCars.map(c => [r1(c.x), r1(c.z), r2(c.angle), c.driverId || ''])
@@ -1497,6 +1507,7 @@ try {
   function applyWorldSnapshot(s, snapNow = false) {
     if (!s || isWorldHost) return;
     const now = Date.now();
+    lastWorldRecvAt = now;
     if (s.p) {
       policePatrol.netX = s.p[0]; policePatrol.netZ = s.p[1]; policePatrol.netAngle = s.p[2]; policePatrol.netTargetIdx = s.p[3];
       policePatrol.targetMarginal = s.p[3] >= 0 ? marginais[s.p[3]] || null : null;
@@ -1516,8 +1527,8 @@ try {
     });
     if (s.t) s.t.forEach((a, i) => {
       const c = traffic[i]; if (!c) return;
-      c.netX = a[0]; c.netZ = a[1];
-      if (snapNow || Math.abs(c.netX - c.x) > 35 || Math.abs(c.netZ - c.z) > 35) { c.x = c.netX; c.z = c.netZ; }
+      c.netX = a[2] ?? a[0]; c.netZ = a[3] ?? a[1];
+      if (snapNow || Math.abs(c.netX - c.x) > 35 || Math.abs(c.netZ - c.z) > 35) { c.x = c.netX; c.z = c.netZ; c.drawX = c.netX; c.drawZ = c.netZ; }
     });
     if (s.b) s.b.forEach(a => {
       const b = bots[a[0]]; if (!b) return;
@@ -1844,7 +1855,7 @@ try {
   }, 4000);
 
   setInterval(() => {
-    if (hasJoined && isCloudMode && presenceChannel && realtimeConnected && isWorldHost && remotePlayers.size > 0) {
+    if (hasJoined && isCloudMode && presenceChannel && realtimeConnected && isWorldHost && (remotePlayers.size > 0 || liveOnlineList.length > 1)) {
       sendRealtimeEvent('world', buildWorldSnapshot());
     }
   }, 150);
@@ -1862,6 +1873,7 @@ try {
   window.selectChatOption = idx => {
     if (!activeChatBot) return; const opt = currentOptions[idx]; if (!opt) return;
     chatHistory.push({ from: 'player', text: opt.label });
+    myPrivateBubbleText = `💬 "${opt.label}"`; myPrivateBubbleUntil = Date.now() + 5500;
     const nn = activeChatBot.dialogue[opt.next];
     if (nn) {
       if (nn.ride) { const r = nn.ride; if (player.money < r.cost) { chatHistory.push({ from: 'npc', text: `Não tens ${r.cost}kz! Vai trabalhar no Arreiou, Epic Sana ou na Praça para juntar.` }); currentOptions = [{ label: 'Voltar', next: 'start' }]; renderChatBubble(); return; } player.money -= r.cost; player.x = r.x; player.z = r.z; player.y = 0; player.vy = 0; player.mesh.position.set(player.x, player.y, player.z); window.closeChat(); savePlayerProgress(); showToast(`🚐 Viagem de Candongueiro concluída! Chegaste a ${r.zone}!`); return; }
@@ -1891,7 +1903,14 @@ try {
     if (/(arreiou|p[aã]o|loja|comprar|barato|supermercado)/.test(m)) return 'O Supermercado Arreiou tá aberto! Entra pelas portas de vidro para comprar pão quente e sumo!';
     return ['Haha, tens razão! Este bairro de casas baixas com o Epic Sana ao centro está lindo!', 'Já foste dançar no Salão de Festa do Epic Sana?', 'Boa conversa! Se precisares de algo, estou por aqui.', 'NeoCity, Calemba 2 e Kilamba nunca param!'][Math.floor(Math.random() * 4)];
   }
-  window.sendCustomChat = () => { const inp = document.getElementById('chat-input'); if (!inp || !activeChatBot) return; const t = inp.value.trim(); if (!t) return; chatHistory.push({ from: 'player', text: t }); chatHistory.push({ from: 'npc', text: getSmartReply(activeChatBot, t) }); renderChatBubble(true); };
+  window.sendCustomChat = () => {
+    const inp = document.getElementById('chat-input'); if (!inp || !activeChatBot) return;
+    const t = inp.value.trim(); if (!t) return;
+    myPrivateBubbleText = `💬 "${t}"`; myPrivateBubbleUntil = Date.now() + 5500;
+    chatHistory.push({ from: 'player', text: t });
+    chatHistory.push({ from: 'npc', text: getSmartReply(activeChatBot, t) });
+    renderChatBubble(true);
+  };
   function renderPromptBubble(target, isPlayer = false) {
     const sk = `prompt:${isPlayer ? 'P:' + target.sessionId : 'B:' + target.name}`;
     if (lastBubbleState === sk) return;
@@ -2066,7 +2085,7 @@ try {
     frameCount++;
     const nowPerf = performance.now(), dtSec = Math.min(0.1, Math.max(0.001, (nowPerf - lastFrameTime) / 1000)), step60 = Math.min(2.5, dtSec * 60);
     lastFrameTime = nowPerf;
-    const now = Date.now(), hostActive = isWorldHost || !isCloudMode || !realtimeConnected, lerpF = Math.min(1, 0.22 * step60);
+    const now = Date.now(), hostActive = !isCloudMode || !realtimeConnected || isWorldHost || !hasJoined || (now - lastWorldRecvAt > 1500), lerpF = Math.min(1, 0.22 * step60);
 
     const hasSpeedBuff = now < speedBuffUntil, hasJumpBuff = now < jumpBuffUntil;
     const nextBuff = (hasSpeedBuff && hasJumpBuff) ? '⚡ Turbo + Salto' : (hasSpeedBuff ? '🥖 +Velocidade' : (hasJumpBuff ? '🥤 +Super Salto' : ''));
@@ -2191,21 +2210,37 @@ try {
 
     const cullDist = ultraMode ? 450 : (isMobilePhone ? 185 : 250);
 
-    traffic.forEach(c => {
+    traffic.forEach((c, ci) => {
       if (hostActive) {
-        const lx = c.x + c.sinA * 3.8, lz = c.z + c.cosA * 3.8;
-        let blocked = !player.currentCar && Math.hypot(player.x - lx, player.z - lz) < 2.2;
-        if (!blocked) remotePlayers.forEach(rp => { if (!rp.inCar && Math.hypot(rp.x - lx, rp.z - lz) < 2.2) blocked = true; });
-        if (!blocked) for (let j = 0; j < drivableCars.length; j++) if (Math.hypot(drivableCars[j].x - lx, drivableCars[j].z - lz) < 3.0) { blocked = true; break; }
-        if (!blocked) for (let j = 0; j < calembaMotos.length; j++) if (Math.hypot((calembaMotos[j].drawX ?? calembaMotos[j].x) - lx, (calembaMotos[j].drawZ ?? calembaMotos[j].z) - lz) < 2.6) { blocked = true; break; }
+        const curX = c.x + c.cosA * (c.dodge || 0), curZ = c.z - c.sinA * (c.dodge || 0);
+        const isAhead = (ex, ez, maxF = 6.8, maxL = 1.75) => {
+          const rx = ex - curX, rz = ez - curZ, fwdD = rx * c.sinA + rz * c.cosA;
+          return fwdD > 0.8 && fwdD < maxF && Math.abs(rx * c.cosA - rz * c.sinA) < maxL;
+        };
+        let blocked = hasJoined && !player.currentCar && isAhead(player.x, player.z, 6.0, 1.65);
+        if (!blocked) remotePlayers.forEach(rp => { if (!rp.inCar && isAhead(rp.x, rp.z, 6.0, 1.65)) blocked = true; });
+        if (!blocked) for (let j = 0; j < drivableCars.length; j++) if (isAhead(drivableCars[j].x, drivableCars[j].z, 6.8, 1.85)) { blocked = true; break; }
+        if (!blocked) for (let j = 0; j < calembaMotos.length; j++) if (isAhead(calembaMotos[j].drawX ?? calembaMotos[j].x, calembaMotos[j].drawZ ?? calembaMotos[j].z, 6.4, 1.65)) { blocked = true; break; }
+        if (!blocked) for (let j = 0; j < traffic.length; j++) { if (j === ci) continue; if (isAhead(traffic[j].drawX ?? traffic[j].x, traffic[j].drawZ ?? traffic[j].z, 7.2, 1.80)) { blocked = true; break; } }
+        if (!blocked && isAhead(policePatrol.x, policePatrol.z, 7.2, 1.85)) blocked = true;
+
+        let targetDodge = 0;
+        if (blocked) {
+          if (!c.blockedAt) c.blockedAt = now;
+          if (now - c.blockedAt > 1200) { targetDodge = (ci % 2 === 0 ? 2.1 : -2.1); blocked = false; }
+        } else { c.blockedAt = 0; }
+        c.dodge += (targetDodge - (c.dodge || 0)) * Math.min(1, 0.12 * step60);
+
         if (!blocked) { c.x += c.vx * step60; c.z += c.vz * step60; if (c.z > 280) c.z = -280; if (c.z < -280) c.z = 280; if (c.x > 410) c.x = -410; if (c.x < -410) c.x = 410; }
+        c.drawX = c.x + c.cosA * c.dodge; c.drawZ = c.z - c.sinA * c.dodge;
       } else {
         if (Math.abs(c.netX - c.x) > 35 || Math.abs(c.netZ - c.z) > 35) { c.x = c.netX; c.z = c.netZ; }
         else { c.x += (c.netX - c.x) * lerpF; c.z += (c.netZ - c.z) * lerpF; }
+        c.drawX = c.x; c.drawZ = c.z;
       }
-      const vis = Math.abs(c.x - player.x) < cullDist && Math.abs(c.z - player.z) < cullDist;
+      const vis = Math.abs((c.drawX ?? c.x) - player.x) < cullDist && Math.abs((c.drawZ ?? c.z) - player.z) < cullDist;
       if (c.mesh.visible !== vis) c.mesh.visible = vis;
-      if (vis) c.mesh.position.set(c.x, 0, c.z);
+      if (vis) c.mesh.position.set(c.drawX ?? c.x, 0, c.drawZ ?? c.z);
     });
 
     {
@@ -2220,8 +2255,8 @@ try {
         }
         const isPolFrontBlocked = (nx, nz, sinA, cosA) => {
           const fx = nx + sinA * 3.4, fz = nz + cosA * 3.4;
-          for (let j = 0; j < drivableCars.length; j++) if (Math.hypot(drivableCars[j].x - fx, drivableCars[j].z - fz) < 2.9) return true;
-          for (let j = 0; j < calembaMotos.length; j++) if (Math.hypot((calembaMotos[j].drawX ?? calembaMotos[j].x) - fx, (calembaMotos[j].drawZ ?? calembaMotos[j].z) - fz) < 2.6) return true;
+          for (let j = 0; j < drivableCars.length; j++) if (Math.hypot(drivableCars[j].x - fx, drivableCars[j].z - fz) < 2.4) return true;
+          for (let j = 0; j < calembaMotos.length; j++) if (Math.hypot((calembaMotos[j].drawX ?? calembaMotos[j].x) - fx, (calembaMotos[j].drawZ ?? calembaMotos[j].z) - fz) < 2.2) return true;
           return false;
         };
         if (policePatrol.targetMarginal) {
@@ -2272,6 +2307,13 @@ try {
           if (sameDir && fwdO > -2.2 && fwdO < 9.5 && Math.abs(latO) < 1.85) { targetDodge = Math.abs(latO) > 0.7 ? (latO > 0 ? -1.95 : 1.95) : (mi > j ? 1.95 : -1.95); break; }
           else if (!sameDir && fwdO > 0.2 && fwdO < 8.0 && Math.abs(latO) < 1.95) { targetDodge = 1.9; break; }
         }
+        if (targetDodge === 0) {
+          for (let j = 0; j < traffic.length; j++) {
+            const o = traffic[j], ox = (o.drawX ?? o.x) - m.x, oz = (o.drawZ ?? o.z) - m.z;
+            const fwdO = ox * m.sinA + oz * m.cosA, latO = ox * m.cosA - oz * m.sinA;
+            if (fwdO > -1.5 && fwdO < 10.5 && Math.abs(latO) < 2.15) { targetDodge = latO >= 0 ? -2.25 : 2.25; break; }
+          }
+        }
         m.dodge += (targetDodge - m.dodge) * Math.min(1, 0.14 * step60);
         const curX = m.x + m.cosA * m.dodge, curZ = m.z - m.sinA * m.dodge;
         m.drawX = curX; m.drawZ = curZ;
@@ -2282,7 +2324,7 @@ try {
           for (let j = 0; j < bots.length; j++) if (isInFront(bots[j].x, bots[j].z)) { hitOther = true; break; }
           if (!hitOther) for (let j = 0; j < marginais.length; j++) if (marginais[j].arrestState === 'free' && isInFront(marginais[j].x, marginais[j].z)) { hitOther = true; break; }
           if (!hitOther) for (let j = 0; j < drivableCars.length; j++) if (isInFront(drivableCars[j].x, drivableCars[j].z, 7.2, 2.05)) { hitOther = true; break; }
-          if (!hitOther) for (let j = 0; j < traffic.length; j++) if (isInFront(traffic[j].x, traffic[j].z, 7.2, 2.05)) { hitOther = true; break; }
+          if (!hitOther) for (let j = 0; j < traffic.length; j++) if (isInFront(traffic[j].drawX ?? traffic[j].x, traffic[j].drawZ ?? traffic[j].z, 6.8, 1.85)) { hitOther = true; break; }
           if (!hitOther && isInFront(policePatrol.x, policePatrol.z, 7.4, 2.05)) hitOther = true;
         }
         m.blocked = hitPlayer || hitOther;
@@ -2519,6 +2561,8 @@ try {
     camera.position.lerp(camTargetVec, 1 - Math.pow(1 - 0.14, step60)); camera.lookAt(player.x, player.y + 1.8, player.z);
     renderer.render(scene, camera);
 
+    const vvH = window.visualViewport ? window.visualViewport.height : winH;
+
     nearbyBot = null;
     let bestBotDist = 5.8;
     if (hasJoined && !player.currentCar) {
@@ -2540,17 +2584,35 @@ try {
 
     if (activeChatBot && (!hasJoined || player.currentCar || Math.hypot(player.x - activeChatBot.x, player.z - activeChatBot.z) > 7.5)) window.closeChat();
 
-    if (activeP2PPeerId && frameCount % 25 === 0) {
-      const rp = remotePlayers.get(activeP2PPeerId), subEl = document.getElementById('p2p-peer-status');
-      if (subEl) {
-        if (!rp) subEl.innerText = '🔴 Jogador desconectado';
-        else { const d = Math.round(Math.hypot(player.x - rp.x, player.z - rp.z)); subEl.innerText = d <= 10 ? `🟢 Perto de ti (${d}m)` : `🟡 A ${d}m de distância`; }
+    if (activeP2PPeerId) {
+      const peer = remotePlayers.get(activeP2PPeerId);
+      if (frameCount % 25 === 0) {
+        const subEl = document.getElementById('p2p-peer-status');
+        if (subEl) {
+          if (!peer) subEl.innerText = '🔴 Jogador desconectado';
+          else { const d = Math.round(Math.hypot(player.x - peer.x, player.z - peer.z)); subEl.innerText = d <= 10 ? `🟢 Perto de ti (${d}m)` : `🟡 A ${d}m de distância`; }
+        }
+      }
+      if (p2pBoxEl.style.display === 'flex') {
+        const boxW = p2pBoxEl.offsetWidth || 300, boxH = p2pBoxEl.offsetHeight || 260;
+        let sx = Math.round(winW / 2), sy = Math.min(vvH - 14, boxH + 74);
+        if (peer) {
+          projVec.set(peer.x, peer.y + (peer.inCar ? 3.1 : 3.2), peer.z); projVec.project(camera);
+          if (projVec.z <= 1) {
+            sx = Math.round((projVec.x * 0.5 + 0.5) * winW);
+            sy = Math.round((-projVec.y * 0.5 + 0.5) * winH);
+          }
+        }
+        sx = Math.max(Math.round(boxW / 2) + 8, Math.min(winW - Math.round(boxW / 2) - 8, sx));
+        sy = Math.max(boxH + 58, Math.min(vvH - 12, sy));
+        if (p2pBoxEl._lx !== sx || p2pBoxEl._ly !== sy) { p2pBoxEl.style.left = sx + 'px'; p2pBoxEl.style.top = sy + 'px'; p2pBoxEl._lx = sx; p2pBoxEl._ly = sy; }
       }
     }
 
     remotePlayers.forEach(rp => {
       const distR = Math.hypot(player.x - rp.x, player.z - rp.z);
-      if (!hasJoined || distR > 160) {
+      const isP2POpenHere = activeP2PPeerId === rp.sessionId && p2pBoxEl.style.display === 'flex';
+      if (!hasJoined || distR > 160 || isP2POpenHere) {
         hideTag(rp.tagEl);
         if (rp.publicBubbleEl) hideTag(rp.publicBubbleEl);
       } else {
@@ -2558,8 +2620,14 @@ try {
         const distTxt = distR > 35 ? ` (${Math.round(distR)}m)` : '';
         placeTag(rp.tagEl, rp.x, rp.y + 3.35, rp.z, hasMsg ? `${prefix}: "${rp.commentText}"` : `${prefix}${distTxt}`);
         if (rp.publicBubbleEl) {
-          if (rp.publicBubbleText && now < rp.publicBubbleUntil && distR <= 130) {
+          const showPub = rp.publicBubbleText && now < rp.publicBubbleUntil && distR <= 130;
+          const showPriv = rp.privateBubbleText && now < rp.privateBubbleUntil && distR <= 130;
+          if (showPub && (!showPriv || rp.publicBubbleUntil >= rp.privateBubbleUntil)) {
+            rp.publicBubbleEl.className = 'public-chat-shout';
             placeTag(rp.publicBubbleEl, rp.x, rp.y + 4.35, rp.z, rp.publicBubbleText);
+          } else if (showPriv) {
+            rp.publicBubbleEl.className = 'public-chat-shout private-chat-shout';
+            placeTag(rp.publicBubbleEl, rp.x, rp.y + 4.35, rp.z, rp.privateBubbleText);
           } else hideTag(rp.publicBubbleEl);
         }
       }
@@ -2568,8 +2636,17 @@ try {
     if (!hasJoined || !myCommentActive || !myCommentText) hideTag(playerShoutEl);
     else placeTag(playerShoutEl, player.x, player.y + (player.currentCar ? 3.25 : 3.45), player.z);
 
-    if (!hasJoined || !myPublicBubbleText || now >= myPublicBubbleUntil) hideTag(publicSelfShoutEl);
-    else placeTag(publicSelfShoutEl, player.x, player.y + (myCommentActive ? 4.45 : 3.45), player.z, myPublicBubbleText);
+    {
+      const showMyPub = Boolean(hasJoined && myPublicBubbleText && now < myPublicBubbleUntil);
+      const showMyPriv = Boolean(hasJoined && myPrivateBubbleText && now < myPrivateBubbleUntil);
+      if (showMyPub && (!showMyPriv || myPublicBubbleUntil >= myPrivateBubbleUntil)) {
+        publicSelfShoutEl.className = 'public-chat-shout';
+        placeTag(publicSelfShoutEl, player.x, player.y + (myCommentActive ? 4.45 : 3.45), player.z, myPublicBubbleText);
+      } else if (showMyPriv) {
+        publicSelfShoutEl.className = 'public-chat-shout private-chat-shout';
+        placeTag(publicSelfShoutEl, player.x, player.y + (myCommentActive ? 4.45 : 3.45), player.z, myPrivateBubbleText);
+      } else hideTag(publicSelfShoutEl);
+    }
 
     lotadorCallElems.forEach((el, idx) => {
       const b = bots[idx], dL = Math.hypot(player.x - b.x, player.z - b.z);
@@ -2615,8 +2692,9 @@ try {
       projVec.set(activeChatBot.x, tY, activeChatBot.z); projVec.project(camera);
       if (projVec.z > 1) hideTag(bubbleEl);
       else {
+        const boxH = bubbleEl.offsetHeight || 220;
         let sx = Math.round((projVec.x * 0.5 + 0.5) * winW), sy = Math.round((-projVec.y * 0.5 + 0.5) * winH);
-        sx = Math.max(140, Math.min(winW - 140, sx)); sy = Math.max(240, Math.min(winH - 20, sy));
+        sx = Math.max(140, Math.min(winW - 140, sx)); sy = Math.max(boxH + 58, Math.min(vvH - 14, sy));
         if (bubbleEl._vis !== true) { bubbleEl.style.display = 'block'; bubbleEl._vis = true; }
         if (bubbleEl._lx !== sx || bubbleEl._ly !== sy) { bubbleEl.style.left = sx + 'px'; bubbleEl.style.top = sy + 'px'; bubbleEl._lx = sx; bubbleEl._ly = sy; }
       }
