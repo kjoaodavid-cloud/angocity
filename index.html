@@ -4,15 +4,15 @@ html
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NeoCity 3D — Bairro, Epic Sana, Kilamba & Calemba 2 (Beta)</title>
+  <title>NeoCity 3D — Bairro, Epic Sana, Kilamba & Calemba 2</title>
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
     body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #090d16; color: #fff; }
     canvas { display: block; width: 100%; height: 100%; }
     body.mobile-light * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
     #loading-screen { position: fixed; inset: 0; background: #090d16; z-index: 60; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; gap: 10px; }
-    #login-screen { position: fixed; inset: 0; background: rgba(9,13,22,0.86); backdrop-filter: blur(10px); z-index: 50; display: none; justify-content: center; align-items: center; padding: 14px; }
-    .modal-card { width: 100%; max-width: 410px; max-height: 94vh; overflow-y: auto; touch-action: pan-y; background: rgba(15,21,35,0.98); border: 1.5px solid #00d2d3; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+    #login-screen { position: fixed; inset: 0; background: rgba(9,13,22,0.82); backdrop-filter: blur(10px); z-index: 50; display: none; justify-content: center; align-items: center; padding: 16px; }
+    .modal-card { width: 100%; max-width: 375px; max-height: 92vh; overflow-y: auto; touch-action: pan-y; background: rgba(15,21,35,0.97); border: 1.5px solid #00d2d3; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.65); }
     .modal-card h2 { margin: 0; font-size: 20px; color: #00d2d3; text-align: center; }
     .modal-card p { margin: 0; font-size: 12px; color: #c8d6e5; text-align: center; line-height: 1.35; }
     .auth-tabs { display: flex; gap: 6px; background: rgba(255,255,255,0.06); padding: 4px; border-radius: 12px; }
@@ -21,47 +21,27 @@ html
     .text-input { width: 100%; background: rgba(255,255,255,0.09); border: 1.5px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 10px 13px; color: #fff; font-size: 14px; outline: none; user-select: text; -webkit-user-select: text; touch-action: manipulation; }
     .text-input:focus { border-color: #00d2d3; }
     .gender-row { display: flex; gap: 8px; }
-    .gender-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #c8d6e5; font-weight: 700; font-size: 12.5px; cursor: pointer; touch-action: manipulation; }
+    .gender-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #c8d6e5; font-weight: 700; font-size: 13px; cursor: pointer; touch-action: manipulation; }
     .gender-btn.selected { border-color: #00d2d3; background: rgba(0,210,211,0.22); color: #fff; }
-    .avatar-box { display: none; flex-direction: column; gap: 8px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 10px; }
-    .avatar-lbl { font-size: 11px; font-weight: 700; color: #feca57; text-align: center; margin-top: 2px; }
+    .avatar-box { display: none; flex-direction: column; gap: 8px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px; }
+    .avatar-lbl { font-size: 11px; font-weight: 700; color: #feca57; text-align: center; }
     .swatch-row { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; }
-    .swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); cursor: pointer; touch-action: manipulation; }
+    .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); cursor: pointer; touch-action: manipulation; }
     .swatch.selected { border-color: #fff; transform: scale(1.18); box-shadow: 0 0 10px rgba(0,210,211,0.8); }
-    .chip-row { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; }
-    .chip-btn { padding: 5px 9px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #c8d6e5; font-size: 11px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
-    .chip-btn.selected { border-color: #00d2d3; background: rgba(0,210,211,0.24); color: #fff; }
-    #avatar-preview-wrap { position: relative; width: 100%; height: 210px; border-radius: 14px; overflow: hidden; background: radial-gradient(circle at 50% 35%, #1d2d44, #090d16); border: 1.5px solid rgba(0,210,211,0.45); }
-    #avatar-preview-canvas { width: 100% !important; height: 100% !important; display: block; cursor: grab; touch-action: pan-y; }
-    .preview-toolbar { position: absolute; bottom: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; gap: 6px; }
-    .preview-mini-btn { pointer-events: auto; background: rgba(9,13,22,0.82); border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
-    .preview-hint { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); background: rgba(9,13,22,0.72); color: #c8d6e5; font-size: 10px; padding: 2px 8px; border-radius: 10px; pointer-events: none; white-space: nowrap; }
     .primary-btn { width: 100%; background: linear-gradient(135deg,#00d2d3,#1dd1a1); color: #090d16; border: none; border-radius: 12px; padding: 12px; font-weight: 800; font-size: 15px; cursor: pointer; touch-action: manipulation; }
     #login-error { color: #ff6b6b; font-size: 12px; text-align: center; font-weight: 700; display: none; }
-    .beta-footer { text-align: center; font-size: 10.5px; color: rgba(200,214,229,0.55); margin-top: 2px; cursor: default; }
-
-    /* Perfil Exclusivo do Jogador (Sem ferramentas de Admin) */
-    #profile-modal { position: fixed; inset: 0; background: rgba(9,13,22,0.86); backdrop-filter: blur(10px); z-index: 52; display: none; justify-content: center; align-items: center; padding: 14px; }
-    .id-badge-card { background: rgba(0,210,211,0.12); border: 1px solid rgba(0,210,211,0.45); border-radius: 12px; padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
-    .id-code { font-family: monospace; font-size: 13.5px; font-weight: 900; color: #feca57; background: rgba(0,0,0,0.35); padding: 3px 8px; border-radius: 7px; user-select: text; -webkit-user-select: text; }
-
-    /* Ambiente Exclusivo do Administrador (Portal Separado) */
-    #admin-portal { position: fixed; inset: 0; background: radial-gradient(circle at top, #1b2234, #070a12); z-index: 70; display: none; justify-content: center; align-items: center; padding: 14px; }
-    .admin-card { width: 100%; max-width: 720px; max-height: 94vh; overflow-y: auto; touch-action: pan-y; background: rgba(13,18,30,0.98); border: 2px solid #feca57; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 24px 60px rgba(0,0,0,0.8); }
-    .admin-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid rgba(254,202,87,0.22); padding-bottom: 10px; }
-    .admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .stat-box { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 6px; text-align: center; }
+    #admin-modal { position: fixed; inset: 0; background: rgba(9,13,22,0.85); backdrop-filter: blur(10px); z-index: 55; display: none; justify-content: center; align-items: center; padding: 14px; }
+    .admin-card { width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; touch-action: pan-y; background: rgba(15,21,35,0.98); border: 1.5px solid #feca57; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.7); }
+    .admin-top { display: flex; justify-content: space-between; align-items: center; }
+    .admin-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .stat-box { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 8px; text-align: center; }
     .stat-num { font-size: 20px; font-weight: 800; color: #1dd1a1; }
     .stat-lbl { font-size: 10.5px; color: #a4b0be; }
-    .admin-tabs { display: flex; gap: 6px; flex-wrap: wrap; background: rgba(255,255,255,0.05); padding: 5px; border-radius: 12px; }
-    .admin-tab-btn { flex: 1; min-width: 110px; padding: 8px 6px; border: none; border-radius: 9px; background: transparent; color: #a4b0be; font-weight: 700; font-size: 12px; cursor: pointer; touch-action: manipulation; }
-    .admin-tab-btn.active { background: #feca57; color: #090d16; }
-    .admin-section-title { font-size: 12px; font-weight: 700; color: #feca57; margin-top: 2px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .admin-list { max-height: 290px; overflow-y: auto; background: rgba(0,0,0,0.32); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; touch-action: pan-y; }
-    .admin-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 9px; background: rgba(255,255,255,0.05); border-radius: 8px; gap: 6px; flex-wrap: wrap; }
-    .adm-mini-btn { border: none; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 800; cursor: pointer; touch-action: manipulation; }
-    .badge-mode { font-size: 11px; padding: 5px 10px; border-radius: 20px; text-align: center; font-weight: 700; }
-
+    .admin-section-title { font-size: 12px; font-weight: 700; color: #feca57; margin-top: 2px; display: flex; justify-content: space-between; align-items: center; }
+    .admin-list { max-height: 135px; overflow-y: auto; background: rgba(0,0,0,0.28); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; touch-action: pan-y; }
+    .admin-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: rgba(255,255,255,0.05); border-radius: 8px; gap: 6px; flex-wrap: wrap; }
+    .adm-mini-btn { border: none; border-radius: 6px; padding: 3px 7px; font-size: 11px; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+    .badge-mode { font-size: 11px; padding: 4px 10px; border-radius: 20px; text-align: center; font-weight: 700; }
     #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 10; gap: 8px; flex-wrap: wrap; }
     .pill { background: rgba(12,16,26,0.84); backdrop-filter: blur(12px); padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14); display: flex; gap: 10px; font-size: 13px; align-items: center; pointer-events: auto; }
     .money { color: #1dd1a1; font-weight: 800; font-size: 14px; }
@@ -71,7 +51,6 @@ html
     .gp-badge { color: #1dd1a1; font-weight: 800; font-size: 12px; display: none; }
     .icon-btn { background: rgba(255,255,255,0.14); border: none; color: #fff; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; touch-action: manipulation; }
     .icon-btn.ultra-on { background: linear-gradient(135deg,#feca57,#ff9f43); color: #090d16; font-weight: 900; box-shadow: 0 0 12px rgba(254,202,87,0.7); }
-    #adm-return-btn { display: none; background: linear-gradient(135deg,#feca57,#ff9f43); color: #090d16; font-weight: 900; }
     #pc-controls { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(12,16,26,0.78); backdrop-filter: blur(12px); padding: 8px 16px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.1); font-size: 12px; color: #c8d6e5; display: flex; gap: 12px; z-index: 10; pointer-events: none; white-space: nowrap; }
     .k { background: rgba(255,255,255,0.18); padding: 2px 6px; border-radius: 5px; color: #fff; font-weight: 700; }
     #mobile-ui { position: fixed; inset: 0; pointer-events: none; z-index: 12; display: none; }
@@ -85,7 +64,7 @@ html
     #build-panel button { border: none; padding: 10px; border-radius: 10px; color: #fff; font-weight: 700; cursor: pointer; text-align: left; font-size: 13px; touch-action: manipulation; }
     #shop-panel { position: fixed; top: 68px; right: 14px; background: rgba(15,20,30,0.95); padding: 14px; border-radius: 16px; border: 1.5px solid #f5b915; display: none; flex-direction: column; gap: 8px; width: 235px; z-index: 16; }
     #shop-panel button { border: none; padding: 9px 10px; border-radius: 10px; color: #fff; font-weight: 700; cursor: pointer; text-align: left; font-size: 12.5px; touch-action: manipulation; display: flex; justify-content: space-between; align-items: center; }
-    #toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg,#00d2d3,#1dd1a1); color: #090d16; padding: 8px 18px; border-radius: 20px; font-weight: 800; font-size: 13px; display: none; z-index: 80; white-space: nowrap; }
+    #toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg,#00d2d3,#1dd1a1); color: #090d16; padding: 8px 18px; border-radius: 20px; font-weight: 800; font-size: 13px; display: none; z-index: 25; white-space: nowrap; }
     #lotador-calls { position: fixed; inset: 0; pointer-events: none; z-index: 14; overflow: hidden; }
     .lotador-shout { position: absolute; transform: translate(-50%,-100%); background: rgba(245,185,21,0.97); color: #090d16; border: 2.5px solid #fff; border-radius: 18px; padding: 8px 15px; font-size: 16px; font-weight: 900; width: max-content; max-width: min(320px, 84vw); white-space: normal; text-align: center; line-height: 1.25; box-shadow: 0 6px 18px rgba(0,0,0,0.55); pointer-events: auto; cursor: pointer; touch-action: manipulation; }
     .zunga-shout { position: absolute; transform: translate(-50%,-100%); background: rgba(16,172,132,0.96); color: #fff; border: 2.5px solid #feca57; border-radius: 18px; padding: 8px 14px; font-size: 15.5px; font-weight: 900; width: max-content; max-width: min(320px, 84vw); white-space: normal; text-align: center; line-height: 1.25; box-shadow: 0 6px 18px rgba(0,0,0,0.55); text-shadow: 0 1px 3px rgba(0,0,0,0.65); pointer-events: none; }
@@ -104,7 +83,7 @@ html
     .npc-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 6px; }
     .npc-name { font-weight: 800; font-size: 13px; color: #00d2d3; }
     .npc-role { font-size: 11px; color: #a4b0be; }
-    .npc-close { background: rgba(255,255,255,0.12); border: none; color: #fff; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; font-size: 12px; font-weight: bold; touch-action: manipulation; }
+    .npc-close { background: rgba(255,255,255,0.12); border: none; color: #fff; width: 22px; height: 22px; border-radius: 50%; cursor: pointer; font-size: 12px; font-weight: bold; touch-action: manipulation; }
     .npc-messages { max-height: 115px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.35; touch-action: pan-y; }
     .msg-npc { background: rgba(255,255,255,0.09); padding: 7px 10px; border-radius: 10px 10px 10px 2px; color: #f1f2f6; align-self: flex-start; }
     .msg-player { background: rgba(0,210,211,0.22); border: 1px solid rgba(0,210,211,0.4); padding: 6px 10px; border-radius: 10px 10px 2px 10px; color: #dff9fb; align-self: flex-end; }
@@ -113,182 +92,58 @@ html
     .npc-input-row { display: flex; gap: 6px; margin-top: 2px; }
     #chat-input { flex: 1; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 6px 8px; color: #fff; font-size: 12px; outline: none; user-select: text; -webkit-user-select: text; touch-action: manipulation; }
     .npc-send-btn { background: #00d2d3; color: #090d16; border: none; border-radius: 8px; padding: 0 10px; font-weight: 800; font-size: 12px; cursor: pointer; touch-action: manipulation; }
-    @media (max-width: 768px) {
-      #pc-controls { display: none; }
-      .pill { padding: 6px 9px; font-size: 11px; gap: 7px; }
-      .money { font-size: 12px; }
-      #shop-panel, #build-panel { top: 98px; }
-      #toast { top: 94px; }
-      #player-say-box { bottom: 155px; }
-      .admin-stats { grid-template-columns: 1fr 1fr; }
-      .lotador-shout, .zunga-shout, .marginal-shout, .police-shout, .moto-shout, .player-shout { font-size: 14.5px; padding: 7px 13px; }
-    }
+    @media (max-width: 768px) { #pc-controls { display: none; } .pill { padding: 6px 9px; font-size: 11px; gap: 7px; } .money { font-size: 12px; } #shop-panel, #build-panel { top: 98px; } #toast { top: 94px; } #player-say-box { bottom: 155px; } .lotador-shout, .zunga-shout, .marginal-shout, .police-shout, .moto-shout, .player-shout { font-size: 14.5px; padding: 7px 13px; } }
   </style>
 </head>
 <body>
   <div id="loading-screen"><div style="font-size:32px;">🏨🎉</div><div style="font-weight:800; color:#00d2d3;">A carregar NeoCity 3D, Epic Sana, Kilamba & Calemba 2...</div><div style="font-size:12px; color:#a4b0be;">A preparar o bairro, Epic Sana Hospedaria & Salão de Festa</div></div>
-
-  <!-- Ambiente de Entrada do Usuário -->
   <div id="login-screen">
     <div class="modal-card">
-      <div style="font-size:30px; text-align:center;">🏙️🚐</div>
-      <h2>NeoCity — Luanda 3D</h2>
+      <div style="font-size:32px; text-align:center;">🏙️🚐</div><h2>NeoCity — Luanda 3D</h2>
       <div class="auth-tabs">
         <button type="button" id="tab-login" class="auth-tab active" onclick="setAuthMode('login')">🔑 Já tenho conta</button>
         <button type="button" id="tab-register" class="auth-tab" onclick="setAuthMode('register')">📝 Criar conta</button>
       </div>
-      <p id="auth-desc">Entra com o teu nome de utilizador e PIN para manter os teus dados, kz e avatar.</p>
-      <input id="login-name-input" class="text-input" type="text" maxlength="20" placeholder="Nome de utilizador (ex: Mateus)" autocomplete="off" />
-      <input id="login-pin-input" class="text-input" type="password" maxlength="20" placeholder="Teu PIN / Senha (mín. 4 caracteres)" autocomplete="off" />
-      <input id="login-pin2-input" class="text-input" type="password" maxlength="20" placeholder="Confirma o teu PIN / Senha" autocomplete="off" style="display:none;" />
-
+      <p id="auth-desc">Entra com o teu nome e PIN para continuar com os teus kz e avatar.</p>
+      <input id="login-name-input" class="text-input" type="text" maxlength="20" placeholder="Teu nome (ex: Mateus)" autocomplete="off" />
+      <input id="login-pin-input" class="text-input" type="password" maxlength="12" placeholder="Teu PIN / Senha (ex: 1234)" autocomplete="off" />
       <div id="avatar-creator" class="avatar-box">
-        <div id="login-avatar-slot"></div>
-        <div id="avatar-controls-slot"></div>
+        <div class="avatar-lbl">🧑 Faz o teu Avatar</div>
+        <div class="gender-row"><button type="button" id="btn-gender-male" class="gender-btn selected" onclick="selectGender('male')">👨 Homem</button><button type="button" id="btn-gender-female" class="gender-btn" onclick="selectGender('female')">👩 Mulher</button></div>
+        <div class="avatar-lbl">Tom de Pele</div><div class="swatch-row" id="skin-swatches"></div>
+        <div class="avatar-lbl">Cor da Roupa</div><div class="swatch-row" id="shirt-swatches"></div>
       </div>
-
-      <div id="login-error"></div>
-      <button id="login-submit-btn" class="primary-btn" onclick="submitLogin()">🚀 Entrar na Cidade</button>
-      <div class="beta-footer" id="beta-version-tap">NeoCity Beta v1.0 • Conta protegida por ID Único & PIN</div>
+      <div id="login-error"></div><button id="login-submit-btn" class="primary-btn" onclick="submitLogin()">🚀 Entrar na Cidade</button>
     </div>
   </div>
-
-  <!-- Elementos Partilhados do Visualizador & Customizador 3D do Avatar -->
-  <div style="display:none;">
-    <div id="avatar-preview-wrap">
-      <canvas id="avatar-preview-canvas"></canvas>
-      <div class="preview-hint">👆 Arrasta para rodar 360°</div>
-      <div class="preview-toolbar">
-        <button type="button" class="preview-mini-btn" onclick="togglePreviewSpin()">🔄 Rodar</button>
-        <button type="button" class="preview-mini-btn" id="btn-preview-zoom" onclick="togglePreviewZoom()">🔍 Rosto / Corpo</button>
-      </div>
-    </div>
-    <div id="avatar-controls-wrap" style="display:flex; flex-direction:column; gap:7px;">
-      <div class="avatar-lbl">🧑 Género & Pele</div>
-      <div class="gender-row">
-        <button type="button" id="btn-gender-male" class="gender-btn selected" onclick="selectGender('male')">👨 Homem</button>
-        <button type="button" id="btn-gender-female" class="gender-btn" onclick="selectGender('female')">👩 Mulher</button>
-      </div>
-      <div class="swatch-row" id="skin-swatches"></div>
-
-      <div class="avatar-lbl">💇 Cabelo & Tranças</div>
-      <div class="chip-row" id="hair-chips"></div>
-      <div class="swatch-row" id="hair-swatches"></div>
-
-      <div class="avatar-lbl">👕 Roupas (Estilo, Camisola & Calças)</div>
-      <div class="chip-row" id="outfit-chips"></div>
-      <div class="swatch-row" id="shirt-swatches"></div>
-      <div class="swatch-row" id="pants-swatches"></div>
-
-      <div class="avatar-lbl">🕶️ Óculos</div>
-      <div class="chip-row" id="glasses-chips"></div>
-
-      <div class="avatar-lbl">⌚ Relógio</div>
-      <div class="chip-row" id="watch-chips"></div>
-
-      <div class="avatar-lbl">👟 Ténis & Cor</div>
-      <div class="chip-row" id="shoe-chips"></div>
-      <div class="swatch-row" id="shoe-swatches"></div>
-    </div>
-  </div>
-
-  <!-- Ambiente do Usuário: Meu Perfil (Sem controlos administrativos) -->
-  <div id="profile-modal">
-    <div class="modal-card">
-      <div class="admin-top" style="border-bottom-color:rgba(0,210,211,0.25);">
-        <strong style="color:#00d2d3; font-size:16px;">🪪 A Minha Conta & Avatar</strong>
-        <button class="npc-close" onclick="closeProfileModal()">✕</button>
-      </div>
-      <div class="id-badge-card">
-        <div>
-          <div style="font-weight:800; font-size:14px;" id="prof-name">-</div>
-          <div style="color:#a4b0be; font-size:11px;" id="prof-stats">Saldo: 0kz • Online: 1</div>
-        </div>
-        <div style="text-align:right;">
-          <div style="font-size:10px; color:#a4b0be;">O TEU ID ÚNICO</div>
-          <span class="id-code" id="prof-id">NC-0000</span>
-        </div>
-      </div>
-      <div id="profile-avatar-slot"></div>
-      <div id="profile-controls-slot"></div>
-      <div style="display:flex; gap:8px;">
-        <button class="primary-btn" style="flex:2;" onclick="saveAvatarFromProfile()">💾 Guardar Avatar</button>
-        <button class="primary-btn" style="flex:1; background:#ff6b6b; color:#fff;" onclick="logoutPlayer()">🚪 Sair</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Ambiente Exclusivo e Separado do Administrador -->
-  <div id="admin-portal">
+  <div id="admin-modal">
     <div class="admin-card">
-      <div class="admin-top">
-        <div>
-          <strong style="color:#feca57; font-size:17px;">🛡️ NeoCity — Ambiente Exclusivo do Admin</strong>
-          <div style="font-size:11px; color:#a4b0be;">Gestão de acessos, segurança beta e monitorização em tempo real</div>
-        </div>
-        <button class="npc-close" onclick="closeAdminPortal()">✕</button>
-      </div>
-      <div id="admin-auth-box" style="display:flex; flex-direction:column; gap:10px; padding:12px 0;">
-        <p style="margin:0; font-size:13px; color:#c8d6e5;">Área restrita. Insere a chave de administrador para aceder aos registos e contas:</p>
-        <input id="admin-pass-input" class="text-input" type="password" placeholder="Chave do Administrador..." />
-        <div id="admin-auth-error" style="color:#ff6b6b; font-size:12px; font-weight:700; display:none;"></div>
-        <button class="primary-btn" style="background:linear-gradient(135deg,#feca57,#ff9f43);" onclick="unlockAdmin()">🔓 Entrar no Painel Admin</button>
-      </div>
+      <div class="admin-top"><strong style="color:#feca57; font-size:16px;">🔐 Painel do Administrador</strong><button class="npc-close" onclick="closeAdminModal()">✕</button></div>
+      <div id="admin-auth-box" style="display:flex; flex-direction:column; gap:10px;"><p style="margin:0; font-size:13px; color:#c8d6e5;">Insere a senha de administrador:</p><input id="admin-pass-input" class="text-input" type="password" placeholder="Senha do Admin..." /><button class="primary-btn" onclick="unlockAdmin()">🔓 Desbloquear Painel</button></div>
       <div id="admin-dashboard" style="display:none; flex-direction:column; gap:10px;">
         <div id="admin-mode-badge" class="badge-mode"></div>
-        <div class="admin-stats">
-          <div class="stat-box"><div class="stat-num" id="adm-online-count">0</div><div class="stat-lbl">🟢 Online Agora</div></div>
-          <div class="stat-box"><div class="stat-num" id="adm-users-count" style="color:#feca57;">0</div><div class="stat-lbl">👤 Contas Registadas</div></div>
-          <div class="stat-box"><div class="stat-num" id="adm-total-count" style="color:#00d2d3;">0</div><div class="stat-lbl">🚪 Total Entradas</div></div>
-          <div class="stat-box"><div class="stat-num" id="adm-economy-count" style="color:#ff9f43;">0</div><div class="stat-lbl">💵 Kz Totais</div></div>
-        </div>
-        <div class="admin-tabs">
-          <button type="button" class="admin-tab-btn active" id="admtab-online" onclick="setAdminTab('online')">🟢 Online Agora</button>
-          <button type="button" class="admin-tab-btn" id="admtab-users" onclick="setAdminTab('users')">👤 Contas & Segurança</button>
-          <button type="button" class="admin-tab-btn" id="admtab-logs" onclick="setAdminTab('logs')">📜 Registos</button>
-          <button type="button" class="admin-tab-btn" id="admtab-sec" onclick="setAdminTab('sec')">🛡️ Segurança Beta</button>
-        </div>
-        <div class="admin-section-title">
-          <input id="adm-search-input" class="text-input" type="text" placeholder="🔍 Pesquisar por nome, ID ou zona..." style="flex:1; padding:7px 11px; font-size:12px;" oninput="updateAdminUI()" />
-          <button class="icon-btn" onclick="refreshAdminNow()" style="padding:7px 10px;">🔄 Atualizar</button>
-          <button class="icon-btn" onclick="enterCityAsAdmin()" style="background:#1dd1a1; color:#090d16; font-weight:800; padding:7px 10px;">🎮 Ver Mapa 3D</button>
-        </div>
-        <div class="admin-list" id="adm-panel-content"></div>
+        <div class="admin-stats"><div class="stat-box"><div class="stat-num" id="adm-online-count">0</div><div class="stat-lbl">🟢 Online Agora</div></div><div class="stat-box"><div class="stat-num" id="adm-users-count" style="color:#feca57;">0</div><div class="stat-lbl">👤 Contas Registadas</div></div><div class="stat-box"><div class="stat-num" id="adm-total-count" style="color:#00d2d3;">0</div><div class="stat-lbl">📊 Total Entradas</div></div></div>
+        <div class="admin-section-title"><span>🟢 Ligados Neste Momento</span><button class="icon-btn" onclick="refreshAdminNow()" style="padding:3px 8px;font-size:11px;">🔄 Atualizar</button></div>
+        <div class="admin-list" id="adm-online-list"></div>
+        <div class="admin-section-title">👤 Contas Registadas (Controlo)</div><div class="admin-list" id="adm-users-list"></div>
+        <div class="admin-section-title">📜 Histórico Permanente</div><div class="admin-list" id="adm-logs-list"></div>
       </div>
     </div>
   </div>
-
-  <!-- HUD do Jogador -->
   <div id="hud">
-    <div class="pill">
-      <span id="time-ui">☀️ 12:00</span>
-      <span class="money">💵 <span id="money-ui">200</span>kz</span>
-      <span class="zone-badge" id="zone-ui">📍 Centro</span>
-      <span class="buff-badge" id="buff-ui">⚡ Energia</span>
-      <span class="gp-badge" id="gp-ui">🎮 Comando</span>
-      <span class="online-badge">👥 <span id="online-ui">1</span></span>
-    </div>
-    <div class="pill">
-      <button class="icon-btn" onclick="openProfileModal()">🪪 Perfil</button>
-      <button class="icon-btn" onclick="openPlayerSayBox()">💬 Comentar</button>
-      <button class="icon-btn" id="perf-btn" onclick="togglePerfMode()">⚡ Ultra: OFF</button>
-      <button class="icon-btn" id="adm-return-btn" onclick="openAdminPortal()">🛡️ Painel Admin</button>
-      <button class="icon-btn" onclick="toggleMobileUI()">📱 Controlos</button>
-    </div>
+    <div class="pill"><span id="time-ui">☀️ 12:00</span><span class="money">💵 <span id="money-ui">200</span>kz</span><span class="zone-badge" id="zone-ui">📍 Centro</span><span class="buff-badge" id="buff-ui">⚡ Energia</span><span class="gp-badge" id="gp-ui">🎮 Comando</span><span class="online-badge">👥 <span id="online-ui">1</span></span></div>
+    <div class="pill"><button class="icon-btn" onclick="openPlayerSayBox()">💬 Comentar</button><button class="icon-btn" id="perf-btn" onclick="togglePerfMode()">⚡ Ultra: OFF</button><button class="icon-btn" onclick="openAdminModal()">🔐 Admin</button><button class="icon-btn" onclick="toggleMobileUI()">📱 Controlos</button></div>
   </div>
-
   <div id="toast"></div><div id="lotador-calls"></div><div id="npc-bubble"></div>
   <div id="player-say-box"><input id="player-say-input" type="text" maxlength="100" placeholder="Escreve o teu comentário..." autocomplete="off" /><button class="npc-send-btn" style="padding:9px 14px;font-size:13px;" onclick="sendPlayerSay()">Mostrar</button><button class="npc-close" onclick="closePlayerSayBox()">✕</button></div>
   <div id="pc-controls"><span><span class="k">WASD</span> Mover</span><span><span class="k">Espaço</span> Saltar</span><span><span class="k">Shift</span> Correr/Nitro</span><span><span class="k">E</span> Conversar</span><span><span class="k">T</span> Comentar</span><span><span class="k">F</span> Carro</span><span>🎮 L3 Mover • R3 Câmara • ✕ Saltar • △ Carro • ◻️ Falar</span></div>
   <div id="mobile-ui"><div id="joystick-zone"><div id="joystick-knob"></div></div><div id="mobile-actions"><div class="m-row"><button class="m-btn" onclick="openPlayerSayBox()">💬</button><button class="m-btn" onclick="toggleCar()">🚗</button><button class="m-btn" id="btn-nitro">⚡</button></div><button class="m-btn" id="btn-jump" style="width:66px; height:66px; font-size:24px;">⬆️</button></div></div>
   <div id="build-panel"><strong style="color:#00d2d3; font-size:13px;">🏗️ Terreno Disponível</strong><button onclick="buildHere('torre')" style="background:#2e86de;">🏡 Vivenda Térrea (120kz)</button><button onclick="buildHere('loja')" style="background:#5f27cd;">🏪 Mini-Mercado Baixo (180kz)</button><button onclick="buildHere('parque')" style="background:#10ac84;">🌳 Parque 3D (80kz)</button></div>
   <div id="shop-panel"><strong style="color:#f5b915; font-size:13.5px;">🛒 Supermercado Arreiou</strong><span style="font-size:11px; color:#c8d6e5;">Tá Barato! Escolhe o que levar:</span><button onclick="buyArreiouItem('pao')" style="background:#d35400;"><span>🥖 Pão Quente (+Veloc.)</span><span>15kz</span></button><button onclick="buyArreiouItem('sumo')" style="background:#10ac84;"><span>🥤 Sumo (+Super Salto)</span><span>25kz</span></button><button onclick="buyArreiouItem('arroz')" style="background:#2e86de;"><span>🍚 Arroz & Feijão</span><span>60kz</span></button><button onclick="buyArreiouItem('cesta')" style="background:#8e44ad;"><span>🛒 Cesta Completa</span><span>100kz</span></button></div>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-const SUPABASE_URL = "https://ejfllnlmtfdyjquffyjg.supabase.co", SUPABASE_KEY = "sb_publishable_vHuyfPxod0_S8yeFAazhTA_81tLf4iA";
-const _ADM_K = [92,94,91,86,90,85,86,5,7,5,1]; // Verificação sem senha em texto claro
+const ADMIN_PASS = "kilamba2026", SUPABASE_URL = "https://ejfllnlmtfdyjquffyjg.supabase.co", SUPABASE_KEY = "sb_publishable_vHuyfPxod0_S8yeFAazhTA_81tLf4iA";
 window.onerror = (m, s, l) => { const el = document.getElementById('loading-screen'); if (el) { el.style.display = 'flex'; el.innerHTML = `<div style="max-width:320px;"><h3>⚠️ Erro ao iniciar</h3><p style="font-size:13px;color:#ff6b6b;">${m} (linha ${l})</p></div>`; } };
 function loadScript(u, ok, fl) { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = fl; document.head.appendChild(s); }
 function boot() { if (typeof THREE !== 'undefined') initGame(); else loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js', initGame, () => loadScript('https://unpkg.com/three@0.128.0/build/three.min.js', initGame, () => { document.getElementById('loading-screen').innerHTML = '<div style="max-width:320px;"><h3>⚠️ Erro ao carregar 3D</h3><p style="font-size:13px;color:#c8d6e5;">Verifica a tua ligação à internet.</p></div>'; })); }
@@ -303,18 +158,12 @@ try {
   window.toggleMobileUI = () => { mobileUI.style.display = mobileUI.style.display === 'block' ? 'none' : 'block'; };
 
   let sb = null, isCloudMode = false, cloudDbOk = true, presenceChannel = null, authMode = 'login';
-  const DEFAULT_AVATAR = { gender: 'male', skin: 0xc66f34, hairStyle: 'fade', hairColor: 0x151517, outfit: 'polo', shirt: 0x00c8ff, pants: 0x1c2a44, glasses: 'none', watch: 'sport', shoeStyle: 'classic', shoeColor: 0xffffff };
-  let myAvatar = { ...DEFAULT_AVATAR };
-  try { const svAv = JSON.parse(localStorage.getItem('neocity_player_avatar_v2') || 'null'); if (svAv) myAvatar = { ...DEFAULT_AVATAR, ...svAv }; } catch {}
-
-  let myName = localStorage.getItem('neocity_player_name') || '';
+  let myName = localStorage.getItem('neocity_player_name') || '', myPin = localStorage.getItem('neocity_player_pin') || '';
+  let myAvatar = { gender: localStorage.getItem('neocity_player_gender') || 'male', skin: parseInt(localStorage.getItem('neocity_player_skin') || '0xc66f34', 10) || 0xc66f34, shirt: parseInt(localStorage.getItem('neocity_player_shirt') || '0x00c8ff', 10) || 0x00c8ff };
   let myUserKey = '', mySessionId = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), myJoinedAt = Date.now();
-  let mySecurityMeta = { pinHash: '', playerId: '', banned: false, createdAt: 0 };
-  let hasJoined = false, adminUnlocked = false, adminIsPlaying = false, adminTab = 'online', exitSent = false, savedBuiltPlots = {}, savedRewardedBots = {};
-  let loginFailCount = 0, loginLockUntil = 0, admFailCount = 0, admLockUntil = 0;
+  let hasJoined = false, adminUnlocked = false, exitSent = false, savedBuiltPlots = {}, savedRewardedBots = {};
   let liveOnlineList = [], liveUsersList = [], liveTotalEntradas = 0, liveLogsList = [];
   const remotePlayers = new Map();
-
   if (SUPABASE_URL && !SUPABASE_URL.includes('COLE_AQUI') && SUPABASE_KEY && !SUPABASE_KEY.includes('COLE_AQUI') && typeof supabase !== 'undefined') { try { sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); isCloudMode = true; } catch { isCloudMode = false; } }
   const sbHeaders = { 'apikey': SUPABASE_KEY, ...(SUPABASE_KEY.startsWith('sb_') ? {} : { 'Authorization': `Bearer ${SUPABASE_KEY}` }), 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
 
@@ -323,91 +172,23 @@ try {
   const getLDB = () => { try { return JSON.parse(localStorage.getItem('neocity_users_db') || '{}'); } catch { return {}; } };
   const setLDB = o => localStorage.setItem('neocity_users_db', JSON.stringify(o));
 
-  async function sha256Hex(str) {
-    if (window.crypto && window.crypto.subtle) {
-      const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-    for (let i = 0; i < str.length; i++) { const ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
-    return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
-  }
-  const hashUserPin = (uk, pin) => sha256Hex(`neocity_luanda_beta_v1|${uk}|${pin}`);
-  const generatePlayerId = () => 'NC-' + Math.random().toString(36).substring(2, 6).toUpperCase() + '-' + Math.floor(1000 + Math.random() * 9000);
-  async function verifyAdminPass(input) {
-    const exp = String.fromCharCode(..._ADM_K.map(n => n ^ 0x37));
-    const [hIn, hEx] = await Promise.all([sha256Hex('adm|' + input), sha256Hex('adm|' + exp)]);
-    return hIn === hEx;
-  }
-  const avatarSig = av => [av.gender, av.skin, av.hairStyle, av.hairColor, av.outfit, av.shirt, av.pants, av.glasses, av.watch, av.shoeStyle, av.shoeColor].join('|');
-
-  function mountAvatarDesigner(mode) {
-    const avWrap = document.getElementById('avatar-preview-wrap'), ctWrap = document.getElementById('avatar-controls-wrap');
-    const avSlot = document.getElementById(mode === 'profile' ? 'profile-avatar-slot' : 'login-avatar-slot');
-    const ctSlot = document.getElementById(mode === 'profile' ? 'profile-controls-slot' : 'login-controls-slot');
-    if (avSlot && avWrap) avSlot.appendChild(avWrap);
-    if (ctSlot && ctWrap) ctSlot.appendChild(ctWrap);
-    updatePreviewAvatarMesh();
-  }
-
   window.setAuthMode = mode => {
     authMode = mode;
     document.getElementById('tab-login').classList.toggle('active', mode === 'login');
     document.getElementById('tab-register').classList.toggle('active', mode === 'register');
-    document.getElementById('login-pin2-input').style.display = mode === 'register' ? 'block' : 'none';
     document.getElementById('avatar-creator').style.display = mode === 'register' ? 'flex' : 'none';
-    document.getElementById('auth-desc').innerText = mode === 'login' ? 'Entra com o teu nome de utilizador e PIN para manter os teus dados, kz e avatar.' : 'Cria a tua conta com PIN seguro e personaliza o teu avatar 3D (tranças, roupas, óculos, relógio e ténis)!';
-    document.getElementById('login-submit-btn').innerText = mode === 'login' ? '🚀 Entrar na Cidade' : '✅ Criar Conta e Entrar';
+    document.getElementById('auth-desc').innerText = mode === 'login' ? 'Entra com o teu nome e PIN para continuar com os teus kz e avatar.' : 'Cria a tua conta e personaliza o teu avatar para jogar com todos!';
+    document.getElementById('login-submit-btn').innerText = mode === 'login' ? '🚀 Entrar na Cidade' : '✅ Registar e Entrar';
     document.getElementById('login-error').style.display = 'none';
-    if (mode === 'register') mountAvatarDesigner('login');
   };
-
-  const SKIN_OPTS = [0xf5cfa0, 0xd48b57, 0xc66f34, 0x9c5527, 0x6b3a1e];
-  const HAIR_COLOR_OPTS = [0x151517, 0x4a2c18, 0x8d5524, 0xd4af37, 0x7f1d1d];
-  const SHIRT_OPTS = [0x00c8ff, 0xff4757, 0x2ecc71, 0xfeca57, 0x5f27cd, 0xe84393, 0xffffff, 0x1e272e];
-  const PANTS_OPTS = [0x1c2a44, 0x111111, 0x2f3640, 0x6c5ce7, 0x8d5524, 0xd63031];
-  const SHOE_COLOR_OPTS = [0xffffff, 0x111111, 0x00c8ff, 0xff4757, 0xfeca57, 0x1dd1a1];
-  const HAIR_STYLES = [['fade','Curto/Fade'],['braids','Tranças'],['nago','Tranças Nagô'],['puff','Afro Puff'],['lenco','Lenço']];
-  const OUTFIT_STYLES = [['polo','Polo'],['hoodie','Casaco/Hoodie'],['sport','Desportivo'],['pano','Pano Trad.']];
-  const GLASSES_STYLES = [['none','Sem'],['dark','Escuros'],['gold','Dourados VIP'],['cyber','Neon']];
-  const WATCH_STYLES = [['none','Sem'],['sport','Desportivo'],['gold','Ouro Luxo'],['smart','Smartwatch']];
-  const SHOE_STYLES = [['classic','Clássico'],['hightop','Cano Alto'],['runner','Runner']];
-
-  function renderAvatarControls() {
-    document.getElementById('btn-gender-male').classList.toggle('selected', myAvatar.gender === 'male');
-    document.getElementById('btn-gender-female').classList.toggle('selected', myAvatar.gender === 'female');
-    const mkSw = (id, arr, cur, fn) => { document.getElementById(id).innerHTML = arr.map(c => `<button type="button" class="swatch ${cur === c ? 'selected' : ''}" style="background:#${c.toString(16).padStart(6, '0')}" onclick="${fn}(${c})"></button>`).join(''); };
-    const mkCh = (id, arr, cur, fn) => { document.getElementById(id).innerHTML = arr.map(([k, lbl]) => `<button type="button" class="chip-btn ${cur === k ? 'selected' : ''}" onclick="${fn}('${k}')">${lbl}</button>`).join(''); };
-    mkSw('skin-swatches', SKIN_OPTS, myAvatar.skin, 'pickSkin');
-    mkCh('hair-chips', HAIR_STYLES, myAvatar.hairStyle, 'pickHairStyle');
-    mkSw('hair-swatches', HAIR_COLOR_OPTS, myAvatar.hairColor, 'pickHairColor');
-    mkCh('outfit-chips', OUTFIT_STYLES, myAvatar.outfit, 'pickOutfit');
-    mkSw('shirt-swatches', SHIRT_OPTS, myAvatar.shirt, 'pickShirt');
-    mkSw('pants-swatches', PANTS_OPTS, myAvatar.pants, 'pickPants');
-    mkCh('glasses-chips', GLASSES_STYLES, myAvatar.glasses, 'pickGlasses');
-    mkCh('watch-chips', WATCH_STYLES, myAvatar.watch, 'pickWatch');
-    mkCh('shoe-chips', SHOE_STYLES, myAvatar.shoeStyle, 'pickShoeStyle');
-    mkSw('shoe-swatches', SHOE_COLOR_OPTS, myAvatar.shoeColor, 'pickShoeColor');
+  const SKIN_OPTS = [0xf5cfa0, 0xd48b57, 0xc66f34, 0x9c5527, 0x6b3a1e], SHIRT_OPTS = [0x00c8ff, 0xff4757, 0x2ecc71, 0xfeca57, 0x5f27cd, 0xe84393, 0xffffff, 0x1e272e];
+  function renderAvatarSwatches() {
+    document.getElementById('skin-swatches').innerHTML = SKIN_OPTS.map(c => `<button type="button" class="swatch ${myAvatar.skin === c ? 'selected' : ''}" style="background:#${c.toString(16).padStart(6, '0')}" onclick="pickSkin(${c})"></button>`).join('');
+    document.getElementById('shirt-swatches').innerHTML = SHIRT_OPTS.map(c => `<button type="button" class="swatch ${myAvatar.shirt === c ? 'selected' : ''}" style="background:#${c.toString(16).padStart(6, '0')}" onclick="pickShirt(${c})"></button>`).join('');
   }
-  function saveLocalAvatarAndRefresh() {
-    localStorage.setItem('neocity_player_avatar_v2', JSON.stringify(myAvatar));
-    renderAvatarControls();
-    rebuildPlayerAvatar();
-    updatePreviewAvatarMesh();
-  }
-  window.selectGender = g => { myAvatar.gender = g === 'female' ? 'female' : 'male'; saveLocalAvatarAndRefresh(); };
-  window.pickSkin = c => { myAvatar.skin = c; saveLocalAvatarAndRefresh(); };
-  window.pickHairStyle = s => { myAvatar.hairStyle = s; saveLocalAvatarAndRefresh(); };
-  window.pickHairColor = c => { myAvatar.hairColor = c; saveLocalAvatarAndRefresh(); };
-  window.pickOutfit = s => { myAvatar.outfit = s; saveLocalAvatarAndRefresh(); };
-  window.pickShirt = c => { myAvatar.shirt = c; saveLocalAvatarAndRefresh(); };
-  window.pickPants = c => { myAvatar.pants = c; saveLocalAvatarAndRefresh(); };
-  window.pickGlasses = s => { myAvatar.glasses = s; saveLocalAvatarAndRefresh(); };
-  window.pickWatch = s => { myAvatar.watch = s; saveLocalAvatarAndRefresh(); };
-  window.pickShoeStyle = s => { myAvatar.shoeStyle = s; saveLocalAvatarAndRefresh(); };
-  window.pickShoeColor = c => { myAvatar.shoeColor = c; saveLocalAvatarAndRefresh(); };
+  window.pickSkin = c => { myAvatar.skin = c; localStorage.setItem('neocity_player_skin', String(c)); renderAvatarSwatches(); rebuildPlayerAvatar(); };
+  window.pickShirt = c => { myAvatar.shirt = c; localStorage.setItem('neocity_player_shirt', String(c)); renderAvatarSwatches(); rebuildPlayerAvatar(); };
 
-  // Ações exclusivas do Administrador (Protegidas por adminUnlocked)
   window.adminGiveMoney = async (uk, delta) => {
     if (!adminUnlocked) return;
     if (isCloudMode && sb && cloudDbOk) {
@@ -425,84 +206,26 @@ try {
       liveUsersList = Object.values(db); updateAdminUI();
     }
   };
-  window.adminToggleBan = async uk => {
-    if (!adminUnlocked) return;
-    const u = liveUsersList.find(x => x.user_key === uk); if (!u) return;
-    const bp = { ...(u.built_plots || {}) };
-    const sec = { ...(bp._sec || {}) };
-    sec.banned = !sec.banned;
-    bp._sec = sec;
-    if (isCloudMode && sb && cloudDbOk) {
-      await sb.from('neocity_users').update({ built_plots: bp }).eq('user_key', uk);
-      await fetchCloudAdminData();
-      if (presenceChannel && sec.banned) presenceChannel.send({ type: 'broadcast', event: 'adm_ban', payload: { user_key: uk } });
-    } else {
-      const db = getLDB(); if (db[uk]) { db[uk].built_plots = bp; setLDB(db); liveUsersList = Object.values(db); updateAdminUI(); }
-    }
-    showToast(sec.banned ? `🚫 Conta ${u.name} suspensa!` : `✅ Conta ${u.name} reativada!`);
-  };
-
-  window.setAdminTab = tab => {
-    adminTab = tab;
-    ['online','users','logs','sec'].forEach(t => { const b = document.getElementById('admtab-' + t); if (b) b.classList.toggle('active', t === tab); });
-    updateAdminUI();
-  };
 
   function updateAdminUI() {
-    document.getElementById('online-ui').innerText = Math.max(1, liveOnlineList.length);
-    if (!adminUnlocked) return;
     const b = document.getElementById('admin-mode-badge');
-    if (isCloudMode && cloudDbOk) { b.style.background = 'rgba(29,209,161,0.18)'; b.style.color = '#1dd1a1'; b.innerText = '🟢 Supabase Ativo — Registos & Segurança em Tempo Real'; }
-    else { b.style.background = 'rgba(254,202,87,0.18)'; b.style.color = '#feca57'; b.innerText = '🟡 Modo Local (Verifica ligação/tabelas Supabase)'; }
-
+    if (isCloudMode && cloudDbOk) { b.style.background = 'rgba(29,209,161,0.18)'; b.style.color = '#1dd1a1'; b.innerText = '🟢 Supabase Ativo — Contas e Jogadores em Tempo Real'; }
+    else if (isCloudMode) { b.style.background = 'rgba(254,202,87,0.18)'; b.style.color = '#feca57'; b.innerText = '🟡 Supabase Online (Faltam tabelas SQL)'; }
+    else { b.style.background = 'rgba(254,202,87,0.18)'; b.style.color = '#feca57'; b.innerText = '🟡 Modo Teste Local'; }
+    document.getElementById('online-ui').innerText = Math.max(1, liveOnlineList.length);
     document.getElementById('adm-online-count').innerText = liveOnlineList.length;
     document.getElementById('adm-users-count').innerText = liveUsersList.length;
     document.getElementById('adm-total-count').innerText = liveTotalEntradas;
-    document.getElementById('adm-economy-count').innerText = liveUsersList.reduce((acc, u) => acc + (Number(u.money) || 0), 0);
-
-    const q = (document.getElementById('adm-search-input')?.value || '').trim().toLowerCase();
-    const box = document.getElementById('adm-panel-content');
-    if (!box) return;
-
-    if (adminTab === 'online') {
-      const rows = liveOnlineList.filter(u => !q || (u.name || '').toLowerCase().includes(q) || (u.playerId || '').toLowerCase().includes(q) || (u.zone || '').toLowerCase().includes(q));
-      box.innerHTML = rows.length ? rows.map(u => `<div class="admin-row"><span>🟢 <strong>${esc(u.name)}</strong> <span style="color:#a4b0be;font-size:10.5px;">(${esc(u.playerId || 'ID')})</span></span><span style="color:#feca57;">📍 ${esc(u.zone || 'Centro')}</span><span style="color:#a4b0be;font-size:11px;">${fmtDt(u.joinedAt)}</span></div>`).join('') : '<div style="color:#a4b0be;text-align:center;padding:12px;">Nenhum jogador ligado neste momento.</div>';
-    } else if (adminTab === 'users') {
-      const rows = [...liveUsersList].sort((a, b) => (Number(b.last_seen) || 0) - (Number(a.last_seen) || 0)).filter(u => !q || (u.name || '').toLowerCase().includes(q) || (u.built_plots?._sec?.playerId || '').toLowerCase().includes(q));
-      box.innerHTML = rows.length ? rows.map(u => {
-        const pid = u.built_plots?._sec?.playerId || 'Legado', isBan = Boolean(u.built_plots?._sec?.banned), hasHash = Boolean(u.built_plots?._sec?.pinHash);
-        return `<div class="admin-row"><span>${isBan ? '🚫' : '👤'} <strong>${esc(u.name)}</strong> <span style="color:#00d2d3;font-size:10.5px;">[${esc(pid)}]</span> <span style="color:#1dd1a1;font-weight:700;">${u.money ?? 200}kz</span> <span style="color:#a4b0be;font-size:10px;">${hasHash ? '🔐SHA256' : '⚠️Legado'}</span></span><span style="display:flex;gap:4px;"><button class="adm-mini-btn" style="background:#1dd1a1;color:#090d16;" onclick="adminGiveMoney('${esc(u.user_key)}',100)">+100kz</button><button class="adm-mini-btn" style="background:#e67e22;color:#fff;" onclick="adminGiveMoney('${esc(u.user_key)}',-100)">-100kz</button><button class="adm-mini-btn" style="background:${isBan ? '#2e86de' : '#ff4757'};color:#fff;" onclick="adminToggleBan('${esc(u.user_key)}')">${isBan ? 'Reativar' : 'Suspender'}</button></span></div>`;
-      }).join('') : '<div style="color:#a4b0be;text-align:center;padding:12px;">Nenhuma conta encontrada.</div>';
-    } else if (adminTab === 'logs') {
-      const rows = [...liveLogsList].sort((a, b) => (Number(b.created_at) || 0) - (Number(a.created_at) || 0)).filter(l => !q || (l.name || '').toLowerCase().includes(q) || (l.zone || '').toLowerCase().includes(q) || (l.action || '').toLowerCase().includes(q));
-      box.innerHTML = rows.length ? rows.map(l => `<div class="admin-row"><span>${l.action === 'entrou' ? '🟢' : '🔴'} <strong>${esc(l.name)}</strong> ${esc(l.action)} <span style="color:#feca57;">(${esc(l.zone || 'Centro')})</span></span><span style="color:#a4b0be;font-size:11px;">${fmtDt(l.created_at)}</span></div>`).join('') : '<div style="color:#a4b0be;text-align:center;padding:12px;">Sem registos ainda.</div>';
-    } else {
-      box.innerHTML = `<div style="padding:8px; line-height:1.5; color:#dfe6e9;">
-        <div style="color:#1dd1a1; font-weight:800; margin-bottom:6px;">✅ Proteções Ativas na Versão Beta:</div>
-        • Ambiente Admin completamente oculto e separado do HUD dos jogadores.<br/>
-        • Jogadores normais não carregam a tabela de contas nem os logs.<br/>
-        • PINs protegidos com Hash SHA-256 + ID Único imutável por conta.<br/>
-        • Bloqueio automático de 30s após 5 tentativas erradas de senha.<br/>
-        • Suspensão instantânea de contas pelo Admin em tempo real.<br/><br/>
-        <span style="color:#feca57; font-weight:700;">💡 Dica para acesso direto ao Admin:</span> Abre o jogo com <strong>?admin=1</strong> no final do link (ou <strong>Ctrl+Shift+A</strong> no PC).
-      </div>`;
-    }
+    if (!adminUnlocked) return;
+    document.getElementById('adm-online-list').innerHTML = liveOnlineList.length ? liveOnlineList.map(u => `<div class="admin-row"><span>🟢 <strong>${esc(u.name)}</strong></span><span style="color:#feca57;">📍 ${esc(u.zone || 'Centro')}</span><span style="color:#a4b0be;font-size:11px;">${fmtDt(u.joinedAt)}</span></div>`).join('') : '<div style="color:#a4b0be;text-align:center;padding:6px;">Nenhum jogador online.</div>';
+    document.getElementById('adm-users-list').innerHTML = liveUsersList.length ? [...liveUsersList].sort((a, b) => (Number(b.last_seen) || 0) - (Number(a.last_seen) || 0)).map(u => `<div class="admin-row"><span>👤 <strong>${esc(u.name)}</strong> <span style="color:#1dd1a1;font-weight:700;">${u.money ?? 200}kz</span></span><span style="display:flex;gap:4px;"><button class="adm-mini-btn" style="background:#1dd1a1;color:#090d16;" onclick="adminGiveMoney('${esc(u.user_key)}',100)">+100kz</button><button class="adm-mini-btn" style="background:#ff6b6b;color:#fff;" onclick="adminGiveMoney('${esc(u.user_key)}',-100)">-100kz</button></span></div>`).join('') : '<div style="color:#a4b0be;text-align:center;padding:6px;">Nenhuma conta registada.</div>';
+    document.getElementById('adm-logs-list').innerHTML = liveLogsList.length ? [...liveLogsList].sort((a, b) => (Number(b.created_at) || 0) - (Number(a.created_at) || 0)).map(l => `<div class="admin-row"><span>${l.action === 'entrou' ? '🟢' : '🔴'} <strong>${esc(l.name)}</strong> ${esc(l.action)} <span style="color:#a4b0be;">(${esc(l.zone || 'Centro')})</span></span><span style="color:#a4b0be;font-size:11px;">${fmtDt(l.created_at)}</span></div>`).join('') : '<div style="color:#a4b0be;text-align:center;padding:6px;">Sem registos ainda.</div>';
   }
   async function fetchCloudAdminData() {
-    if (!adminUnlocked || !isCloudMode || !sb) return;
-    try {
-      const [uR, lR, cR] = await Promise.all([
-        sb.from('neocity_users').select('user_key, name, money, built_plots, created_at, last_seen').order('last_seen', { ascending: false }).limit(250),
-        sb.from('neocity_logs').select('*').order('id', { ascending: false }).limit(150),
-        sb.from('neocity_logs').select('*', { count: 'exact', head: true }).eq('action', 'entrou')
-      ]);
-      if (uR.data) liveUsersList = uR.data;
-      if (lR.data) liveLogsList = lR.data;
-      if (typeof cR.count === 'number') liveTotalEntradas = cR.count;
-      updateAdminUI();
-    } catch {}
+    if (!isCloudMode || !sb) return;
+    try { const [uR, lR, cR] = await Promise.all([sb.from('neocity_users').select('user_key, name, money, created_at, last_seen').order('last_seen', { ascending: false }).limit(200), sb.from('neocity_logs').select('*').order('id', { ascending: false }).limit(100), sb.from('neocity_logs').select('*', { count: 'exact', head: true }).eq('action', 'entrou')]); if (uR.data) liveUsersList = uR.data; if (lR.data) liveLogsList = lR.data; if (typeof cR.count === 'number') liveTotalEntradas = cR.count; updateAdminUI(); } catch {}
   }
-  window.refreshAdminNow = () => { if (!adminUnlocked) return; isCloudMode ? fetchCloudAdminData() : updateAdminUI(); };
+  window.refreshAdminNow = () => isCloudMode ? fetchCloudAdminData() : updateAdminUI();
 
   let ultraMode = false, baseFogDensity = isMobilePhone ? 0.0014 : 0.0011, winW = Math.max(1, window.innerWidth), winH = Math.max(1, window.innerHeight);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x74b9ff); scene.fog = new THREE.FogExp2(0x74b9ff, baseFogDensity);
@@ -1199,130 +922,36 @@ try {
   }
 
   const sL = isMobilePhone ? 5 : 10, sS = isMobilePhone ? 6 : 12, sH = isMobilePhone ? 8 : 14;
-  const cGeo = {
-    leg: new THREE.CylinderGeometry(0.155, 0.12, 0.88, sL), legFem: new THREE.CylinderGeometry(0.135, 0.105, 0.88, sL),
-    shoeBody: new THREE.BoxGeometry(0.25, 0.145, 0.43), shoeSole: new THREE.BoxGeometry(0.265, 0.05, 0.445),
-    runnerSole: new THREE.BoxGeometry(0.285, 0.085, 0.47), highTopCuff: new THREE.CylinderGeometry(0.145, 0.148, 0.14, sL),
-    shoeToe: new THREE.BoxGeometry(0.22, 0.07, 0.14), shoeSwoosh: new THREE.BoxGeometry(0.02, 0.065, 0.22), shoeLaces: new THREE.BoxGeometry(0.14, 0.03, 0.18),
-    pelvis: new THREE.CylinderGeometry(0.295, 0.31, 0.20, sS), belt: new THREE.CylinderGeometry(0.308, 0.308, 0.06, sS),
-    torso: new THREE.CylinderGeometry(0.38, 0.28, 0.90, sS), torsoFem: new THREE.CylinderGeometry(0.295, 0.23, 0.86, sS),
-    skirt: new THREE.CylinderGeometry(0.26, 0.36, 0.72, sS), placket: new THREE.BoxGeometry(0.11, 0.36, 0.03),
-    btn: new THREE.CylinderGeometry(0.018, 0.018, 0.02, 5), collarHalf: new THREE.BoxGeometry(0.16, 0.10, 0.18), collarStripe: new THREE.BoxGeometry(0.165, 0.022, 0.185),
-    hood: new THREE.BoxGeometry(0.46, 0.22, 0.24), hoodString: new THREE.CylinderGeometry(0.014, 0.014, 0.25, 4), sportStripe: new THREE.BoxGeometry(0.60, 0.15, 0.48),
-    neck: new THREE.CylinderGeometry(0.105, 0.125, 0.22, sL), sleeve: new THREE.CylinderGeometry(0.135, 0.14, 0.35, sL), sleeveFem: new THREE.CylinderGeometry(0.105, 0.115, 0.28, sL),
-    cuffBand: new THREE.CylinderGeometry(0.144, 0.144, 0.04, sL), cuffLine: new THREE.CylinderGeometry(0.146, 0.146, 0.018, sL),
-    forearm: new THREE.CylinderGeometry(0.105, 0.082, 0.48, sL), forearmFem: new THREE.CylinderGeometry(0.082, 0.068, 0.52, sL), bareArm: new THREE.CylinderGeometry(0.125, 0.085, 0.76, sL),
-    hand: new THREE.SphereGeometry(0.095, 5, 5), handFem: new THREE.SphereGeometry(0.08, 5, 5),
-    watchBand: new THREE.CylinderGeometry(0.102, 0.102, 0.072, 6), watchFace: new THREE.CylinderGeometry(0.072, 0.072, 0.035, 8),
-    head: new THREE.SphereGeometry(0.275, sH, sS), jaw: new THREE.SphereGeometry(0.20, 7, 7), ear: new THREE.SphereGeometry(0.055, 5, 5), earring: new THREE.TorusGeometry(0.032, 0.008, 4, 7),
-    eyeWhite: new THREE.SphereGeometry(0.042, 5, 5), eyeIris: new THREE.SphereGeometry(0.026, 5, 5), brow: new THREE.BoxGeometry(0.092, 0.025, 0.028),
-    nose: new THREE.BoxGeometry(0.042, 0.07, 0.05), mouth: new THREE.BoxGeometry(0.085, 0.02, 0.02),
-    hairCap: new THREE.SphereGeometry(0.285, sS, 7, 0, Math.PI * 2, 0, Math.PI * 0.54), hairPuff: new THREE.SphereGeometry(0.11, 5, 5),
-    braid: new THREE.CylinderGeometry(0.032, 0.024, 0.56, 5), longBraid: new THREE.CylinderGeometry(0.030, 0.022, 0.78, 5), nagoRow: new THREE.CylinderGeometry(0.028, 0.028, 0.42, 5),
-    bun: new THREE.SphereGeometry(0.16, 7, 6), lencoCap: new THREE.SphereGeometry(0.295, sS, 7, 0, Math.PI * 2, 0, Math.PI * 0.56), lencoKnot: new THREE.SphereGeometry(0.11, 5, 5),
-    bag: new THREE.BoxGeometry(0.12, 0.30, 0.34), lens: new THREE.BoxGeometry(0.108, 0.072, 0.032), glassesFrame: new THREE.BoxGeometry(0.28, 0.022, 0.032), glassesTemple: new THREE.BoxGeometry(0.02, 0.02, 0.28),
-    knifeHandle: new THREE.BoxGeometry(0.045, 0.14, 0.045), knifeGuard: new THREE.BoxGeometry(0.095, 0.025, 0.04), knifeBlade: new THREE.ConeGeometry(0.035, 0.27, 4),
-    rodilha: new THREE.TorusGeometry(0.19, 0.055, 5, 8), basin: new THREE.CylinderGeometry(0.47, 0.30, 0.25, isMobilePhone ? 8 : 14), basinRim: new THREE.TorusGeometry(0.465, 0.032, 5, isMobilePhone ? 8 : 14), basinGood: new THREE.SphereGeometry(0.095, 5, 4)
-  };
+  const cGeo = { leg: new THREE.CylinderGeometry(0.155, 0.12, 0.88, sL), legFem: new THREE.CylinderGeometry(0.135, 0.105, 0.88, sL), shoeBody: new THREE.BoxGeometry(0.25, 0.145, 0.43), shoeSole: new THREE.BoxGeometry(0.265, 0.05, 0.445), shoeToe: new THREE.BoxGeometry(0.22, 0.07, 0.14), shoeSwoosh: new THREE.BoxGeometry(0.02, 0.065, 0.22), shoeLaces: new THREE.BoxGeometry(0.14, 0.03, 0.18), pelvis: new THREE.CylinderGeometry(0.295, 0.31, 0.20, sS), belt: new THREE.CylinderGeometry(0.308, 0.308, 0.06, sS), torso: new THREE.CylinderGeometry(0.38, 0.28, 0.90, sS), torsoFem: new THREE.CylinderGeometry(0.295, 0.23, 0.86, sS), skirt: new THREE.CylinderGeometry(0.26, 0.36, 0.72, sS), placket: new THREE.BoxGeometry(0.11, 0.36, 0.03), btn: new THREE.CylinderGeometry(0.018, 0.018, 0.02, 5), collarHalf: new THREE.BoxGeometry(0.16, 0.10, 0.18), collarStripe: new THREE.BoxGeometry(0.165, 0.022, 0.185), neck: new THREE.CylinderGeometry(0.105, 0.125, 0.22, sL), sleeve: new THREE.CylinderGeometry(0.135, 0.14, 0.35, sL), sleeveFem: new THREE.CylinderGeometry(0.105, 0.115, 0.28, sL), cuffBand: new THREE.CylinderGeometry(0.144, 0.144, 0.04, sL), cuffLine: new THREE.CylinderGeometry(0.146, 0.146, 0.018, sL), forearm: new THREE.CylinderGeometry(0.105, 0.082, 0.48, sL), forearmFem: new THREE.CylinderGeometry(0.082, 0.068, 0.52, sL), bareArm: new THREE.CylinderGeometry(0.125, 0.085, 0.76, sL), hand: new THREE.SphereGeometry(0.095, 5, 5), handFem: new THREE.SphereGeometry(0.08, 5, 5), watchBand: new THREE.CylinderGeometry(0.096, 0.096, 0.065, 6), watchFace: new THREE.CylinderGeometry(0.065, 0.065, 0.03, 6), head: new THREE.SphereGeometry(0.275, sH, sS), jaw: new THREE.SphereGeometry(0.20, 7, 7), ear: new THREE.SphereGeometry(0.055, 5, 5), earring: new THREE.TorusGeometry(0.032, 0.008, 4, 7), eyeWhite: new THREE.SphereGeometry(0.042, 5, 5), eyeIris: new THREE.SphereGeometry(0.026, 5, 5), brow: new THREE.BoxGeometry(0.092, 0.025, 0.028), nose: new THREE.BoxGeometry(0.042, 0.07, 0.05), mouth: new THREE.BoxGeometry(0.085, 0.02, 0.02), hairCap: new THREE.SphereGeometry(0.285, sS, 7, 0, Math.PI * 2, 0, Math.PI * 0.54), hairPuff: new THREE.SphereGeometry(0.11, 5, 5), braid: new THREE.CylinderGeometry(0.032, 0.024, 0.56, 5), bun: new THREE.SphereGeometry(0.16, 7, 6), lencoCap: new THREE.SphereGeometry(0.295, sS, 7, 0, Math.PI * 2, 0, Math.PI * 0.56), lencoKnot: new THREE.SphereGeometry(0.11, 5, 5), bag: new THREE.BoxGeometry(0.12, 0.30, 0.34), lens: new THREE.BoxGeometry(0.105, 0.065, 0.03), knifeHandle: new THREE.BoxGeometry(0.045, 0.14, 0.045), knifeGuard: new THREE.BoxGeometry(0.095, 0.025, 0.04), knifeBlade: new THREE.ConeGeometry(0.035, 0.27, 4), rodilha: new THREE.TorusGeometry(0.19, 0.055, 5, 8), basin: new THREE.CylinderGeometry(0.47, 0.30, 0.25, isMobilePhone ? 8 : 14), basinRim: new THREE.TorusGeometry(0.465, 0.032, 5, isMobilePhone ? 8 : 14), basinGood: new THREE.SphereGeometry(0.095, 5, 4) };
   const curlyTex = h => cachedTex(`hr_${h}`, 128, 128, ctx => { ctx.fillStyle = h; ctx.fillRect(0, 0, 128, 128); for (let i = 0; i < 220; i++) { const cx = ((Math.sin(i * 19.3) * 43758.5) % 1 + 1) % 1 * 128, cy = ((Math.sin(i * 41.7) * 43758.5) % 1 + 1) % 1 * 128; ctx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.45)' : 'rgba(60,60,68,0.32)'; ctx.beginPath(); ctx.arc(cx, cy, 4 + (i % 4), 0, Math.PI * 2); ctx.fill(); } });
   const panoTex = b => cachedTex(`pn_${b}`, 128, 128, ctx => { ctx.fillStyle = b; ctx.fillRect(0, 0, 128, 128); for (let y = 8; y < 128; y += 32) { ctx.fillStyle = '#feca57'; ctx.fillRect(0, y, 128, 5); for (let x = 8; x < 128; x += 24) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y + 16, 6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#1e272e'; ctx.beginPath(); ctx.arc(x, y + 16, 2.5, 0, Math.PI * 2); ctx.fill(); } } });
   const rippedTex = (b, s, p) => cachedTex(`rp_${b}_${s}_${p?1:0}`, 128, 128, ctx => { ctx.fillStyle = b; ctx.fillRect(0, 0, 128, 128); ctx.fillStyle = 'rgba(20,15,10,0.35)'; for (let i = 0; i < 35; i++) ctx.fillRect((i * 37) % 120, (i * 53) % 120, 14, 9); ctx.fillStyle = s; if (!p) { ctx.fillRect(28, 0, 72, 26); ctx.beginPath(); ctx.moveTo(14, 34); ctx.lineTo(54, 48); ctx.lineTo(24, 62); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(74, 52); ctx.lineTo(116, 66); ctx.lineTo(88, 86); ctx.closePath(); ctx.fill(); ctx.fillRect(20, 96, 46, 32); } else { ctx.fillRect(10, 44, 42, 22); ctx.fillRect(72, 56, 44, 24); ctx.fillRect(18, 92, 36, 18); ctx.fillRect(78, 22, 30, 14); } });
 
   function createHuman(shirtColor, skinColor = 0xc66f34, hairColor = 0x151517, shoeAccent = 0x00c8ff, pantsColor = 0x1c2a44, opts = {}) {
-    const g = new THREE.Group(), isF = opts.gender === 'female';
-    const outfit = opts.outfit || (opts.style === 'pano' ? 'pano' : 'polo');
-    const isP = isF && (opts.style === 'pano' || outfit === 'pano'), isM = Boolean(opts.isMarginal), hSt = opts.hairStyle || (isF ? 'braids' : 'fade');
-    const shoeStyle = opts.shoeStyle || 'classic', shoeBodyColor = opts.shoeColor ?? (isM ? 0x7f8c8d : 0xffffff);
-    const glassesType = opts.glasses || (isM ? 'dark' : 'none');
-    const watchType = opts.watch !== undefined ? opts.watch : ((!isF && !isM) ? 'sport' : 'none');
-
+    const g = new THREE.Group(), isF = opts.gender === 'female', isP = isF && opts.style === 'pano', isM = Boolean(opts.isMarginal), hSt = opts.hairStyle || (isF ? 'braids' : 'fade');
     const hHx = '#' + new THREE.Color(hairColor).getHexString(), shHx = '#' + new THREE.Color(shirtColor).getHexString(), skHx = '#' + new THREE.Color(skinColor).getHexString(), paHx = '#' + new THREE.Color(pantsColor).getHexString();
-    const mSh = isM ? new THREE.MeshLambertMaterial({ map: rippedTex(shHx, skHx, false) }) : mkMat(shirtColor, { shininess: 22 }), mSk = mkMat(skinColor, { shininess: 18 }), mPa = isM ? new THREE.MeshLambertMaterial({ map: rippedTex(paHx, skHx, true) }) : mkLambert(pantsColor), mPn = (outfit === 'pano') ? new THREE.MeshLambertMaterial({ map: panoTex(shHx) }) : mPa;
-    const mBl = mkLambert(0x111111), mW = mkLambert(isM ? 0x7f8c8d : 0xffffff), mShoeBody = mkLambert(shoeBodyColor), mK = mkLambert(0x121316), mAc = mkMat(shoeAccent, { shininess: 60 }), mHr = new THREE.MeshLambertMaterial({ map: curlyTex(hHx) }), mLc = mkLambert(0x2f3640), mEW = mkBasic(0xffffff), mEB = mkBasic(0x111111), mMt = mkLambert(isF ? 0x9b2c2c : 0x6e3219), mGd = mkMat(0xf1c40f, { shininess: 90 });
-
-    const mkLeg = (xo, ss) => {
-      const p = new THREE.Group(); p.position.set(xo, 1.05, 0);
-      const lg = new THREE.Mesh(isF ? cGeo.legFem : cGeo.leg, isP ? mSk : mPa); lg.position.y = -0.43; lg.castShadow = true;
-      const sh = new THREE.Mesh(cGeo.shoeBody, mShoeBody); sh.position.set(0, -0.93, 0.075);
-      const sl = new THREE.Mesh(shoeStyle === 'runner' ? cGeo.runnerSole : cGeo.shoeSole, shoeStyle === 'runner' ? mW : mAc); sl.position.set(0, -1.025, 0.075);
-      p.add(lg, sh, sl);
-      if (shoeStyle === 'hightop') { const ht = new THREE.Mesh(cGeo.highTopCuff, mAc); ht.position.set(0, -0.82, 0.01); p.add(ht); }
-      if (!isMobilePhone || opts.noScene) {
-        const to = new THREE.Mesh(cGeo.shoeToe, mShoeBody); to.position.set(0, -0.90, 0.22);
-        const lc = new THREE.Mesh(cGeo.shoeLaces, mLc); lc.position.set(0, -0.855, 0.09); lc.rotation.x = 0.25;
-        const sw = new THREE.Mesh(cGeo.shoeSwoosh, mAc); sw.position.set(ss * 0.125, -0.93, 0.05); sw.rotation.x = -0.2;
-        p.add(to, lc, sw);
-      }
-      return p;
-    };
+    const mSh = isM ? new THREE.MeshLambertMaterial({ map: rippedTex(shHx, skHx, false) }) : mkMat(shirtColor, { shininess: 22 }), mSk = mkMat(skinColor, { shininess: 18 }), mPa = isM ? new THREE.MeshLambertMaterial({ map: rippedTex(paHx, skHx, true) }) : mkLambert(pantsColor), mPn = isP ? new THREE.MeshLambertMaterial({ map: panoTex(shHx) }) : mPa;
+    const mBl = mkLambert(0x111111), mW = mkLambert(isM ? 0x7f8c8d : 0xffffff), mK = mkLambert(0x121316), mAc = mkMat(shoeAccent, { shininess: 60 }), mHr = new THREE.MeshLambertMaterial({ map: curlyTex(hHx) }), mLc = mkLambert(0x2f3640), mEW = mkBasic(0xffffff), mEB = mkBasic(0x111111), mMt = mkLambert(isF ? 0x9b2c2c : 0x6e3219), mGd = mkMat(0xf1c40f, { shininess: 90 });
+    const mkLeg = (xo, ss) => { const p = new THREE.Group(); p.position.set(xo, 1.05, 0); const lg = new THREE.Mesh(isF ? cGeo.legFem : cGeo.leg, isP ? mSk : mPa); lg.position.y = -0.43; lg.castShadow = true; const sh = new THREE.Mesh(cGeo.shoeBody, mW); sh.position.set(0, -0.93, 0.075); const sl = new THREE.Mesh(cGeo.shoeSole, mAc); sl.position.set(0, -1.025, 0.075); p.add(lg, sh, sl); if (!isMobilePhone) { const to = new THREE.Mesh(cGeo.shoeToe, mW); to.position.set(0, -0.90, 0.22); const lc = new THREE.Mesh(cGeo.shoeLaces, mLc); lc.position.set(0, -0.855, 0.09); lc.rotation.x = 0.25; const sw = new THREE.Mesh(cGeo.shoeSwoosh, mAc); sw.position.set(ss * 0.125, -0.93, 0.05); sw.rotation.x = -0.2; p.add(to, lc, sw); } return p; };
     const legL = mkLeg(isF ? -0.175 : -0.195, -1), legR = mkLeg(isF ? 0.175 : 0.195, 1);
     const pel = new THREE.Mesh(cGeo.pelvis, isP ? mPn : mPa); pel.position.y = isM ? 1.00 : 1.06; pel.scale.set(isF ? 1.10 : 1.06, 1, isF ? 0.84 : 0.78);
-    if (isP) { const sk = new THREE.Mesh(cGeo.skirt, mPn); sk.position.y = 0.80; sk.scale.set(1.06, 1, 0.9); sk.castShadow = true; g.add(sk); }
-    else if (!isMobilePhone || opts.noScene) { const bl = new THREE.Mesh(cGeo.belt, mBl); bl.position.y = isM ? 1.08 : 1.15; bl.scale.set(isF ? 1.04 : 1.06, 1, 0.79); g.add(bl); }
-
-    const tor = new THREE.Mesh(isF ? cGeo.torsoFem : cGeo.torso, outfit === 'pano' ? mPn : mSh); tor.position.y = isF ? 1.54 : 1.56; tor.scale.set(isF ? 1.02 : 1.12, 1, isF ? 0.78 : 0.76); tor.castShadow = true;
-    if (outfit === 'hoodie' && !isM) {
-      const hd = new THREE.Mesh(cGeo.hood, mSh); hd.position.set(0, 1.98, -0.18); hd.rotation.x = 0.25; g.add(hd);
-      [-0.08, 0.08].forEach(sx => { const st = new THREE.Mesh(cGeo.hoodString, mW); st.position.set(sx, 1.82, 0.27); g.add(st); });
-    } else if (outfit === 'sport' && !isM) {
-      const sbnd = new THREE.Mesh(cGeo.sportStripe, mW); sbnd.position.set(0, 1.62, 0.0); sbnd.scale.set(isF ? 0.98 : 1.18, 1, isF ? 0.95 : 1.02); g.add(sbnd);
-    } else if ((!isMobilePhone || opts.noScene) && !isF && !isM && outfit === 'polo') {
-      const pl = new THREE.Mesh(cGeo.placket, mSh); pl.position.set(0, 1.78, 0.275); const b1 = new THREE.Mesh(cGeo.btn, mK); b1.rotation.x = Math.PI / 2; b1.position.set(0, 1.85, 0.295); const b2 = new THREE.Mesh(cGeo.btn, mK); b2.rotation.x = Math.PI / 2; b2.position.set(0, 1.75, 0.295); g.add(pl, b1, b2);
-      [-1, 1].forEach(s => { const cl = new THREE.Mesh(cGeo.collarHalf, mSh); cl.position.set(s * 0.10, 1.98, 0.04); cl.rotation.set(0.28, s * 0.25, -s * 0.22); const cW = new THREE.Mesh(cGeo.collarStripe, mW); cW.position.set(s * 0.10, 2.025, 0.045); cW.rotation.copy(cl.rotation); const cB = new THREE.Mesh(cGeo.collarStripe, mK); cB.position.set(s * 0.10, 2.042, 0.048); cB.rotation.copy(cl.rotation); g.add(cl, cW, cB); });
-    }
-    if (isF && opts.hasBag) { const bg = new THREE.Mesh(cGeo.bag, mK); bg.position.set(0.32, 1.16, 0.04); g.add(bg); }
+    if (isP) { const sk = new THREE.Mesh(cGeo.skirt, mPn); sk.position.y = 0.80; sk.scale.set(1.06, 1, 0.9); sk.castShadow = true; g.add(sk); } else if (!isMobilePhone) { const bl = new THREE.Mesh(cGeo.belt, mBl); bl.position.y = isM ? 1.08 : 1.15; bl.scale.set(isF ? 1.04 : 1.06, 1, 0.79); g.add(bl); }
+    const tor = new THREE.Mesh(isF ? cGeo.torsoFem : cGeo.torso, mSh); tor.position.y = isF ? 1.54 : 1.56; tor.scale.set(isF ? 1.02 : 1.12, 1, isF ? 0.78 : 0.76); tor.castShadow = true;
+    if (!isMobilePhone && !isF && !isM) { const pl = new THREE.Mesh(cGeo.placket, mSh); pl.position.set(0, 1.78, 0.275); const b1 = new THREE.Mesh(cGeo.btn, mK); b1.rotation.x = Math.PI / 2; b1.position.set(0, 1.85, 0.295); const b2 = new THREE.Mesh(cGeo.btn, mK); b2.rotation.x = Math.PI / 2; b2.position.set(0, 1.75, 0.295); g.add(pl, b1, b2); [-1, 1].forEach(s => { const cl = new THREE.Mesh(cGeo.collarHalf, mSh); cl.position.set(s * 0.10, 1.98, 0.04); cl.rotation.set(0.28, s * 0.25, -s * 0.22); const cW = new THREE.Mesh(cGeo.collarStripe, mW); cW.position.set(s * 0.10, 2.025, 0.045); cW.rotation.copy(cl.rotation); const cB = new THREE.Mesh(cGeo.collarStripe, mK); cB.position.set(s * 0.10, 2.042, 0.048); cB.rotation.copy(cl.rotation); g.add(cl, cW, cB); }); }
+    else if (isF && opts.hasBag) { const bg = new THREE.Mesh(cGeo.bag, mK); bg.position.set(0.32, 1.16, 0.04); g.add(bg); }
     if (isM) { const kn = new THREE.Group(), hn = new THREE.Mesh(cGeo.knifeHandle, mkLambert(0x3b2416)); hn.position.y = 0.07; const gd = new THREE.Mesh(cGeo.knifeGuard, mK), bl = new THREE.Mesh(cGeo.knifeBlade, mkMat(0xe5e8e8, { shininess: 150 })); bl.rotation.x = Math.PI; bl.scale.set(0.42, 1, 1.1); bl.position.y = -0.14; kn.add(hn, gd, bl); kn.position.set(-0.33, 1.10, 0.15); kn.rotation.set(0.42, 0, -0.25); g.add(kn); }
     const nk = new THREE.Mesh(cGeo.neck, mSk); nk.position.y = 2.02; nk.scale.set(isF ? 0.86 : 1, 1, isF ? 0.86 : 1);
-
-    const mkArm = (xo, hw, side) => {
-      const p = new THREE.Group(); p.position.set(xo, 1.87, 0);
-      if (isM) { const ba = new THREE.Mesh(cGeo.bareArm, mSk); ba.position.y = -0.38; const hd = new THREE.Mesh(cGeo.hand, mSk); hd.position.y = -0.78; p.add(ba, hd); }
-      else {
-        const sl = new THREE.Mesh(isF ? cGeo.sleeveFem : cGeo.sleeve, outfit === 'pano' ? mPn : mSh); sl.position.y = -0.13; p.add(sl);
-        if ((!isMobilePhone || opts.noScene) && !isF && outfit === 'polo') { const cw = new THREE.Mesh(cGeo.cuffBand, mW); cw.position.y = -0.295; const cb = new THREE.Mesh(cGeo.cuffLine, mK); cb.position.y = -0.27; p.add(cw, cb); }
-        const faMat = outfit === 'hoodie' ? mSh : mSk;
-        const fa = new THREE.Mesh(isF ? cGeo.forearmFem : cGeo.forearm, faMat); fa.position.y = -0.50;
-        const hd = new THREE.Mesh(isF ? cGeo.handFem : cGeo.hand, mSk); hd.position.y = -0.78;
-        p.add(fa, hd);
-        if (hw && watchType !== 'none') {
-          const wBandM = watchType === 'gold' ? mGd : mK;
-          const wDialM = watchType === 'gold' ? mW : (watchType === 'smart' ? mkBasic(0x00f2ff) : mLc);
-          const wb = new THREE.Mesh(cGeo.watchBand, wBandM); wb.position.y = -0.68;
-          const wf = new THREE.Mesh(cGeo.watchFace, wDialM); wf.rotation.z = Math.PI / 2; wf.position.set(side * 0.088, -0.68, 0.015);
-          p.add(wb, wf);
-        }
-      }
-      return p;
-    };
-    const armL = mkArm(isF ? -0.37 : -0.46, watchType !== 'none', -1), armR = mkArm(isF ? 0.37 : 0.46, false, 1);
-
+    const mkArm = (xo, hw) => { const p = new THREE.Group(); p.position.set(xo, 1.87, 0); if (isM) { const ba = new THREE.Mesh(cGeo.bareArm, mSk); ba.position.y = -0.38; const hd = new THREE.Mesh(cGeo.hand, mSk); hd.position.y = -0.78; p.add(ba, hd); } else { const sl = new THREE.Mesh(isF ? cGeo.sleeveFem : cGeo.sleeve, mSh); sl.position.y = -0.13; p.add(sl); if (!isMobilePhone && !isF) { const cw = new THREE.Mesh(cGeo.cuffBand, mW); cw.position.y = -0.295; const cb = new THREE.Mesh(cGeo.cuffLine, mK); cb.position.y = -0.27; p.add(cw, cb); } const fa = new THREE.Mesh(isF ? cGeo.forearmFem : cGeo.forearm, mSk); fa.position.y = -0.50; const hd = new THREE.Mesh(isF ? cGeo.handFem : cGeo.hand, mSk); hd.position.y = -0.78; p.add(fa, hd); if (!isMobilePhone && hw) { const wb = new THREE.Mesh(cGeo.watchBand, mK); wb.position.y = -0.69; const wf = new THREE.Mesh(cGeo.watchFace, mLc); wf.rotation.z = Math.PI / 2; wf.position.set(0.085, -0.69, 0.02); p.add(wb, wf); } } return p; };
+    const armL = mkArm(isF ? -0.37 : -0.46, false), armR = mkArm(isF ? 0.37 : 0.46, !isF && !isM);
     const hd = new THREE.Mesh(cGeo.head, mSk); hd.position.y = 2.29; hd.scale.set(isF ? 0.89 : 0.92, 1.06, 0.95); hd.castShadow = true;
-    if (!isMobilePhone || opts.noScene) { const jw = new THREE.Mesh(cGeo.jaw, mSk); jw.position.set(0, 2.19, 0.035); jw.scale.set(isF ? 0.80 : 0.88, 0.88, 0.90); g.add(jw); }
-    [-1, 1].forEach(s => {
-      if (!isMobilePhone || opts.noScene) { const er = new THREE.Mesh(cGeo.ear, mSk); er.position.set(s * 0.245, 2.28, -0.01); er.scale.set(0.55, 1, 0.75); const br = new THREE.Mesh(cGeo.brow, mK); br.position.set(s * 0.088, 2.365, 0.236); br.rotation.z = s * -0.14; g.add(er, br); if (isF) { const eg = new THREE.Mesh(cGeo.earring, mGd); eg.position.set(s * 0.255, 2.21, -0.01); eg.rotation.y = Math.PI / 2; g.add(eg); } }
-      const ew = new THREE.Mesh(cGeo.eyeWhite, mEW); ew.position.set(s * 0.088, 2.30, 0.228); ew.scale.set(1.1, 0.75, 0.6); const eb = new THREE.Mesh(cGeo.eyeIris, mEB); eb.position.set(s * 0.088, 2.30, 0.244); g.add(ew, eb);
-    });
-    if (glassesType !== 'none') {
-      const frCol = glassesType === 'gold' ? 0xf1c40f : (glassesType === 'cyber' ? 0x00d2d3 : 0x111111);
-      const lnCol = glassesType === 'gold' ? 0x5c3317 : (glassesType === 'cyber' ? 0x0984e3 : 0x060608);
-      const mFr = mkMat(frCol, { shininess: 120 }), mSg = glassesType === 'cyber' ? mkBasic(0x00f2ff) : mkMat(lnCol, { shininess: 140 });
-      const bridge = new THREE.Mesh(cGeo.glassesFrame, mFr); bridge.position.set(0, 2.33, 0.262); g.add(bridge);
-      [-1, 1].forEach(s => {
-        const ln = new THREE.Mesh(cGeo.lens, mSg); ln.position.set(s * 0.092, 2.305, 0.262);
-        const tm = new THREE.Mesh(cGeo.glassesTemple, mFr); tm.position.set(s * 0.215, 2.31, 0.12);
-        g.add(ln, tm);
-      });
-    }
+    if (!isMobilePhone) { const jw = new THREE.Mesh(cGeo.jaw, mSk); jw.position.set(0, 2.19, 0.035); jw.scale.set(isF ? 0.80 : 0.88, 0.88, 0.90); g.add(jw); }
+    [-1, 1].forEach(s => { if (!isMobilePhone) { const er = new THREE.Mesh(cGeo.ear, mSk); er.position.set(s * 0.245, 2.28, -0.01); er.scale.set(0.55, 1, 0.75); const br = new THREE.Mesh(cGeo.brow, mK); br.position.set(s * 0.088, 2.365, 0.236); br.rotation.z = s * -0.14; g.add(er, br); if (isF) { const eg = new THREE.Mesh(cGeo.earring, mGd); eg.position.set(s * 0.255, 2.21, -0.01); eg.rotation.y = Math.PI / 2; g.add(eg); } } const ew = new THREE.Mesh(cGeo.eyeWhite, mEW); ew.position.set(s * 0.088, 2.30, 0.228); ew.scale.set(1.1, 0.75, 0.6); const eb = new THREE.Mesh(cGeo.eyeIris, mEB); eb.position.set(s * 0.088, 2.30, 0.244); g.add(ew, eb); });
+    if (isM) { const mSg = mkMat(0x060608, { shininess: 140 }); [-1, 1].forEach(s => { const ln = new THREE.Mesh(cGeo.lens, mSg); ln.position.set(s * 0.092, 2.305, 0.258); g.add(ln); }); }
     const ns = new THREE.Mesh(cGeo.nose, mSk); ns.position.set(0, 2.26, 0.26); ns.rotation.x = -0.2; const mt = new THREE.Mesh(cGeo.mouth, mMt); mt.position.set(0, 2.18, 0.24);
     if (hSt === 'lenco') { const lM = new THREE.MeshLambertMaterial({ map: panoTex(shHx) }), cp = new THREE.Mesh(cGeo.lencoCap, lM); cp.position.set(0, 2.35, -0.01); cp.scale.set(0.95, 1.06, 0.98); cp.rotation.x = -0.14; const kn = new THREE.Mesh(cGeo.lencoKnot, lM); kn.position.set(0, 2.57, 0.13); g.add(cp, kn); }
-    else if (hSt === 'braids') { const hc = new THREE.Mesh(cGeo.hairCap, mHr); hc.position.set(0, 2.345, -0.01); hc.scale.set(0.94, 1.06, 0.98); hc.rotation.x = -0.12; g.add(hc); (isMobilePhone && !opts.noScene ? [-0.16, 0, 0.16] : [-0.20, -0.12, -0.04, 0.04, 0.12, 0.20]).forEach(bx => { const br = new THREE.Mesh(cGeo.braid, mHr); br.position.set(bx, 2.08, -0.16); br.rotation.x = 0.12; g.add(br); }); }
-    else if (hSt === 'nago') {
-      const hc = new THREE.Mesh(cGeo.hairCap, mHr); hc.position.set(0, 2.345, -0.01); hc.scale.set(0.94, 1.06, 0.98); hc.rotation.x = -0.12; g.add(hc);
-      [-0.14, -0.07, 0, 0.07, 0.14].forEach(rx => { const row = new THREE.Mesh(cGeo.nagoRow, mHr); row.rotation.x = Math.PI / 2 - 0.12; row.position.set(rx, 2.54 - Math.abs(rx) * 0.25, -0.02); g.add(row); });
-      [-0.22, -0.14, -0.06, 0.06, 0.14, 0.22].forEach((bx, bi) => { const lb = new THREE.Mesh(cGeo.longBraid, mHr); lb.position.set(bx, 2.00, bi === 0 || bi === 5 ? -0.06 : -0.18); lb.rotation.x = 0.10; g.add(lb); });
-    }
+    else if (hSt === 'braids') { const hc = new THREE.Mesh(cGeo.hairCap, mHr); hc.position.set(0, 2.345, -0.01); hc.scale.set(0.94, 1.06, 0.98); hc.rotation.x = -0.12; g.add(hc); (isMobilePhone ? [-0.16, 0, 0.16] : [-0.20, -0.12, -0.04, 0.04, 0.12, 0.20]).forEach(bx => { const br = new THREE.Mesh(cGeo.braid, mHr); br.position.set(bx, 2.08, -0.16); br.rotation.x = 0.12; g.add(br); }); }
     else if (hSt === 'puff') { const hc = new THREE.Mesh(cGeo.hairCap, mHr); hc.position.set(0, 2.345, -0.01); hc.scale.set(0.94, 1.06, 0.98); hc.rotation.x = -0.12; const bn = new THREE.Mesh(cGeo.bun, mHr); bn.position.set(0, 2.60, -0.04); bn.scale.set(1.2, 1.05, 1.2); g.add(hc, bn); }
-    else { const hc = new THREE.Mesh(cGeo.hairCap, mHr); hc.position.set(0, 2.345, -0.01); hc.scale.set(0.95, 1.08, 0.98); hc.rotation.x = -0.12; g.add(hc); if (!isMobilePhone || opts.noScene) [[0,2.55,0.04,1.4],[-0.12,2.53,0.01,1.1],[0.12,2.53,0.01,1.1]].forEach(p => { const pf = new THREE.Mesh(cGeo.hairPuff, mHr); pf.position.set(p[0], p[1], p[2]); pf.scale.set(p[3], 0.85, p[3]); g.add(pf); }); }
+    else { const hc = new THREE.Mesh(cGeo.hairCap, mHr); hc.position.set(0, 2.345, -0.01); hc.scale.set(0.95, 1.08, 0.98); hc.rotation.x = -0.12; g.add(hc); if (!isMobilePhone) [[0,2.55,0.04,1.4],[-0.12,2.53,0.01,1.1],[0.12,2.53,0.01,1.1]].forEach(p => { const pf = new THREE.Mesh(cGeo.hairPuff, mHr); pf.position.set(p[0], p[1], p[2]); pf.scale.set(p[3], 0.85, p[3]); g.add(pf); }); }
     if (opts.basinColor) {
       const bgGroup = new THREE.Group(), rod = new THREE.Mesh(cGeo.rodilha, new THREE.MeshLambertMaterial({ map: panoTex('#e67e22') })); rod.rotation.x = Math.PI / 2; rod.position.y = 2.60;
       const bMat = mkMat(opts.basinColor, { shininess: 48 }), bsn = new THREE.Mesh(cGeo.basin, bMat); bsn.position.y = 2.75;
@@ -1332,58 +961,8 @@ try {
       pts.forEach((gp, gi) => { const gd = new THREE.Mesh(cGeo.basinGood, gMats[gi % gMats.length]); gd.position.set(gp[0], gp[1], gp[2]); gd.scale.set(1.2, 0.9, 1.2); bgGroup.add(gd); });
       g.add(bgGroup);
     }
-    g.add(legL, legR, pel, tor, nk, armL, armR, hd, ns, mt); g.userData = { legL, legR, armL, armR };
-    if (!opts.noScene) scene.add(g);
-    return g;
+    g.add(legL, legR, pel, tor, nk, armL, armR, hd, ns, mt); g.userData = { legL, legR, armL, armR }; scene.add(g); return g;
   }
-
-  // Palco 3D Interativo para Visualizar Avatar (Criar Conta & Perfil)
-  let prevRenderer = null, prevScene = null, prevCamera = null, prevMesh = null, prevYaw = 0.25, prevAutoSpin = true, prevZoomFace = false, prevDrag = false, prevLastX = 0;
-  function initAvatarPreviewStage() {
-    if (prevRenderer) return;
-    const canvas = document.getElementById('avatar-preview-canvas');
-    if (!canvas) return;
-    try {
-      prevRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-      prevRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-      prevRenderer.setSize(340, 210, false);
-      prevScene = new THREE.Scene();
-      prevCamera = new THREE.PerspectiveCamera(36, 340 / 210, 0.1, 20);
-      prevCamera.position.set(0, 1.48, 3.65);
-      prevCamera.lookAt(0, 1.28, 0);
-      prevScene.add(new THREE.HemisphereLight(0xffffff, 0x2c3e50, 0.95));
-      const pLight = new THREE.DirectionalLight(0xfff5e4, 0.95); pLight.position.set(2.5, 4, 3); prevScene.add(pLight);
-      const baseDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.86, 0.10, 24), mkMat(0x0f2027, { shininess: 80 }));
-      baseDisc.position.y = -0.03;
-      const baseRing = new THREE.Mesh(new THREE.TorusGeometry(0.80, 0.025, 8, 28), mkBasic(0x00d2d3));
-      baseRing.rotation.x = Math.PI / 2; baseRing.position.y = 0.03;
-      prevScene.add(baseDisc, baseRing);
-
-      const startDrag = cx => { prevDrag = true; prevAutoSpin = false; prevLastX = cx; };
-      const moveDrag = cx => { if (!prevDrag) return; prevYaw += (cx - prevLastX) * 0.015; prevLastX = cx; };
-      const endDrag = () => { prevDrag = false; };
-      canvas.addEventListener('mousedown', e => startDrag(e.clientX));
-      window.addEventListener('mousemove', e => moveDrag(e.clientX));
-      window.addEventListener('mouseup', endDrag);
-      canvas.addEventListener('touchstart', e => { if (e.touches[0]) startDrag(e.touches[0].clientX); }, { passive: true });
-      canvas.addEventListener('touchmove', e => { if (prevDrag && e.touches[0]) moveDrag(e.touches[0].clientX); }, { passive: true });
-      canvas.addEventListener('touchend', endDrag);
-    } catch {}
-  }
-  function updatePreviewAvatarMesh() {
-    initAvatarPreviewStage();
-    if (!prevScene) return;
-    if (prevMesh) prevScene.remove(prevMesh);
-    prevMesh = mkAvatarMesh(myAvatar, true);
-    prevMesh.position.set(0, 0, 0);
-    prevScene.add(prevMesh);
-  }
-  window.togglePreviewSpin = () => { prevAutoSpin = !prevAutoSpin; };
-  window.togglePreviewZoom = () => {
-    prevZoomFace = !prevZoomFace;
-    const btn = document.getElementById('btn-preview-zoom');
-    if (btn) btn.innerText = prevZoomFace ? '🔍 Corpo Inteiro' : '🔍 Rosto / Corpo';
-  };
 
   const stoolMat = mkLambert(0x784212);
   [{ x: MARKET_CX - 28, z: MARKET_CZ - 12.2, ry: Math.PI, shirt: 0xffffff, style: 'pano' }, { x: MARKET_CX - 12, z: MARKET_CZ + 1.8, ry: Math.PI, shirt: 0xfeca57, style: 'pano' }, { x: MARKET_CX + 7, z: MARKET_CZ - 12.2, ry: Math.PI, shirt: 0x2e86de, style: 'casual' }, { x: MARKET_CX + 15, z: MARKET_CZ + 2.8, ry: Math.PI, shirt: 0xe84393, style: 'pano' }].forEach(q => {
@@ -1435,7 +1014,7 @@ try {
       mkBox(g, 0.09, 0.06, 0.09, capM, b[0], 1.05, b[1] + 0.08);
     });
     const bacia = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.24, 0.18, 8), mkMat(0x2980b9, { shininess: 45 })); bacia.position.set(-0.08, 1.12, -0.64); g.add(bacia);
-    const driver = createHuman(shirtColor, skinColor, 0x151517, 0x2f3640, 0x1e272e, { gender: 'male', noScene: true });
+    const driver = createHuman(shirtColor, skinColor, 0x151517, 0x2f3640, 0x1e272e, { gender: 'male' });
     driver.scale.set(0.84, 0.84, 0.84); driver.position.set(0, -0.02, 0.02);
     driver.userData.legL.rotation.set(-0.98, 0, -0.22); driver.userData.legR.rotation.set(-0.98, 0, 0.22);
     driver.userData.armL.rotation.set(-1.05, 0, -0.10); driver.userData.armR.rotation.set(-1.05, 0, 0.10);
@@ -1445,30 +1024,11 @@ try {
     g.userData = { wheels, hlMat }; scene.add(g); return g;
   }
 
-  function mkAvatarMesh(av, noScene = false) {
-    const a = { ...DEFAULT_AVATAR, ...(av || {}) };
-    return createHuman(
-      a.shirt ?? 0x00c8ff, a.skin ?? 0xc66f34, a.hairColor ?? 0x151517,
-      a.shoeColor ?? 0x00c8ff, a.pants ?? 0x1c2a44,
-      {
-        gender: a.gender, outfit: a.outfit, style: a.outfit === 'pano' ? 'pano' : 'casual',
-        hairStyle: a.hairStyle, glasses: a.glasses, watch: a.watch,
-        shoeStyle: a.shoeStyle, shoeColor: a.shoeColor,
-        hasBag: a.gender === 'female' && a.outfit !== 'sport', noScene
-      }
-    );
-  }
+  const mkAvatarMesh = av => av.gender === 'female' ? createHuman(av.shirt || 0x00c8ff, av.skin || 0xc66f34, 0x151517, av.shirt || 0x00c8ff, 0x1c2a44, { gender: 'female', style: 'casual', hairStyle: 'braids', hasBag: true }) : createHuman(av.shirt || 0x00c8ff, av.skin || 0xc66f34, 0x151517, av.shirt || 0x00c8ff, 0x1c2a44);
   const player = { mesh: mkAvatarMesh(myAvatar), x: -12, y: 0, z: 10, vy: 0, walkCycle: 0, money: 200, currentCar: null };
-  function rebuildPlayerAvatar() {
-    const vis = player.mesh ? player.mesh.visible : true;
-    const ry = player.mesh ? player.mesh.rotation.y : 0;
-    if (player.mesh) scene.remove(player.mesh);
-    player.mesh = mkAvatarMesh(myAvatar);
-    player.mesh.position.set(player.x, player.y, player.z);
-    player.mesh.rotation.y = ry;
-    player.mesh.visible = vis;
-  }
-  renderAvatarControls();
+  function rebuildPlayerAvatar() { const vis = player.mesh ? player.mesh.visible : true; scene.remove(player.mesh); player.mesh = mkAvatarMesh(myAvatar); player.mesh.position.set(player.x, player.y, player.z); player.mesh.visible = vis; }
+  window.selectGender = g => { myAvatar.gender = g === 'female' ? 'female' : 'male'; localStorage.setItem('neocity_player_gender', myAvatar.gender); document.getElementById('btn-gender-male').classList.toggle('selected', myAvatar.gender === 'male'); document.getElementById('btn-gender-female').classList.toggle('selected', myAvatar.gender === 'female'); rebuildPlayerAvatar(); };
+  renderAvatarSwatches(); window.selectGender(myAvatar.gender);
 
   const drivableCars = [{ name: 'Carro Desportivo', mesh: createCar3D(0xff4757), x: 5, z: 14, angle: 0, speed: 0, hw: 1.15, hl: 2.3 }, { name: 'Candongueiro', mesh: createCandongueiro3D(), x: -16, z: -8, angle: Math.PI / 2, speed: 0, hw: 1.12, hl: 2.55 }, { name: 'Candongueiro', mesh: createCandongueiro3D(), x: 10, z: 26, angle: 0, speed: 0, hw: 1.12, hl: 2.55 }, { name: 'Candongueiro Kilamba', mesh: createCandongueiro3D(), x: 205, z: 12, angle: 0, speed: 0, hw: 1.12, hl: 2.55 }, { name: 'Carro Desportivo', mesh: createCar3D(0xfeca57), x: 294, z: -14, angle: Math.PI / 2, speed: 0, hw: 1.15, hl: 2.3 }, { name: 'Candongueiro Calemba 2', mesh: createCandongueiro3D(), x: -288, z: -12, angle: Math.PI, speed: 0, hw: 1.12, hl: 2.55 }];
   drivableCars.forEach(c => { c.cosA = Math.cos(c.angle); c.sinA = Math.sin(c.angle); c.mesh.position.set(c.x, 0, c.z); c.mesh.rotation.y = c.angle; });
@@ -1484,9 +1044,16 @@ try {
     { body: 0x2f3640, shirt: 0xfeca57, skin: 0xb86b35, speed: 0.34, route: [{ x: -292, z: 68 }, { x: -292, z: -68 }, { x: -198, z: -68 }, { x: -198, z: 68 }], startWp: 1, x: -292, z: 20 }
   ].forEach(cfg => {
     const mesh = createMotoCalemba3D(cfg.body, cfg.shirt, cfg.skin);
-    const wp = cfg.route[cfg.startWp], ang = Math.atan2(wp.x - cfg.x, wp.z - cfg.z);
-    mesh.position.set(cfg.x, 0.14, cfg.z); mesh.rotation.y = ang;
-    calembaMotos.push({ mesh, x: cfg.x, z: cfg.z, drawX: cfg.x, drawZ: cfg.z, dodge: 0, angle: ang, cosA: Math.cos(ang), sinA: Math.sin(ang), speed: cfg.speed, route: cfg.route, routeIndex: cfg.startWp, blocked: false, insultUntil: 0, lastPlayerToast: 0 });
+    const wp = cfg.route[cfg.startWp];
+    const ang = Math.atan2(wp.x - cfg.x, wp.z - cfg.z);
+    mesh.position.set(cfg.x, 0.14, cfg.z);
+    mesh.rotation.y = ang;
+    calembaMotos.push({
+      mesh, x: cfg.x, z: cfg.z, drawX: cfg.x, drawZ: cfg.z, dodge: 0,
+      angle: ang, cosA: Math.cos(ang), sinA: Math.sin(ang),
+      speed: cfg.speed, route: cfg.route, routeIndex: cfg.startWp,
+      blocked: false, insultUntil: 0, lastPlayerToast: 0
+    });
   });
 
   const policeRoute = [{ x: 0, z: 0 }, { x: -195, z: 0 }, { x: -295, z: 0 }, { x: -295, z: -65 }, { x: -195, z: -65 }, { x: -195, z: -130 }, { x: -295, z: -130 }, { x: -295, z: 65 }, { x: -195, z: 65 }, { x: -195, z: 130 }, { x: -295, z: 130 }, { x: -295, z: 0 }, { x: -65, z: 0 }, { x: -65, z: 130 }, { x: 65, z: 130 }, { x: 65, z: -130 }, { x: 0, z: -130 }, { x: 0, z: 0 }, { x: 200, z: 0 }, { x: 200, z: 130 }, { x: 290, z: 130 }, { x: 290, z: -130 }, { x: 380, z: -130 }, { x: 380, z: 0 }, { x: 200, z: 0 }];
@@ -1558,7 +1125,6 @@ try {
   const motoCallElems = calembaMotos.map(() => { const d = document.createElement('div'); d.className = 'moto-shout'; d.style.display = 'none'; lotadorCallsEl.appendChild(d); return d; });
   const playerShoutEl = document.createElement('div'); playerShoutEl.className = 'player-shout'; playerShoutEl.style.display = 'none'; lotadorCallsEl.appendChild(playerShoutEl);
   let myCommentText = '', myCommentUntil = 0;
-
   window.openPlayerSayBox = () => {
     if (!hasJoined) return;
     const box = document.getElementById('player-say-box'), inp = document.getElementById('player-say-input');
@@ -1574,7 +1140,7 @@ try {
   };
   window.sendPlayerSay = () => {
     const inp = document.getElementById('player-say-input'); if (!inp || !hasJoined) return;
-    const txt = inp.value.trim().slice(0, 100); if (!txt) return;
+    const txt = inp.value.trim(); if (!txt) return;
     myCommentText = txt; myCommentUntil = Date.now() + 6500;
     inp.value = ''; window.closePlayerSayBox();
     if (isCloudMode && presenceChannel) presenceChannel.send({ type: 'broadcast', event: 'say', payload: { sessionId: mySessionId, text: txt } });
@@ -1600,37 +1166,24 @@ try {
         const st = presenceChannel.presenceState(), arr = [], activeIds = new Set();
         Object.values(st).forEach(l => { if (l && l.length) { arr.push(l[0]); if (l[0].sessionId) activeIds.add(l[0].sessionId); } });
         liveOnlineList = arr; updateAdminUI();
-        const ps = document.getElementById('prof-stats');
-        if (ps && hasJoined) ps.innerText = `Saldo: ${player.money}kz • Zona: ${lastZone} • Online: ${Math.max(1, liveOnlineList.length)}`;
         remotePlayers.forEach((rp, sid) => { if (!activeIds.has(sid)) { scene.remove(rp.mesh); if (rp.tagEl) rp.tagEl.remove(); remotePlayers.delete(sid); } });
       });
       presenceChannel.on('broadcast', { event: 'pos' }, ({ payload: p }) => {
         if (!p || p.sessionId === mySessionId) return;
         let rp = remotePlayers.get(p.sessionId);
-        const av = { ...DEFAULT_AVATAR, ...(p.avatar || {}) };
-        const sig = avatarSig(av);
+        const av = p.avatar || { gender: 'male', skin: 0xc66f34, shirt: 0x00c8ff };
         if (!rp) {
           const tagEl = document.createElement('div'); tagEl.className = 'remote-tag'; tagEl.innerText = p.name || 'Jogador'; lotadorCallsEl.appendChild(tagEl);
-          rp = { mesh: mkAvatarMesh(av), avSig: sig, x: p.x, y: p.y || 0, z: p.z, tx: p.x, ty: p.y || 0, tz: p.z, try: p.ry || 0, cycle: 0, tagEl, name: p.name, commentText: '', commentUntil: 0 };
+          rp = { mesh: mkAvatarMesh(av), x: p.x, y: p.y || 0, z: p.z, tx: p.x, ty: p.y || 0, tz: p.z, try: p.ry || 0, cycle: 0, tagEl, name: p.name, commentText: '', commentUntil: 0 };
           rp.mesh.position.set(p.x, p.y || 0, p.z); remotePlayers.set(p.sessionId, rp);
-        } else if (rp.avSig !== sig) {
-          scene.remove(rp.mesh);
-          rp.mesh = mkAvatarMesh(av);
-          rp.mesh.position.set(rp.x, rp.y, rp.z);
-          rp.avSig = sig;
         }
         rp.tx = p.x; rp.ty = p.y || 0; rp.tz = p.z; rp.try = p.ry || 0; rp.mesh.visible = !p.inCar;
       });
-      presenceChannel.on('broadcast', { event: 'say' }, ({ payload: p }) => { if (!p || p.sessionId === mySessionId) return; const rp = remotePlayers.get(p.sessionId); if (rp) { rp.commentText = String(p.text || '').slice(0, 100); rp.commentUntil = Date.now() + 6500; } });
+      presenceChannel.on('broadcast', { event: 'say' }, ({ payload: p }) => { if (!p || p.sessionId === mySessionId) return; const rp = remotePlayers.get(p.sessionId); if (rp) { rp.commentText = p.text; rp.commentUntil = Date.now() + 6500; } });
       presenceChannel.on('broadcast', { event: 'adm_money' }, ({ payload: p }) => { if (p && p.user_key === myUserKey) { player.money = p.money; showToast(`🔐 Admin definiu o teu saldo para ${p.money}kz!`); } });
-      presenceChannel.on('broadcast', { event: 'adm_ban' }, ({ payload: p }) => { if (p && p.user_key === myUserKey && !adminUnlocked) { showToast('🚫 A tua conta foi suspensa pelo Administrador.'); setTimeout(() => window.logoutPlayer(), 1200); } });
-      presenceChannel.subscribe(async s => { if (s === 'SUBSCRIBED' && hasJoined) await presenceChannel.track({ sessionId: mySessionId, name: myName, playerId: mySecurityMeta.playerId || 'Admin', zone: lastZone, joinedAt: myJoinedAt }); });
-    } else {
-      liveUsersList = Object.values(getLDB());
-      liveTotalEntradas = parseInt(localStorage.getItem('neocity_local_total') || '0', 10);
-      try { liveLogsList = JSON.parse(localStorage.getItem('neocity_local_logs') || '[]'); } catch { liveLogsList = []; }
-      updateAdminUI();
-    }
+      presenceChannel.subscribe(async s => { if (s === 'SUBSCRIBED' && hasJoined) await presenceChannel.track({ sessionId: mySessionId, name: myName, zone: lastZone, joinedAt: myJoinedAt }); });
+      fetchCloudAdminData();
+    } else { liveUsersList = Object.values(getLDB()); liveTotalEntradas = parseInt(localStorage.getItem('neocity_local_total') || '0', 10); try { liveLogsList = JSON.parse(localStorage.getItem('neocity_local_logs') || '[]'); } catch { liveLogsList = []; } updateAdminUI(); }
   }
 
   let speedBuffUntil = 0, jumpBuffUntil = 0, lastMugWarnAt = 0;
@@ -1642,24 +1195,16 @@ try {
   };
 
   function savePlayerProgress(isExiting = false) {
-    if (!hasJoined || !myUserKey || adminIsPlaying) return;
-    const plotsOut = { ...savedBuiltPlots, _avatar: myAvatar, _sec: mySecurityMeta };
-    const payload = { name: myName, money: Math.max(0, Math.floor(player.money)), x: Math.round(player.x * 10) / 10, z: Math.round(player.z * 10) / 10, built_plots: plotsOut, rewarded_bots: savedRewardedBots, last_seen: Date.now() };
-    if (mySecurityMeta.pinHash) payload.pin = 'h:' + mySecurityMeta.pinHash.slice(0, 28);
+    if (!hasJoined || !myUserKey) return;
+    const plotsOut = { ...savedBuiltPlots, _avatar: myAvatar };
+    const payload = { name: myName, pin: myPin, money: player.money, x: Math.round(player.x * 10) / 10, z: Math.round(player.z * 10) / 10, built_plots: plotsOut, rewarded_bots: savedRewardedBots, last_seen: Date.now() };
     if (isCloudMode && sb && cloudDbOk) {
       if (isExiting) fetch(`${SUPABASE_URL}/rest/v1/neocity_users?user_key=eq.${encodeURIComponent(myUserKey)}`, { method: 'PATCH', keepalive: true, headers: sbHeaders, body: JSON.stringify(payload) }).catch(() => {});
       else sb.from('neocity_users').update(payload).eq('user_key', myUserKey).then(() => {});
-    } else {
-      const db = getLDB();
-      payload.created_at = db[myUserKey]?.created_at || mySecurityMeta.createdAt || Date.now();
-      db[myUserKey] = { user_key: myUserKey, ...payload };
-      setLDB(db);
-      if (adminUnlocked) { liveUsersList = Object.values(db); updateAdminUI(); }
-    }
+    } else { const db = getLDB(); payload.created_at = db[myUserKey]?.created_at || Date.now(); db[myUserKey] = { user_key: myUserKey, ...payload }; setLDB(db); liveUsersList = Object.values(db); updateAdminUI(); }
   }
   function sendExitLog() {
-    if (!hasJoined || exitSent || adminIsPlaying) return;
-    exitSent = true; savePlayerProgress(true);
+    if (!hasJoined || exitSent) return; exitSent = true; savePlayerProgress(true);
     if (isCloudMode && cloudDbOk) fetch(`${SUPABASE_URL}/rest/v1/neocity_logs`, { method: 'POST', keepalive: true, headers: sbHeaders, body: JSON.stringify({ name: myName, action: 'saiu', zone: lastZone, created_at: Date.now() }) }).catch(() => {});
     else try { const l = JSON.parse(localStorage.getItem('neocity_local_logs') || '[]'); l.push({ name: myName, action: 'saiu', zone: lastZone, created_at: Date.now() }); localStorage.setItem('neocity_local_logs', JSON.stringify(l.slice(-100))); } catch {}
   }
@@ -1681,217 +1226,101 @@ try {
   function applySavedUserData(d) {
     player.money = typeof d.money === 'number' ? d.money : 200; player.x = typeof d.x === 'number' ? d.x : -12; player.z = typeof d.z === 'number' ? d.z : 10;
     const bp = d.built_plots || {};
-    if (bp._avatar) { myAvatar = { ...DEFAULT_AVATAR, ...bp._avatar }; localStorage.setItem('neocity_player_avatar_v2', JSON.stringify(myAvatar)); renderAvatarControls(); rebuildPlayerAvatar(); }
-    if (bp._sec) mySecurityMeta = { ...mySecurityMeta, ...bp._sec };
-    savedBuiltPlots = {}; Object.keys(bp).forEach(k => { if (k !== '_avatar' && k !== '_sec') { savedBuiltPlots[k] = bp[k]; applyPlotBuild(parseInt(k, 10), bp[k]); } });
+    if (bp._avatar) { myAvatar = { ...myAvatar, ...bp._avatar }; localStorage.setItem('neocity_player_gender', myAvatar.gender); localStorage.setItem('neocity_player_skin', String(myAvatar.skin)); localStorage.setItem('neocity_player_shirt', String(myAvatar.shirt)); rebuildPlayerAvatar(); }
+    savedBuiltPlots = {}; Object.keys(bp).forEach(k => { if (k !== '_avatar') { savedBuiltPlots[k] = bp[k]; applyPlotBuild(parseInt(k, 10), bp[k]); } });
     const sp = applySolidCollisions(player.x, player.z, 0.55); player.x = sp.x; player.z = sp.z;
     player.y = getGroundY(player.x, player.z);
     player.mesh.position.set(player.x, player.y, player.z);
     savedRewardedBots = d.rewarded_bots || {}; bots.forEach(b => { if (savedRewardedBots[b.name]) b.rewarded = true; });
   }
 
-  async function finalizeEnterGame(name, userKey, existingData, isNewAccount = false) {
-    myName = name; myUserKey = userKey; myJoinedAt = Date.now(); exitSent = false; adminIsPlaying = false;
-    document.getElementById('adm-return-btn').style.display = 'none';
-    localStorage.setItem('neocity_player_name', name);
-    if (existingData) {
-      applySavedUserData(existingData);
-      showToast(`🔄 Bem-vindo de volta, ${name}! ID: ${mySecurityMeta.playerId || 'Ativo'} (${player.money}kz)`);
-    } else {
-      showToast(`✅ Conta criada! O teu ID Único é ${mySecurityMeta.playerId}`);
-    }
+  async function finalizeEnterGame(name, pin, userKey, existingData) {
+    myName = name; myPin = pin; myUserKey = userKey; myJoinedAt = Date.now();
+    localStorage.setItem('neocity_player_name', name); localStorage.setItem('neocity_player_pin', pin);
+    if (existingData) { applySavedUserData(existingData); showToast(`🔄 Bem-vindo de volta, ${name}! (${player.money}kz)`); }
+    else showToast(`✅ Conta registada! Bem-vindo(a), ${name}!`);
     hasJoined = true; document.getElementById('login-screen').style.display = 'none';
-    if (!isNewAccount) savePlayerProgress();
+    if (cloudDbOk) savePlayerProgress();
     const sz = detectZone(player.x, player.z); lastZone = sz; document.getElementById('zone-ui').innerText = `📍 ${sz}`;
     if (isCloudMode && sb) {
       if (cloudDbOk) try { await sb.from('neocity_logs').insert({ name: myName, action: 'entrou', zone: sz, created_at: myJoinedAt }); } catch {}
-      if (presenceChannel) try { await presenceChannel.track({ sessionId: mySessionId, name: myName, playerId: mySecurityMeta.playerId, zone: sz, joinedAt: myJoinedAt }); } catch {}
-    } else {
+      if (presenceChannel) try { await presenceChannel.track({ sessionId: mySessionId, name: myName, zone: sz, joinedAt: myJoinedAt }); } catch {}
+      if (cloudDbOk) fetchCloudAdminData();
+    }
+    if (!isCloudMode || !cloudDbOk) {
       liveTotalEntradas += 1; localStorage.setItem('neocity_local_total', String(liveTotalEntradas));
-      if (!liveOnlineList.some(u => u.name === myName)) liveOnlineList.push({ name: myName, playerId: mySecurityMeta.playerId, zone: sz, joinedAt: myJoinedAt });
+      if (!liveOnlineList.some(u => u.name === myName)) liveOnlineList.push({ name: myName, zone: sz, joinedAt: myJoinedAt });
       liveLogsList.push({ name: myName, action: 'entrou', zone: sz, created_at: myJoinedAt });
       if (liveLogsList.length > 100) liveLogsList = liveLogsList.slice(-100);
-      localStorage.setItem('neocity_local_logs', JSON.stringify(liveLogsList));
+      localStorage.setItem('neocity_local_logs', JSON.stringify(liveLogsList)); updateAdminUI();
     }
   }
 
   window.submitLogin = async () => {
-    const nI = document.getElementById('login-name-input'), pI = document.getElementById('login-pin-input'), p2I = document.getElementById('login-pin2-input'), errEl = document.getElementById('login-error'), btn = document.getElementById('login-submit-btn');
-    const name = (nI ? nI.value.trim() : ''), pin = (pI ? pI.value.trim() : ''), pin2 = (p2I ? p2I.value.trim() : '');
-    errEl.style.display = 'none';
-
-    if (Date.now() < loginLockUntil) {
-      const rem = Math.ceil((loginLockUntil - Date.now()) / 1000);
-      errEl.innerText = `⏳ Muitas tentativas erradas. Aguarda ${rem}s para tentar novamente.`; errEl.style.display = 'block'; return;
-    }
+    const nI = document.getElementById('login-name-input'), pI = document.getElementById('login-pin-input'), errEl = document.getElementById('login-error'), btn = document.getElementById('login-submit-btn');
+    const name = (nI ? nI.value.trim() : ''), pin = (pI ? pI.value.trim() : ''); errEl.style.display = 'none';
     if (name.length < 2) { errEl.innerText = 'Escreve um nome com pelo menos 2 letras.'; errEl.style.display = 'block'; return; }
-    if (!/^[a-zA-Z0-9À-ÿ _-]+$/.test(name)) { errEl.innerText = 'O nome só pode conter letras, números, espaços ou (- _).'; errEl.style.display = 'block'; return; }
-    if (pin.length < 4) { errEl.innerText = 'O PIN/Senha deve ter pelo menos 4 caracteres para maior segurança.'; errEl.style.display = 'block'; return; }
-    if (authMode === 'register' && pin !== pin2) { errEl.innerText = '❌ Os dois PINs não coincidem! Confirma o mesmo PIN.'; errEl.style.display = 'block'; return; }
-
+    if (pin.length < 2) { errEl.innerText = 'Escreve um PIN/Senha (mínimo 2 dígitos).'; errEl.style.display = 'block'; return; }
     const uk = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9_-]/g, '_');
-    const pinHash = await hashUserPin(uk, pin);
-
     if (isCloudMode && sb) {
-      btn.disabled = true; btn.innerText = '⏳ A verificar segurança...';
+      btn.disabled = true; btn.innerText = '⏳ A entrar...';
       try {
         const { data, error } = await sb.from('neocity_users').select('*').eq('user_key', uk).maybeSingle();
         if (error) throw error;
         cloudDbOk = true;
         if (authMode === 'login') {
           if (!data) { errEl.innerText = '❌ Conta não encontrada! Toca em "📝 Criar conta" acima.'; errEl.style.display = 'block'; return; }
-          const sec = data.built_plots?._sec || {};
-          if (sec.banned) { errEl.innerText = '🚫 Esta conta foi suspensa pelo Administrador.'; errEl.style.display = 'block'; return; }
-          const isValidHash = sec.pinHash ? (sec.pinHash === pinHash) : (String(data.pin) === String(pin));
-          if (!isValidHash) {
-            loginFailCount++;
-            if (loginFailCount >= 5) { loginLockUntil = Date.now() + 30000; loginFailCount = 0; }
-            errEl.innerText = '❌ PIN incorreto! Só podes entrar com o PIN exato desta conta.'; errEl.style.display = 'block'; return;
-          }
-          loginFailCount = 0;
-          mySecurityMeta = { pinHash, playerId: sec.playerId || generatePlayerId(), banned: false, createdAt: sec.createdAt || data.created_at || Date.now() };
-          await finalizeEnterGame(data.name || name, uk, data, false);
+          if (String(data.pin) !== String(pin)) { errEl.innerText = '❌ PIN incorreto! Tenta novamente.'; errEl.style.display = 'block'; return; }
+          await finalizeEnterGame(data.name || name, pin, uk, data);
         } else {
           if (data) { errEl.innerText = '❌ Este nome já está registado! Usa "🔑 Já tenho conta" ou escolhe outro nome.'; errEl.style.display = 'block'; return; }
-          const now = Date.now();
-          mySecurityMeta = { pinHash, playerId: generatePlayerId(), banned: false, createdAt: now };
-          const bpInit = { _avatar: myAvatar, _sec: mySecurityMeta };
-          const { error: ie } = await sb.from('neocity_users').insert({ user_key: uk, name, pin: 'h:' + pinHash.slice(0, 28), money: 200, x: -12, z: 10, built_plots: bpInit, rewarded_bots: {}, created_at: now, last_seen: now });
+          const now = Date.now(), { error: ie } = await sb.from('neocity_users').insert({ user_key: uk, name, pin, money: 200, x: -12, z: 10, built_plots: { _avatar: myAvatar }, rewarded_bots: {}, created_at: now, last_seen: now });
           if (ie) throw ie;
-          await finalizeEnterGame(name, uk, null, true);
+          await finalizeEnterGame(name, pin, uk, null);
         }
       } catch (err) {
-        errEl.innerText = '⚠️ Erro de ligação segura ao servidor (' + (err?.message || 'tenta novamente') + ').';
-        errEl.style.display = 'block';
+        cloudDbOk = false;
+        const db = getLDB();
+        if (authMode === 'login' && db[uk] && String(db[uk].pin) !== String(pin)) { errEl.innerText = '❌ PIN incorreto!'; errEl.style.display = 'block'; return; }
+        await finalizeEnterGame(db[uk]?.name || name, pin, uk, db[uk] || null);
+        showToast('⚠️ Aviso Supabase (' + (err?.message || 'verifica SQL') + ') — entraste mesmo assim!');
       }
-      finally { btn.disabled = false; btn.innerText = authMode === 'login' ? '🚀 Entrar na Cidade' : '✅ Criar Conta e Entrar'; }
+      finally { btn.disabled = false; btn.innerText = authMode === 'login' ? '🚀 Entrar na Cidade' : '✅ Registar e Entrar'; }
     } else {
       cloudDbOk = false;
       const db = getLDB();
       if (authMode === 'login') {
         if (!db[uk]) { errEl.innerText = '❌ Conta não encontrada! Toca em "📝 Criar conta" acima.'; errEl.style.display = 'block'; return; }
-        const sec = db[uk].built_plots?._sec || {};
-        if (sec.banned) { errEl.innerText = '🚫 Esta conta foi suspensa pelo Administrador.'; errEl.style.display = 'block'; return; }
-        const ok = sec.pinHash ? (sec.pinHash === pinHash) : (String(db[uk].pin) === String(pin));
-        if (!ok) { errEl.innerText = '❌ PIN incorreto!'; errEl.style.display = 'block'; return; }
-        mySecurityMeta = { pinHash, playerId: sec.playerId || generatePlayerId(), banned: false, createdAt: sec.createdAt || Date.now() };
-        finalizeEnterGame(db[uk].name || name, uk, db[uk], false);
+        if (String(db[uk].pin) !== String(pin)) { errEl.innerText = '❌ PIN incorreto!'; errEl.style.display = 'block'; return; }
+        finalizeEnterGame(db[uk].name || name, pin, uk, db[uk]);
       } else {
         if (db[uk]) { errEl.innerText = '❌ Este nome já existe! Toca em "🔑 Já tenho conta".'; errEl.style.display = 'block'; return; }
-        mySecurityMeta = { pinHash, playerId: generatePlayerId(), banned: false, createdAt: Date.now() };
-        finalizeEnterGame(name, uk, null, false);
+        finalizeEnterGame(name, pin, uk, null);
       }
     }
   };
 
-  // Perfil do Usuário (Sem privilégios de Admin)
-  window.openProfileModal = () => {
-    if (!hasJoined) return;
-    document.getElementById('prof-name').innerText = myName || 'Jogador';
-    document.getElementById('prof-id').innerText = mySecurityMeta.playerId || 'ADMIN-SESSION';
-    document.getElementById('prof-stats').innerText = `Saldo: ${player.money}kz • Zona: ${lastZone} • Online: ${Math.max(1, liveOnlineList.length)}`;
-    mountAvatarDesigner('profile');
-    document.getElementById('profile-modal').style.display = 'flex';
-  };
-  window.closeProfileModal = () => { document.getElementById('profile-modal').style.display = 'none'; };
-  window.saveAvatarFromProfile = () => {
-    saveLocalAvatarAndRefresh();
-    savePlayerProgress();
-    window.closeProfileModal();
-    showToast('🎨 Avatar atualizado e guardado na tua conta!');
-  };
-  window.logoutPlayer = () => {
-    sendExitLog();
-    hasJoined = false; adminIsPlaying = false;
-    window.closeProfileModal();
-    document.getElementById('adm-return-btn').style.display = 'none';
-    document.getElementById('login-pin-input').value = '';
-    document.getElementById('login-pin2-input').value = '';
-    document.getElementById('login-screen').style.display = 'flex';
-  };
-
-  // Ambiente Exclusivo e Separado do Administrador
   let adminPollTimer = null;
-  window.openAdminPortal = () => {
-    document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('profile-modal').style.display = 'none';
-    document.getElementById('admin-portal').style.display = 'flex';
-    if (adminUnlocked) {
-      document.getElementById('admin-auth-box').style.display = 'none';
-      document.getElementById('admin-dashboard').style.display = 'flex';
-      fetchCloudAdminData(); updateAdminUI();
-      if (!adminPollTimer) adminPollTimer = setInterval(() => { if (adminUnlocked && document.getElementById('admin-portal').style.display === 'flex') fetchCloudAdminData(); }, 4000);
-    } else {
-      document.getElementById('admin-auth-box').style.display = 'flex';
-      document.getElementById('admin-dashboard').style.display = 'none';
-      const ai = document.getElementById('admin-pass-input'); if (ai) setTimeout(() => ai.focus(), 60);
-    }
-  };
-  window.closeAdminPortal = () => {
-    document.getElementById('admin-portal').style.display = 'none';
-    if (adminPollTimer) { clearInterval(adminPollTimer); adminPollTimer = null; }
-    if (!hasJoined) document.getElementById('login-screen').style.display = 'flex';
-  };
-  window.unlockAdmin = async () => {
-    const errEl = document.getElementById('admin-auth-error'), inp = document.getElementById('admin-pass-input');
-    errEl.style.display = 'none';
-    if (Date.now() < admLockUntil) {
-      errEl.innerText = `⏳ Bloqueado por segurança (${Math.ceil((admLockUntil - Date.now()) / 1000)}s).`; errEl.style.display = 'block'; return;
-    }
-    const ok = await verifyAdminPass(inp ? inp.value : '');
-    if (ok) {
-      admFailCount = 0; adminUnlocked = true;
-      if (inp) inp.value = '';
-      window.openAdminPortal();
-    } else {
-      admFailCount++;
-      if (admFailCount >= 5) { admLockUntil = Date.now() + 30000; admFailCount = 0; }
-      errEl.innerText = '❌ Chave de Administrador incorreta!'; errEl.style.display = 'block';
-    }
-  };
-  window.enterCityAsAdmin = () => {
-    if (!adminUnlocked) return;
-    adminIsPlaying = true; hasJoined = true;
-    myName = myName || 'Administrador'; myUserKey = myUserKey || '_admin_view';
-    mySecurityMeta.playerId = 'ADMIN';
-    document.getElementById('admin-portal').style.display = 'none';
-    document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('adm-return-btn').style.display = 'inline-block';
-    if (isCloudMode && presenceChannel) presenceChannel.track({ sessionId: mySessionId, name: '[ADMIN] ' + myName, playerId: 'ADMIN', zone: lastZone, joinedAt: Date.now() });
-    showToast('🛡️ Entraste no Mapa 3D em Modo Administrador!');
-  };
+  window.openAdminModal = () => { document.getElementById('admin-modal').style.display = 'flex'; if (adminUnlocked) { fetchCloudAdminData(); updateAdminUI(); if (!adminPollTimer) adminPollTimer = setInterval(() => { if (adminUnlocked && document.getElementById('admin-modal').style.display === 'flex') fetchCloudAdminData(); }, 4000); } };
+  window.closeAdminModal = () => { document.getElementById('admin-modal').style.display = 'none'; if (adminPollTimer) { clearInterval(adminPollTimer); adminPollTimer = null; } };
+  window.unlockAdmin = () => { if (document.getElementById('admin-pass-input').value === ADMIN_PASS) { adminUnlocked = true; document.getElementById('admin-auth-box').style.display = 'none'; document.getElementById('admin-dashboard').style.display = 'flex'; window.openAdminModal(); } else showToast('❌ Senha de Admin incorreta!'); };
 
-  // Acesso discreto ao Portal Admin: ?admin=1, Ctrl+Shift+A ou 5 toques na versão Beta no ecrã de login
-  const urlParams = new URLSearchParams(window.location.search);
-  window.addEventListener('keydown', e => {
-    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') { e.preventDefault(); window.openAdminPortal(); }
-  });
-  let betaTapCount = 0, betaTapTimer = null;
-  const betaTapEl = document.getElementById('beta-version-tap');
-  if (betaTapEl) betaTapEl.addEventListener('click', () => {
-    betaTapCount++;
-    clearTimeout(betaTapTimer);
-    betaTapTimer = setTimeout(() => { betaTapCount = 0; }, 2200);
-    if (betaTapCount >= 5) { betaTapCount = 0; window.openAdminPortal(); }
-  });
-
-  const lI = document.getElementById('login-name-input'), pI = document.getElementById('login-pin-input'), p2I = document.getElementById('login-pin2-input'), aI = document.getElementById('admin-pass-input');
-  if (myName && lI) lI.value = myName;
+  const lI = document.getElementById('login-name-input'), pI = document.getElementById('login-pin-input'), aI = document.getElementById('admin-pass-input');
+  if (myName && lI) lI.value = myName; if (myPin && pI) pI.value = myPin;
   if (lI) lI.addEventListener('keydown', e => { if (e.key === 'Enter') window.submitLogin(); });
   if (pI) pI.addEventListener('keydown', e => { if (e.key === 'Enter') window.submitLogin(); });
-  if (p2I) p2I.addEventListener('keydown', e => { if (e.key === 'Enter') window.submitLogin(); });
   if (aI) aI.addEventListener('keydown', e => { if (e.key === 'Enter') window.unlockAdmin(); });
   startPresence();
-  setInterval(() => { if (hasJoined && !adminIsPlaying) savePlayerProgress(); }, 5000);
+  setInterval(() => { if (hasJoined) savePlayerProgress(); }, 5000);
   let lastSentPos = '';
   setInterval(() => {
     if (hasJoined && isCloudMode && presenceChannel) {
-      const p = { sessionId: mySessionId, name: adminIsPlaying ? `[ADMIN] ${myName}` : myName, x: Math.round(player.x * 10) / 10, y: Math.round(player.y * 10) / 10, z: Math.round(player.z * 10) / 10, ry: Math.round((player.mesh ? player.mesh.rotation.y : 0) * 100) / 100, avatar: myAvatar, inCar: Boolean(player.currentCar) };
-      const sig = `${p.x},${p.y},${p.z},${p.ry},${p.inCar},${avatarSig(myAvatar)}`;
+      const p = { sessionId: mySessionId, name: myName, x: Math.round(player.x * 10) / 10, y: Math.round(player.y * 10) / 10, z: Math.round(player.z * 10) / 10, ry: Math.round((player.mesh ? player.mesh.rotation.y : 0) * 100) / 100, avatar: myAvatar, inCar: Boolean(player.currentCar) };
+      const sig = `${p.x},${p.y},${p.z},${p.ry},${p.inCar}`;
       if (sig !== lastSentPos) { lastSentPos = sig; presenceChannel.send({ type: 'broadcast', event: 'pos', payload: p }); }
     }
   }, 250);
-  function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block'; setTimeout(() => { t.style.display = 'none'; }, 3400); }
+  function showToast(msg) { const t = document.getElementById('toast'); t.innerText = msg; t.style.display = 'block'; setTimeout(() => { t.style.display = 'none'; }, 3200); }
 
   const bubbleEl = document.getElementById('npc-bubble');
   let nearbyBot = null, activeChatBot = null, chatHistory = [], currentOptions = [], lastBubbleState = '';
@@ -1930,7 +1359,7 @@ try {
     if (/(arreiou|p[aã]o|loja|comprar|barato|supermercado)/.test(m)) return 'O Supermercado Arreiou tá aberto! Entra pelas portas de vidro para comprar pão quente e sumo!';
     return ['Haha, tens razão! Este bairro de casas baixas com o Epic Sana ao centro está lindo!', 'Já foste dançar no Salão de Festa do Epic Sana?', 'Boa conversa! Se precisares de algo, estou por aqui.', 'NeoCity, Calemba 2 e Kilamba nunca param!'][Math.floor(Math.random() * 4)];
   }
-  window.sendCustomChat = () => { const inp = document.getElementById('chat-input'); if (!inp || !activeChatBot) return; const t = inp.value.trim().slice(0, 80); if (!t) return; chatHistory.push({ from: 'player', text: t }); chatHistory.push({ from: 'npc', text: getSmartReply(activeChatBot, t) }); renderChatBubble(true); };
+  window.sendCustomChat = () => { const inp = document.getElementById('chat-input'); if (!inp || !activeChatBot) return; const t = inp.value.trim(); if (!t) return; chatHistory.push({ from: 'player', text: t }); chatHistory.push({ from: 'npc', text: getSmartReply(activeChatBot, t) }); renderChatBubble(true); };
   function renderPromptBubble(bot) { const sk = `prompt:${bot.name}`; if (lastBubbleState === sk) return; lastBubbleState = sk; bubbleEl.innerHTML = `<button class="npc-prompt" onclick="openNearbyChat()">💬 <strong>${esc(bot.name)}</strong> <span>• Conversar <span class="k" style="font-size:10px;">E / ◻️</span></span></button>`; }
   function renderChatBubble(refocus = false) {
     if (!activeChatBot) return; lastBubbleState = `chat:${activeChatBot.name}:${chatHistory.length}`;
@@ -2097,27 +1526,13 @@ try {
   }
   const hideTag = el => { if (el._vis !== false) { el.style.display = 'none'; el._vis = false; } };
 
-  document.getElementById('loading-screen').style.display = 'none';
-  if (urlParams.get('admin') === '1' || urlParams.get('admin') === 'true') window.openAdminPortal();
-  else document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('loading-screen').style.display = 'none'; document.getElementById('login-screen').style.display = 'flex';
 
   function animate() {
     requestAnimationFrame(animate);
     frameCount++;
     const nowPerf = performance.now(), dtSec = Math.min(0.1, Math.max(0.001, (nowPerf - lastFrameTime) / 1000)), step60 = Math.min(2.5, dtSec * 60);
     lastFrameTime = nowPerf;
-
-    // Renderizar o palco 3D do Avatar apenas quando visível (0 custo em jogo)
-    const previewVisible = (document.getElementById('login-screen').style.display === 'flex' && authMode === 'register') || (document.getElementById('profile-modal').style.display === 'flex');
-    if (previewVisible && prevRenderer && prevScene && prevCamera) {
-      if (prevAutoSpin) prevYaw += 0.012 * step60;
-      if (prevMesh) prevMesh.rotation.y = prevYaw;
-      const targetCamY = prevZoomFace ? 2.15 : 1.48, targetCamZ = prevZoomFace ? 1.55 : 3.65, lookY = prevZoomFace ? 2.12 : 1.28;
-      prevCamera.position.y += (targetCamY - prevCamera.position.y) * 0.14;
-      prevCamera.position.z += (targetCamZ - prevCamera.position.z) * 0.14;
-      prevCamera.lookAt(0, lookY, 0);
-      prevRenderer.render(prevScene, prevCamera);
-    }
 
     const now = Date.now(), hasSpeedBuff = now < speedBuffUntil, hasJumpBuff = now < jumpBuffUntil;
     const nextBuff = (hasSpeedBuff && hasJumpBuff) ? '⚡ Turbo + Salto' : (hasSpeedBuff ? '🥖 +Velocidade' : (hasJumpBuff ? '🥤 +Super Salto' : ''));
@@ -2236,7 +1651,7 @@ try {
         else if (currentZone === 'Calemba 2') showToast('🌫️ Calemba 2 — Cuidado com os Marginais!');
         else if (currentZone === 'Arredores') showToast('🌿 Área Livre para Expansão');
         else showToast('🏡 Bairro de NeoCity');
-        if (isCloudMode && presenceChannel) presenceChannel.track({ sessionId: mySessionId, name: adminIsPlaying ? `[ADMIN] ${myName}` : myName, playerId: mySecurityMeta.playerId, zone: currentZone, joinedAt: myJoinedAt });
+        if (isCloudMode && presenceChannel) presenceChannel.track({ sessionId: mySessionId, name: myName, zone: currentZone, joinedAt: myJoinedAt });
         else if (liveOnlineList.length) { liveOnlineList[0].zone = currentZone; updateAdminUI(); }
       }
     }
@@ -2310,29 +1725,42 @@ try {
       const vis = Math.abs(m.x - player.x) < cullDist && Math.abs(m.z - player.z) < cullDist;
       if (m.mesh.visible !== vis) m.mesh.visible = vis;
       const wp = m.route[m.routeIndex], dx = wp.x - m.x, dz = wp.z - m.z, dist = Math.hypot(dx, dz);
-      if (dist < 1.1) m.routeIndex = (m.routeIndex + 1) % m.route.length;
-      else { const ang = Math.atan2(dx, dz); m.angle = ang; m.cosA = Math.cos(ang); m.sinA = Math.sin(ang); }
+      if (dist < 1.1) {
+        m.routeIndex = (m.routeIndex + 1) % m.route.length;
+      } else {
+        const ang = Math.atan2(dx, dz);
+        m.angle = ang; m.cosA = Math.cos(ang); m.sinA = Math.sin(ang);
+      }
 
       let targetDodge = 0;
       for (let j = 0; j < calembaMotos.length; j++) {
         if (j === mi) continue;
         const o = calembaMotos[j], ox = (o.drawX ?? o.x) - m.x, oz = (o.drawZ ?? o.z) - m.z;
-        const fwdO = ox * m.sinA + oz * m.cosA, latO = ox * m.cosA - oz * m.sinA;
+        const fwdO = ox * m.sinA + oz * m.cosA;
+        const latO = ox * m.cosA - oz * m.sinA;
         const sameDir = (m.sinA * o.sinA + m.cosA * o.cosA) > 0.35;
-        if (sameDir && fwdO > -2.2 && fwdO < 9.5 && Math.abs(latO) < 1.85) { targetDodge = Math.abs(latO) > 0.7 ? (latO > 0 ? -1.95 : 1.95) : (mi > j ? 1.95 : -1.95); break; }
-        else if (!sameDir && fwdO > 0.2 && fwdO < 8.0 && Math.abs(latO) < 1.95) { targetDodge = 1.9; break; }
+        if (sameDir && fwdO > -2.2 && fwdO < 9.5 && Math.abs(latO) < 1.85) {
+          targetDodge = Math.abs(latO) > 0.7 ? (latO > 0 ? -1.95 : 1.95) : (mi > j ? 1.95 : -1.95);
+          break;
+        } else if (!sameDir && fwdO > 0.2 && fwdO < 8.0 && Math.abs(latO) < 1.95) {
+          targetDodge = 1.9;
+          break;
+        }
       }
       m.dodge += (targetDodge - m.dodge) * Math.min(1, 0.14 * step60);
       const curX = m.x + m.cosA * m.dodge, curZ = m.z - m.sinA * m.dodge;
       m.drawX = curX; m.drawZ = curZ;
 
       const isInFront = (ex, ez, maxF = 6.5, maxL = 1.85) => {
-        const rx = ex - curX, rz = ez - curZ, fwdD = rx * m.sinA + rz * m.cosA;
+        const rx = ex - curX, rz = ez - curZ;
+        const fwdD = rx * m.sinA + rz * m.cosA;
         if (fwdD <= 0.6 || fwdD >= maxF) return false;
         return Math.abs(rx * m.cosA - rz * m.sinA) < maxL;
       };
       let hitPlayer = false, hitOther = false;
-      if (hasJoined && isInFront(player.x, player.z, player.currentCar ? 7.4 : 6.5, player.currentCar ? 2.1 : 1.85)) hitPlayer = true;
+      if (hasJoined && isInFront(player.x, player.z, player.currentCar ? 7.4 : 6.5, player.currentCar ? 2.1 : 1.85)) {
+        hitPlayer = true;
+      }
       if (!hitPlayer) {
         for (let j = 0; j < bots.length; j++) if (isInFront(bots[j].x, bots[j].z)) { hitOther = true; break; }
         if (!hitOther) for (let j = 0; j < marginais.length; j++) if (marginais[j].arrestState === 'free' && isInFront(marginais[j].x, marginais[j].z)) { hitOther = true; break; }
@@ -2343,15 +1771,24 @@ try {
       m.blocked = hitPlayer || hitOther;
       if (m.blocked) {
         m.insultUntil = now + 2200;
-        if (hitPlayer && now - m.lastPlayerToast > 3500) { m.lastPlayerToast = now; showToast('🏍️ Mototaxista: "Sai da frente caralho, queres me trazer azar!"'); }
+        if (hitPlayer && now - m.lastPlayerToast > 3500) {
+          m.lastPlayerToast = now;
+          showToast('🏍️ Mototaxista: "Sai da frente caralho, queres me trazer azar!"');
+        }
       } else {
         const w2 = m.route[m.routeIndex], vx = w2.x - m.x, vz = w2.z - m.z, vd = Math.hypot(vx, vz);
-        if (vd > 0.01) { m.x += (vx / vd) * m.speed * step60; m.z += (vz / vd) * m.speed * step60; }
+        if (vd > 0.01) {
+          m.x += (vx / vd) * m.speed * step60;
+          m.z += (vz / vd) * m.speed * step60;
+        }
       }
       if (vis) {
-        m.mesh.position.set(curX, 0.14, curZ); m.mesh.rotation.y = m.angle;
+        m.mesh.position.set(curX, 0.14, curZ);
+        m.mesh.rotation.y = m.angle;
         if (m.mesh.userData.hlMat) m.mesh.userData.hlMat.color.setHex((m.blocked && Math.floor(nowPerf / 140) % 2 === 0) ? 0xffffff : 0xfff5c0);
-        if (!m.blocked && m.mesh.userData.wheels) for (let w = 0; w < m.mesh.userData.wheels.length; w++) m.mesh.userData.wheels[w].rotation.x += m.speed * 0.45 * step60;
+        if (!m.blocked && m.mesh.userData.wheels) {
+          for (let w = 0; w < m.mesh.userData.wheels.length; w++) m.mesh.userData.wheels[w].rotation.x += m.speed * 0.45 * step60;
+        }
       }
     });
 
@@ -2368,15 +1805,22 @@ try {
       if (b.stationary) {
         if (!vis || b.isEsquadraGuard) return;
         if (b.isPartyDancer) {
-          b.cycle += 0.18 * step60; const jump = Math.abs(Math.sin(b.cycle)) * 0.22;
-          b.mesh.position.set(b.x, botY + jump, b.z); b.mesh.rotation.y = Math.sin(b.cycle * 0.35) * 0.9;
-          b.mesh.userData.legL.rotation.x = Math.sin(b.cycle) * 0.45; b.mesh.userData.legR.rotation.x = -Math.sin(b.cycle) * 0.45;
-          b.mesh.userData.armL.rotation.x = -1.7 + Math.sin(b.cycle) * 0.45; b.mesh.userData.armR.rotation.x = -1.7 - Math.sin(b.cycle) * 0.45;
+          b.cycle += 0.18 * step60;
+          const jump = Math.abs(Math.sin(b.cycle)) * 0.22;
+          b.mesh.position.set(b.x, botY + jump, b.z);
+          b.mesh.rotation.y = Math.sin(b.cycle * 0.35) * 0.9;
+          b.mesh.userData.legL.rotation.x = Math.sin(b.cycle) * 0.45;
+          b.mesh.userData.legR.rotation.x = -Math.sin(b.cycle) * 0.45;
+          b.mesh.userData.armL.rotation.x = -1.7 + Math.sin(b.cycle) * 0.45;
+          b.mesh.userData.armR.rotation.x = -1.7 - Math.sin(b.cycle) * 0.45;
           return;
         }
         if (b.isDJ) {
-          b.cycle += 0.20 * step60; b.mesh.position.set(b.x, 0.78, b.z); b.mesh.rotation.y = b.fixedAngle || 0;
-          b.mesh.userData.armL.rotation.x = -1.1 + Math.sin(b.cycle) * 0.25; b.mesh.userData.armR.rotation.x = -1.4 - Math.sin(b.cycle) * 0.35;
+          b.cycle += 0.20 * step60;
+          b.mesh.position.set(b.x, 0.78, b.z);
+          b.mesh.rotation.y = b.fixedAngle || 0;
+          b.mesh.userData.armL.rotation.x = -1.1 + Math.sin(b.cycle) * 0.25;
+          b.mesh.userData.armR.rotation.x = -1.4 - Math.sin(b.cycle) * 0.35;
           return;
         }
         b.mesh.position.set(b.x, b.isLotador ? 0.12 : botY, b.z); b.mesh.rotation.y = b.fixedAngle || 0;
