@@ -42,6 +42,24 @@ html
     .admin-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; background: rgba(255,255,255,0.05); border-radius: 8px; gap: 6px; flex-wrap: wrap; }
     .adm-mini-btn { border: none; border-radius: 6px; padding: 3px 7px; font-size: 11px; font-weight: 800; cursor: pointer; touch-action: manipulation; }
     .badge-mode { font-size: 11px; padding: 4px 10px; border-radius: 20px; text-align: center; font-weight: 700; }
+    #guide-modal { position: fixed; inset: 0; background: rgba(9,13,22,0.86); z-index: 54; display: none; justify-content: center; align-items: center; padding: 14px; }
+    .guide-card { width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; touch-action: pan-y; background: rgba(13,20,34,0.98); border: 2px solid #feca57; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 22px 55px rgba(0,0,0,0.75); }
+    .guide-card * { touch-action: pan-y; }
+    .guide-card button { touch-action: manipulation; }
+    .goal-banner { background: linear-gradient(135deg, rgba(254,202,87,0.22), rgba(29,209,161,0.18)); border: 1.5px solid #feca57; border-radius: 15px; padding: 12px; text-align: center; display: flex; flex-direction: column; gap: 6px; }
+    .goal-title { font-size: 14px; font-weight: 900; color: #feca57; }
+    .goal-desc { font-size: 13px; color: #ffffff; line-height: 1.38; }
+    .goal-progress-wrap { width: 100%; height: 10px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; margin-top: 2px; }
+    .goal-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #feca57, #1dd1a1); border-radius: 99px; transition: width 0.3s ease; }
+    .goal-progress-txt { font-size: 11.5px; font-weight: 800; color: #1dd1a1; }
+    .guide-sec-title { font-size: 13px; font-weight: 800; color: #00d2d3; display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .job-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .job-item { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column; gap: 3px; }
+    .job-item strong { font-size: 12.5px; color: #fff; }
+    .job-item span { font-size: 11px; color: #c8d6e5; line-height: 1.3; }
+    .house-box { background: rgba(46,134,222,0.14); border: 1px solid rgba(0,210,211,0.45); border-radius: 12px; padding: 10px 12px; font-size: 12px; color: #dff9fb; line-height: 1.4; }
+    .guide-obs { background: rgba(255,159,67,0.14); border: 1.5px dashed #ff9f43; border-radius: 12px; padding: 9px 11px; font-size: 11.8px; color: #ffda79; line-height: 1.38; font-weight: 600; text-align: center; }
+    @media (max-width: 480px) { .job-list { grid-template-columns: 1fr; } }
     #hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 10; gap: 8px; flex-wrap: wrap; }
     .pill { background: rgba(12,16,26,0.84); backdrop-filter: blur(12px); padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14); display: flex; gap: 10px; font-size: 13px; align-items: center; pointer-events: auto; }
     .money { color: #1dd1a1; font-weight: 800; font-size: 14px; }
@@ -157,9 +175,50 @@ html
       </div>
     </div>
   </div>
+  <div id="guide-modal">
+    <div class="guide-card">
+      <div class="admin-top">
+        <strong style="color:#feca57; font-size:16.5px;">💼 Como Ganhar Dinheiro & Comprar Casas</strong>
+        <button type="button" class="npc-close" onclick="closeGuideModal()">✕</button>
+      </div>
+      <div class="goal-banner">
+        <div class="goal-title">🏆 META REAL: 10.000.000 KZ NO JOGO</div>
+        <div class="goal-desc">Quando chegares a <strong>10.000.000 kz</strong> no jogo, ganhas <strong>10.000 kz na vida real!</strong> 💵</div>
+        <div class="goal-progress-wrap"><div class="goal-progress-fill" id="guide-progress-fill"></div></div>
+        <div class="goal-progress-txt" id="guide-progress-txt">Teu saldo: 200 / 10.000.000 kz</div>
+      </div>
+      <div class="guide-sec-title">💡 Sugestões de Trabalho para Ganhar Kz:</div>
+      <div class="job-list">
+        <div class="job-item">
+          <strong>🧺 Ser Zungueira</strong>
+          <span>Vende água fresca, frutas, pão e legumes na Praça Informal de Calemba 2.</span>
+        </div>
+        <div class="job-item">
+          <strong>🎮 Ser do Game</strong>
+          <span>Participa na cidade, ajuda moradores, cumpre missões e promove eventos no Epic Sana.</span>
+        </div>
+        <div class="job-item">
+          <strong>🚐 Ser Lotador</strong>
+          <span>Chama passageiros para o Candongueiro nas Paragens do Centro, Calemba 2 e Kilamba.</span>
+        </div>
+        <div class="job-item">
+          <strong>🛒 Atendedor no Arreiou</strong>
+          <span>Atende clientes e organiza prateleiras com a Dona Esperança no Supermercado Arreiou.</span>
+        </div>
+      </div>
+      <div class="guide-sec-title">🏡 Como Comprar Casas na Cidade:</div>
+      <div class="house-box">
+        Junta os teus <strong>kz</strong> e procura os <strong>quadrados azuis brilhantes</strong> (terrenos disponíveis). Chega perto para comprar e construir: <strong>🏡 Vivenda Térrea (120kz)</strong>, <strong>🏪 Mini-Mercado (180kz)</strong> ou <strong>🌳 Parque 3D (80kz)</strong>!
+      </div>
+      <div class="guide-obs">
+        📌 <strong>Observação:</strong> Por enquanto, estas são as opções de trabalho disponíveis de momento. Em breve teremos mais profissões na cidade!
+      </div>
+      <button type="button" class="primary-btn" onclick="closeGuideModal()">🚀 Começar a Trabalhar e Jogar!</button>
+    </div>
+  </div>
   <div id="hud">
     <div class="pill"><span id="time-ui">☀️ 12:00</span><span class="money">💵 <span id="money-ui">200</span>kz</span><span class="zone-badge" id="zone-ui">📍 Centro</span><span class="buff-badge" id="buff-ui">⚡ Energia</span><span class="gp-badge" id="gp-ui">🎮 Comando</span><span class="online-badge" id="rt-badge"><span id="rt-dot">🟡</span> 👥 <span id="online-ui">1</span></span></div>
-    <div class="pill"><button class="icon-btn" id="hud-say-btn" onclick="openPlayerSayBox()">💬 Comentar</button><button class="icon-btn" id="perf-btn" onclick="togglePerfMode()">⚡ Ultra: OFF</button><button class="icon-btn" onclick="openAdminModal()">🔐 Admin</button><button class="icon-btn" onclick="toggleMobileUI()">📱 Controlos</button></div>
+    <div class="pill"><button class="icon-btn" onclick="openGuideModal()" style="background:rgba(254,202,87,0.22);color:#feca57;">💼 Trabalhos</button><button class="icon-btn" id="hud-say-btn" onclick="openPlayerSayBox()">💬 Comentar</button><button class="icon-btn" id="perf-btn" onclick="togglePerfMode()">⚡ Ultra: OFF</button><button class="icon-btn" onclick="openAdminModal()">🔐 Admin</button><button class="icon-btn" onclick="toggleMobileUI()">📱 Controlos</button></div>
   </div>
   <div id="toast"></div><div id="lotador-calls"></div><div id="npc-bubble"></div>
   <div id="p2p-chat-box">
@@ -983,7 +1042,6 @@ try {
   const curlyTex = h => cachedTex(`hr_${h}`, 128, 128, ctx => { ctx.fillStyle = h; ctx.fillRect(0, 0, 128, 128); for (let i = 0; i < 220; i++) { const cx = ((Math.sin(i * 19.3) * 43758.5) % 1 + 1) % 1 * 128, cy = ((Math.sin(i * 41.7) * 43758.5) % 1 + 1) % 1 * 128; ctx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.45)' : 'rgba(60,60,68,0.32)'; ctx.beginPath(); ctx.arc(cx, cy, 4 + (i % 4), 0, Math.PI * 2); ctx.fill(); } });
   const panoTex = b => cachedTex(`pn_${b}`, 128, 128, ctx => { ctx.fillStyle = b; ctx.fillRect(0, 0, 128, 128); for (let y = 8; y < 128; y += 32) { ctx.fillStyle = '#feca57'; ctx.fillRect(0, y, 128, 5); for (let x = 8; x < 128; x += 24) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y + 16, 6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#1e272e'; ctx.beginPath(); ctx.arc(x, y + 16, 2.5, 0, Math.PI * 2); ctx.fill(); } } });
   const rippedTex = (b, s, p) => cachedTex(`rp_${b}_${s}_${p?1:0}`, 128, 128, ctx => { ctx.fillStyle = b; ctx.fillRect(0, 0, 128, 128); ctx.fillStyle = 'rgba(20,15,10,0.35)'; for (let i = 0; i < 35; i++) ctx.fillRect((i * 37) % 120, (i * 53) % 120, 14, 9); ctx.fillStyle = s; if (!p) { ctx.fillRect(28, 0, 72, 26); ctx.beginPath(); ctx.moveTo(14, 34); ctx.lineTo(54, 48); ctx.lineTo(24, 62); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.moveTo(74, 52); ctx.lineTo(116, 66); ctx.lineTo(88, 86); ctx.closePath(); ctx.fill(); ctx.fillRect(20, 96, 46, 32); } else { ctx.fillRect(10, 44, 42, 22); ctx.fillRect(72, 56, 44, 24); ctx.fillRect(18, 92, 36, 18); ctx.fillRect(78, 22, 30, 14); } });
-
   function createHuman(shirtColor, skinColor = 0xc66f34, hairColor = 0x151517, shoeAccent = 0x00c8ff, pantsColor = 0x1c2a44, opts = {}) {
     const g = new THREE.Group(), isF = opts.gender === 'female', isP = isF && opts.style === 'pano', isM = Boolean(opts.isMarginal), hSt = opts.hairStyle || (isF ? 'braids' : 'fade');
     const hHx = '#' + new THREE.Color(hairColor).getHexString(), shHx = '#' + new THREE.Color(shirtColor).getHexString(), skHx = '#' + new THREE.Color(skinColor).getHexString(), paHx = '#' + new THREE.Color(pantsColor).getHexString();
@@ -1755,6 +1813,7 @@ try {
     if (existingData) { applySavedUserData(existingData); showToast(`🔄 Bem-vindo de volta, ${name}! (${player.money}kz)`); }
     else showToast(`✅ Conta registada! Bem-vindo(a), ${name}!`);
     hasJoined = true; document.getElementById('login-screen').style.display = 'none';
+    window.openGuideModal();
     const sz = detectZone(player.x, player.z); lastZone = sz; document.getElementById('zone-ui').innerText = `📍 ${sz}`;
     electWorldHost(liveOnlineList);
     if (cloudDbOk) savePlayerProgress();
@@ -1830,6 +1889,23 @@ try {
   window.openAdminModal = () => { document.getElementById('admin-modal').style.display = 'flex'; if (adminUnlocked) { fetchCloudAdminData(); updateAdminUI(); if (!adminPollTimer) adminPollTimer = setInterval(() => { if (adminUnlocked && document.getElementById('admin-modal').style.display === 'flex') fetchCloudAdminData(); }, 4000); } };
   window.closeAdminModal = () => { document.getElementById('admin-modal').style.display = 'none'; if (adminPollTimer) { clearInterval(adminPollTimer); adminPollTimer = null; } };
   window.unlockAdmin = () => { if (document.getElementById('admin-pass-input').value === ADMIN_PASS) { adminUnlocked = true; document.getElementById('admin-auth-box').style.display = 'none'; document.getElementById('admin-dashboard').style.display = 'flex'; window.openAdminModal(); } else showToast('❌ Senha de Admin incorreta!'); };
+
+  let goal10MNotified = false;
+  window.openGuideModal = () => {
+    const gm = document.getElementById('guide-modal');
+    if (!gm) return;
+    const pct = Math.min(100, (player.money / 10000000) * 100);
+    const fill = document.getElementById('guide-progress-fill'), txt = document.getElementById('guide-progress-txt');
+    if (fill) fill.style.width = (player.money > 0 ? Math.max(1.5, pct) : 0) + '%';
+    if (txt) txt.innerText = `Teu saldo: ${player.money.toLocaleString('pt-PT')} / 10.000.000 kz`;
+    Object.keys(keys).forEach(k => keys[k] = false);
+    gm.style.display = 'flex';
+  };
+  window.closeGuideModal = () => {
+    const gm = document.getElementById('guide-modal');
+    if (gm) gm.style.display = 'none';
+  };
+  document.getElementById('guide-modal')?.addEventListener('click', e => { if (e.target.id === 'guide-modal') window.closeGuideModal(); });
 
   const lI = document.getElementById('login-name-input'), pI = document.getElementById('login-pin-input'), aI = document.getElementById('admin-pass-input');
   if (myName && lI) lI.value = myName; if (myPin && pI) pI.value = myPin;
@@ -1943,6 +2019,9 @@ try {
   window.addEventListener('mouseup', () => { isDragging = false; });
   window.addEventListener('mousemove', e => { if (!isDragging) return; camYaw -= (e.clientX - prevMouse.x) * 0.006; camPitch = Math.max(0.08, Math.min(1.1, camPitch + (e.clientY - prevMouse.y) * 0.004)); prevMouse = { x: e.clientX, y: e.clientY }; });
   window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') window.closeGuideModal();
+    const gm = document.getElementById('guide-modal');
+    if (gm && gm.style.display === 'flex') return;
     if (document.activeElement && document.activeElement.tagName === 'INPUT') return; if (!hasJoined) return;
     const k = e.key.toLowerCase(); keys[k] = true;
     if (k === 'f') window.toggleCar();
@@ -2547,7 +2626,14 @@ try {
       }
     });
 
-    if (player.money !== lastMoneyUi) { lastMoneyUi = player.money; document.getElementById('money-ui').innerText = player.money; }
+    if (player.money !== lastMoneyUi) {
+      lastMoneyUi = player.money;
+      document.getElementById('money-ui').innerText = player.money;
+      if (player.money >= 10000000 && !goal10MNotified) {
+        goal10MNotified = true;
+        showToast('🏆 PARABÉNS! Chegaste a 10.000.000 kz e ganhaste 10.000 kz na vida real!');
+      }
+    }
     nearPlotIndex = -1;
     if (hasJoined && !player.currentCar) for (let i = 0; i < plots.length; i++) if (!plots[i].built && Math.hypot(player.x - plots[i].x, player.z - plots[i].z) < 12) { nearPlotIndex = i; break; }
     const buildVis = nearPlotIndex >= 0;
@@ -2608,7 +2694,6 @@ try {
         if (p2pBoxEl._lx !== sx || p2pBoxEl._ly !== sy) { p2pBoxEl.style.left = sx + 'px'; p2pBoxEl.style.top = sy + 'px'; p2pBoxEl._lx = sx; p2pBoxEl._ly = sy; }
       }
     }
-
     remotePlayers.forEach(rp => {
       const distR = Math.hypot(player.x - rp.x, player.z - rp.z);
       const isP2POpenHere = activeP2PPeerId === rp.sessionId && p2pBoxEl.style.display === 'flex';
