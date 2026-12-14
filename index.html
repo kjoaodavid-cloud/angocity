@@ -186,6 +186,8 @@
         <div class="admin-stats"><div class="stat-box"><div class="stat-num" id="adm-online-count">0</div><div class="stat-lbl">🟢 Online Agora</div></div><div class="stat-box"><div class="stat-num" id="adm-users-count" style="color:#feca57;">0</div><div class="stat-lbl">👤 Contas Registadas</div></div><div class="stat-box"><div class="stat-num" id="adm-total-count" style="color:#00d2d3;">0</div><div class="stat-lbl">📊 Total Entradas</div></div></div>
         <div class="admin-section-title"><span>🟢 Ligados Neste Momento</span><button class="icon-btn" onclick="refreshAdminNow()" style="padding:3px 8px;font-size:11px;">🔄 Atualizar</button></div>
         <div class="admin-list" id="adm-online-list"></div>
+        <div class="admin-section-title"><span>🛡️ Entradas no Painel Admin</span><span style="font-size:10.5px;color:#a4b0be;">Hora • Conta • Aparelho</span></div>
+        <div class="admin-list" id="adm-access-list"></div>
         <div class="admin-section-title">👤 Contas Registadas (Controlo)</div><div class="admin-list" id="adm-users-list"></div>
         <div class="admin-section-title">📜 Histórico Permanente</div><div class="admin-list" id="adm-logs-list"></div>
       </div>
@@ -364,6 +366,68 @@ try {
     }
   };
 
+  function getClientDetails() {
+    const ua = navigator.userAgent || '';
+    let os = 'Outro';
+    if (/Android/i.test(ua)) os = 'Android';
+    else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iPhone/iOS';
+    else if (/Windows/i.test(ua)) os = 'Windows';
+    else if (/Mac/i.test(ua)) os = 'Mac';
+    else if (/Linux/i.test(ua)) os = 'Linux';
+    let nav = 'Navegador';
+    if (/Edg\//i.test(ua)) nav = 'Edge';
+    else if (/OPR|Opera/i.test(ua)) nav = 'Opera';
+    else if (/Chrome|CriOS/i.test(ua)) nav = 'Chrome';
+    else if (/Firefox|FxiOS/i.test(ua)) nav = 'Firefox';
+    else if (/Safari/i.test(ua)) nav = 'Safari';
+    const tipo = isMobilePhone ? '📱 Telemóvel' : '💻 PC';
+    return `${tipo} (${os}/${nav}) • Ecrã ${window.innerWidth}x${window.innerHeight}`;
+  }
+
+  async function recordDetailedLog(action, zoneLabel, customName, customTs, extraNote = '') {
+    const ts = customTs || Date.now();
+    const who = customName || myName || 'Visitante (Sem Login)';
+    const saldo = hasJoined ? `${player.money}kz` : 'N/A';
+    const pos = hasJoined ? `X:${Math.round(player.x)} Z:${Math.round(player.z)}` : 'Tela Login';
+    const parts = [zoneLabel || 'Centro', getClientDetails(), `💵 ${saldo}`, `📍 ${pos}`, `Conta:${myUserKey || 'Nenhuma'}`, `Sess:${mySessionId.slice(-5)}`];
+    if (extraNote) parts.push(extraNote);
+    const entry = { name: who, action, zone: parts.join(' | '), created_at: ts };
+    liveLogsList.unshift(entry);
+    if (liveLogsList.length > 150) liveLogsList = liveLogsList.slice(0, 150);
+    if (typeof sendRealtimeEvent === 'function') sendRealtimeEvent('admin_log', entry);
+    if (isCloudMode && sb && cloudDbOk) {
+      try { await sb.from('neocity_logs').insert(entry); } catch {}
+    } else {
+      try {
+        const l = JSON.parse(localStorage.getItem('neocity_local_logs') || '[]');
+        l.push(entry);
+        localStorage.setItem('neocity_local_logs', JSON.stringify(l.slice(-150)));
+      } catch {}
+    }
+    if (adminUnlocked) updateAdminUI();
+  }
+
+  function formatLogRow(l) {
+    const mapAct = {
+      entrou: { icon: '🟢', txt: 'entrou no jogo', col: '#1dd1a1' },
+      saiu: { icon: '🔴', txt: 'saiu do jogo', col: '#ff6b6b' },
+      admin_abriu: { icon: '👀', txt: 'ABRIU a janela Admin', col: '#feca57' },
+      admin_entrou: { icon: '🔓', txt: 'ENTROU no Painel Admin', col: '#1dd1a1' },
+      admin_erro: { icon: '🚨', txt: 'ERROU A SENHA no Admin', col: '#ff4757' }
+    };
+    const info = mapAct[l.action] || { icon: '📌', txt: esc(l.action), col: '#c8d6e5' };
+    const segs = String(l.zone || 'Centro').split(' | ');
+    const zonaMain = segs[0] || 'Centro';
+    const extraInfo = segs.slice(1).join(' • ');
+    return `<div class="admin-row" style="flex-direction:column;align-items:stretch;gap:3px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <span>${info.icon} <strong>${esc(l.name)}</strong> <span style="color:${info.col};font-weight:700;">${info.txt}</span> <span style="color:#feca57;">(${esc(zonaMain)})</span></span>
+        <span style="color:#00d2d3;font-size:11px;font-weight:700;">🕒 ${fmtDt(l.created_at)}</span>
+      </div>
+      ${extraInfo ? `<div style="font-size:10.5px;color:#a4b0be;padding-left:18px;">${esc(extraInfo)}</div>` : ''}
+    </div>`;
+  }
+
   function updateAdminUI() {
     const b = document.getElementById('admin-mode-badge');
     const rtDot = document.getElementById('rt-dot');
@@ -376,16 +440,18 @@ try {
     document.getElementById('adm-users-count').innerText = liveUsersList.length;
     document.getElementById('adm-total-count').innerText = liveTotalEntradas;
     if (!adminUnlocked) return;
-    document.getElementById('adm-online-list').innerHTML = liveOnlineList.length ? liveOnlineList.map(u => `<div class="admin-row"><span>🟢 <strong>${esc(u.name)}</strong>${u.sessionId === worldHostId ? ' <span style="color:#00d2d3;font-size:10px;">[HOST]</span>' : ''}</span><span style="color:#feca57;">📍 ${esc(u.zone || 'Centro')}</span><span style="color:#a4b0be;font-size:11px;">${fmtDt(u.joinedAt)}</span></div>`).join('') : '<div style="color:#a4b0be;text-align:center;padding:6px;">Nenhum jogador online.</div>';
-    document.getElementById('adm-users-list').innerHTML = liveUsersList.length ? [...liveUsersList].sort((a, b) => (Number(b.last_seen) || 0) - (Number(a.last_seen) || 0)).map(u => `<div class="admin-row"><span>👤 <strong>${esc(u.name)}</strong> <span style="color:#1dd1a1;font-weight:700;">${u.money ?? 200}kz</span></span><span style="display:flex;gap:4px;"><button class="adm-mini-btn" style="background:#1dd1a1;color:#090d16;" onclick="adminGiveMoney('${esc(u.user_key)}',100)">+100kz</button><button class="adm-mini-btn" style="background:#ff6b6b;color:#fff;" onclick="adminGiveMoney('${esc(u.user_key)}',-100)">-100kz</button></span></div>`).join('') : '<div style="color:#a4b0be;text-align:center;padding:6px;">Nenhuma conta registada.</div>';
-    document.getElementById('adm-logs-list').innerHTML = liveLogsList.length ? [...liveLogsList].sort((a, b) => (Number(b.created_at) || 0) - (Number(a.created_at) || 0)).map(l => `<div class="admin-row"><span>${l.action === 'entrou' ? '🟢' : '🔴'} <strong>${esc(l.name)}</strong> ${esc(l.action)} <span style="color:#a4b0be;">(${esc(l.zone || 'Centro')})</span></span><span style="color:#a4b0be;font-size:11px;">${fmtDt(l.created_at)}</span></div>`).join('') : '<div style="color:#a4b0be;text-align:center;padding:6px;">Sem registos ainda.</div>';
+    document.getElementById('adm-online-list').innerHTML = liveOnlineList.length ? liveOnlineList.map(u => `<div class="admin-row" style="flex-direction:column;align-items:stretch;gap:2px;"><div style="display:flex;justify-content:space-between;align-items:center;"><span>🟢 <strong>${esc(u.name)}</strong>${u.sessionId === worldHostId ? ' <span style="color:#00d2d3;font-size:10px;">[HOST]</span>' : ''}</span><span style="color:#feca57;">📍 ${esc(u.zone || 'Centro')}</span><span style="color:#a4b0be;font-size:11px;">${fmtDt(u.joinedAt)}</span></div>${u.deviceInfo ? `<div style="font-size:10.5px;color:#a4b0be;">${esc(u.deviceInfo)} • 💵 ${u.money ?? 200}kz</div>` : ''}</div>`).join('') : '<div style="color:#a4b0be;text-align:center;padding:6px;">Nenhum jogador online.</div>';
+    const admAccessLogs = liveLogsList.filter(l => String(l.action || '').startsWith('admin_')).sort((a, b) => (Number(b.created_at) || 0) - (Number(a.created_at) || 0));
+    const accEl = document.getElementById('adm-access-list');
+    if (accEl) accEl.innerHTML = admAccessLogs.length ? admAccessLogs.map(formatLogRow).join('') : '<div style="color:#a4b0be;text-align:center;padding:6px;">Nenhum acesso ao Painel Admin registado ainda.</div>';
+    document.getElementById('adm-users-list').innerHTML = liveUsersList.length ? [...liveUsersList].sort((a, b) => (Number(b.last_seen) || 0) - (Number(a.last_seen) || 0)).map(u => `<div class="admin-row"><div><span>👤 <strong>${esc(u.name)}</strong> <span style="color:#1dd1a1;font-weight:700;">${u.money ?? 200}kz</span></span><div style="font-size:10px;color:#a4b0be;">Visto: ${fmtDt(u.last_seen || u.created_at)} • 📍 X:${Math.round(u.x || 0)} Z:${Math.round(u.z || 0)}</div></div><span style="display:flex;gap:4px;"><button class="adm-mini-btn" style="background:#1dd1a1;color:#090d16;" onclick="adminGiveMoney('${esc(u.user_key)}',100)">+100kz</button><button class="adm-mini-btn" style="background:#ff6b6b;color:#fff;" onclick="adminGiveMoney('${esc(u.user_key)}',-100)">-100kz</button></span></div>`).join('') : '<div style="color:#a4b0be;text-align:center;padding:6px;">Nenhuma conta registada.</div>';
+    document.getElementById('adm-logs-list').innerHTML = liveLogsList.length ? [...liveLogsList].sort((a, b) => (Number(b.created_at) || 0) - (Number(a.created_at) || 0)).map(formatLogRow).join('') : '<div style="color:#a4b0be;text-align:center;padding:6px;">Sem registos ainda.</div>';
   }
   async function fetchCloudAdminData() {
     if (!isCloudMode || !sb) return;
-    try { const [uR, lR, cR] = await Promise.all([sb.from('neocity_users').select('user_key, name, money, created_at, last_seen').order('last_seen', { ascending: false }).limit(200), sb.from('neocity_logs').select('*').order('id', { ascending: false }).limit(100), sb.from('neocity_logs').select('*', { count: 'exact', head: true }).eq('action', 'entrou')]); if (uR.data) liveUsersList = uR.data; if (lR.data) liveLogsList = lR.data; if (typeof cR.count === 'number') liveTotalEntradas = cR.count; updateAdminUI(); } catch {}
+    try { const [uR, lR, cR] = await Promise.all([sb.from('neocity_users').select('user_key, name, money, x, z, created_at, last_seen').order('last_seen', { ascending: false }).limit(200), sb.from('neocity_logs').select('*').order('id', { ascending: false }).limit(150), sb.from('neocity_logs').select('*', { count: 'exact', head: true }).eq('action', 'entrou')]); if (uR.data) liveUsersList = uR.data; if (lR.data) liveLogsList = lR.data; if (typeof cR.count === 'number') liveTotalEntradas = cR.count; updateAdminUI(); } catch {}
   }
   window.refreshAdminNow = () => isCloudMode ? fetchCloudAdminData() : updateAdminUI();
-
   let ultraMode = false, baseFogDensity = isMobilePhone ? 0.0014 : 0.0011, winW = Math.max(1, window.innerWidth), winH = Math.max(1, window.innerHeight);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x74b9ff); scene.fog = new THREE.FogExp2(0x74b9ff, baseFogDensity);
   const camera = new THREE.PerspectiveCamera(62, winW / winH, 0.25, isMobilePhone ? 320 : 420);
@@ -848,7 +914,6 @@ try {
     addSolidBox(x, z - 10, 1.5, 1.5); addSolidBox(x, z + 10, 1.5, 1.5);
   }
   createKilambaSign(172, 0);
-
   function createEsquadraPolicia(x, z) {
     const g = new THREE.Group(), mBlue = mkLambert(0x7dbce6), mDarkBlue = mkLambert(0x133c68), mFence = mkLambert(0x165b94), mSidewalk = mkLambert(0xc8ced3), mWhite = mkLambert(0xf4f6f7), mDark = mkLambert(0x1a2026);
     mkBox(g, 58, 0.16, 46, mSidewalk, 5, 0.08, 6, false, true);
@@ -1010,7 +1075,7 @@ try {
       const bk = new THREE.Mesh(bucketGeo, bucketMat); bk.position.set(-1.55, 0.25, 0.75); sg.add(bk); sg.position.set(sx, 0, sz); sg.rotation.y = rotY; g.add(sg); addUmbrella(sx + 0.5, sz - 0.6, umbIdx, (umbIdx % 2 === 0 ? 0.1 : -0.08), 0.08, 0.95);
     }
 
-     [[-28,-14,0.1,0,'pepper','tomato'],[-18,-12,-0.15,1,'sweetPotato','orange'],[-6,-15,0.08,2,'pineapple','pepper'],[7,-14,-0.1,3,'tomato','sweetPotato'],[18,-12,0.2,0,'orange','pineapple'],[-26,-2,-0.12,2,'pepper','sweetPotato'],[-12,0,0.14,3,'tomato','orange'],[3,-1,-0.08,1,'pineapple','tomato'],[15,1,0.15,2,'pepper','orange'],[-22,9,0.05,1,'sweetPotato','pepper'],[-5,10,-0.12,0,'tomato','pineapple']].forEach(st => addGroundStall(...st));
+    [[-28,-14,0.1,0,'pepper','tomato'],[-18,-12,-0.15,1,'sweetPotato','orange'],[-6,-15,0.08,2,'pineapple','pepper'],[7,-14,-0.1,3,'tomato','sweetPotato'],[18,-12,0.2,0,'orange','pineapple'],[-26,-2,-0.12,2,'pepper','sweetPotato'],[-12,0,0.14,3,'tomato','orange'],[3,-1,-0.08,1,'pineapple','tomato'],[15,1,0.15,2,'pepper','orange'],[-22,9,0.05,1,'sweetPotato','pepper'],[-5,10,-0.12,0,'tomato','pineapple']].forEach(st => addGroundStall(...st));
     {
       const dm = new THREE.Object3D();
       Object.keys(prodBuckets).forEach(k => {
@@ -1090,7 +1155,6 @@ try {
     [[-1.08, 1.72], [1.08, 1.72], [-1.08, -1.52], [1.08, -1.52]].forEach(w => { const t = new THREE.Mesh(tG, mK); t.rotation.z = Math.PI / 2; t.position.set(w[0], 0.48, w[1]); const r = new THREE.Mesh(rG, rM); r.rotation.z = Math.PI / 2; r.position.set(w[0], 0.48, w[1]); g.add(t, r); });
     g.userData = { redMat, blueMat }; scene.add(g); return g;
   }
-
   const sL = isMobilePhone ? 5 : 10, sS = isMobilePhone ? 6 : 12, sH = isMobilePhone ? 8 : 14;
   const cGeo = { leg: new THREE.CylinderGeometry(0.155, 0.12, 0.88, sL), legFem: new THREE.CylinderGeometry(0.135, 0.105, 0.88, sL), shoeBody: new THREE.BoxGeometry(0.25, 0.145, 0.43), shoeSole: new THREE.BoxGeometry(0.265, 0.05, 0.445), shoeToe: new THREE.BoxGeometry(0.22, 0.07, 0.14), shoeSwoosh: new THREE.BoxGeometry(0.02, 0.065, 0.22), shoeLaces: new THREE.BoxGeometry(0.14, 0.03, 0.18), pelvis: new THREE.CylinderGeometry(0.295, 0.31, 0.20, sS), belt: new THREE.CylinderGeometry(0.308, 0.308, 0.06, sS), torso: new THREE.CylinderGeometry(0.38, 0.28, 0.90, sS), torsoFem: new THREE.CylinderGeometry(0.295, 0.23, 0.86, sS), skirt: new THREE.CylinderGeometry(0.26, 0.36, 0.72, sS), placket: new THREE.BoxGeometry(0.11, 0.36, 0.03), btn: new THREE.CylinderGeometry(0.018, 0.018, 0.02, 5), collarHalf: new THREE.BoxGeometry(0.16, 0.10, 0.18), collarStripe: new THREE.BoxGeometry(0.165, 0.022, 0.185), neck: new THREE.CylinderGeometry(0.105, 0.125, 0.22, sL), sleeve: new THREE.CylinderGeometry(0.135, 0.14, 0.35, sL), sleeveFem: new THREE.CylinderGeometry(0.105, 0.115, 0.28, sL), cuffBand: new THREE.CylinderGeometry(0.144, 0.144, 0.04, sL), cuffLine: new THREE.CylinderGeometry(0.146, 0.146, 0.018, sL), forearm: new THREE.CylinderGeometry(0.105, 0.082, 0.48, sL), forearmFem: new THREE.CylinderGeometry(0.082, 0.068, 0.52, sL), bareArm: new THREE.CylinderGeometry(0.125, 0.085, 0.76, sL), hand: new THREE.SphereGeometry(0.095, 5, 5), handFem: new THREE.SphereGeometry(0.08, 5, 5), watchBand: new THREE.CylinderGeometry(0.096, 0.096, 0.065, 6), watchFace: new THREE.CylinderGeometry(0.065, 0.065, 0.03, 6), head: new THREE.SphereGeometry(0.275, sH, sS), jaw: new THREE.SphereGeometry(0.20, 7, 7), ear: new THREE.SphereGeometry(0.055, 5, 5), earring: new THREE.TorusGeometry(0.032, 0.008, 4, 7), eyeWhite: new THREE.SphereGeometry(0.042, 5, 5), eyeIris: new THREE.SphereGeometry(0.026, 5, 5), brow: new THREE.BoxGeometry(0.092, 0.025, 0.028), nose: new THREE.BoxGeometry(0.042, 0.07, 0.05), mouth: new THREE.BoxGeometry(0.085, 0.02, 0.02), hairCap: new THREE.SphereGeometry(0.285, sS, 7, 0, Math.PI * 2, 0, Math.PI * 0.54), hairPuff: new THREE.SphereGeometry(0.11, 5, 5), braid: new THREE.CylinderGeometry(0.032, 0.024, 0.56, 5), bun: new THREE.SphereGeometry(0.16, 7, 6), lencoCap: new THREE.SphereGeometry(0.295, sS, 7, 0, Math.PI * 2, 0, Math.PI * 0.56), lencoKnot: new THREE.SphereGeometry(0.11, 5, 5), bag: new THREE.BoxGeometry(0.12, 0.30, 0.34), lens: new THREE.BoxGeometry(0.105, 0.065, 0.03), knifeHandle: new THREE.BoxGeometry(0.045, 0.14, 0.045), knifeGuard: new THREE.BoxGeometry(0.095, 0.025, 0.04), knifeBlade: new THREE.ConeGeometry(0.035, 0.27, 4), rodilha: new THREE.TorusGeometry(0.19, 0.055, 5, 8), basin: new THREE.CylinderGeometry(0.47, 0.30, 0.25, isMobilePhone ? 8 : 14), basinRim: new THREE.TorusGeometry(0.465, 0.032, 5, isMobilePhone ? 8 : 14), basinGood: new THREE.SphereGeometry(0.095, 5, 4) };
   const curlyTex = h => cachedTex(`hr_${h}`, 128, 128, ctx => { ctx.fillStyle = h; ctx.fillRect(0, 0, 128, 128); for (let i = 0; i < 220; i++) { const cx = ((Math.sin(i * 19.3) * 43758.5) % 1 + 1) % 1 * 128, cy = ((Math.sin(i * 41.7) * 43758.5) % 1 + 1) % 1 * 128; ctx.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.45)' : 'rgba(60,60,68,0.32)'; ctx.beginPath(); ctx.arc(cx, cy, 4 + (i % 4), 0, Math.PI * 2); ctx.fill(); } });
@@ -1297,7 +1361,6 @@ try {
     const ids = ['login-screen', 'admin-modal', 'guide-modal', 'online-modal'];
     return ids.some(id => { const el = document.getElementById(id); return el && el.style.display === 'flex'; });
   };
-
   // === ABA AUTOMÁTICA E INTERATIVA "CONVERSAR" ===
   const talkTabEl = document.getElementById('talk-tab');
   const p2pConversations = new Map(), cityMessages = [];
@@ -1384,7 +1447,6 @@ try {
     updateTalkDeviceHintOnly();
     expBtn.innerText = talkExpanded ? 'Minimizar' : 'Abrir Chat';
 
-    // Modo compacto automático (quando te aproximas de alguém)
     if (!talkExpanded) {
       tabsRow.style.display = 'none'; p2pBar.style.display = 'none'; msgEl.style.display = 'none'; inputRow.style.display = 'none'; pinBar.style.display = 'none';
       if (nt) {
@@ -1407,7 +1469,6 @@ try {
       return;
     }
 
-    // Modo expandido completo
     tabsRow.style.display = 'flex';
     tPerson.classList.toggle('active', talkSection === 'person');
     tCity.classList.toggle('active', talkSection === 'city');
@@ -1469,7 +1530,6 @@ try {
         inputRow.style.display = 'none';
       }
     } else {
-      // Aba Cidade (Todos) + Comentário fixo na cabeça
       p2pBar.style.display = 'none';
       pinBar.style.display = 'flex';
       titleEl.innerText = '🌍 Chat de NeoCity (Todos)';
@@ -1887,6 +1947,7 @@ try {
   function buildPresencePayload(zoneOverride) {
     return {
       sessionId: mySessionId, name: myName || 'Jogador', zone: zoneOverride || lastZone, joinedAt: myJoinedAt,
+      deviceInfo: getClientDetails(),
       x: r1(player.x), y: r1(player.y), z: r1(player.z),
       ry: r2(player.currentCar ? player.currentCar.angle : (player.mesh ? player.mesh.rotation.y : 0)),
       avatar: myAvatar, inCar: Boolean(player.currentCar),
@@ -1995,6 +2056,12 @@ try {
         showToast(`💸 Foste assaltado por ${p.marginalName} em Calemba 2! Perdeste ${stolen}kz!`);
       }
     }
+    else if (event === 'admin_log') {
+      liveLogsList.unshift(p);
+      if (liveLogsList.length > 150) liveLogsList = liveLogsList.slice(0, 150);
+      if (p.action === 'entrou') liveTotalEntradas += 1;
+      if (adminUnlocked) updateAdminUI();
+    }
     else if (event === 'adm_money' && p.user_key === myUserKey) { player.money = p.money; showToast(`🔐 Admin definiu o teu saldo para ${p.money}kz!`); }
   }
 
@@ -2045,7 +2112,7 @@ try {
           }
         });
       });
-      ['pos', 'hello', 'say', 'p2p_chat', 'city_chat', 'car_evt', 'plot_built', 'world_req', 'world_init', 'world', 'world_evt', 'adm_money'].forEach(ev => {
+      ['pos', 'hello', 'say', 'p2p_chat', 'city_chat', 'car_evt', 'plot_built', 'world_req', 'world_init', 'world', 'world_evt', 'adm_money', 'admin_log'].forEach(ev => {
         presenceChannel.on('broadcast', { event: ev }, ({ payload }) => handleRtMessage(ev, payload));
       });
       presenceChannel.subscribe(async s => {
@@ -2127,8 +2194,9 @@ try {
       sendRealtimeEvent('car_evt', { action: 'exit', idx, x: r1(car.x), z: r1(car.z), angle: r2(car.angle) });
     }
     savePlayerProgress(true);
-    if (isCloudMode && cloudDbOk) fetch(`${SUPABASE_URL}/rest/v1/neocity_logs`, { method: 'POST', keepalive: true, headers: sbHeaders, body: JSON.stringify({ name: myName, action: 'saiu', zone: lastZone, created_at: Date.now() }) }).catch(() => {});
-    else try { const l = JSON.parse(localStorage.getItem('neocity_local_logs') || '[]'); l.push({ name: myName, action: 'saiu', zone: lastZone, created_at: Date.now() }); localStorage.setItem('neocity_local_logs', JSON.stringify(l.slice(-100))); } catch {}
+    const exitZoneStr = `${lastZone} | ${getClientDetails()} | 💵 ${player.money}kz | Conta:${myUserKey || 'Nenhuma'}`;
+    if (isCloudMode && cloudDbOk) fetch(`${SUPABASE_URL}/rest/v1/neocity_logs`, { method: 'POST', keepalive: true, headers: sbHeaders, body: JSON.stringify({ name: myName, action: 'saiu', zone: exitZoneStr, created_at: Date.now() }) }).catch(() => {});
+    else try { const l = JSON.parse(localStorage.getItem('neocity_local_logs') || '[]'); l.push({ name: myName, action: 'saiu', zone: exitZoneStr, created_at: Date.now() }); localStorage.setItem('neocity_local_logs', JSON.stringify(l.slice(-150))); } catch {}
   }
   window.addEventListener('pagehide', sendExitLog); window.addEventListener('beforeunload', sendExitLog);
 
@@ -2172,20 +2240,16 @@ try {
     sendRealtimeEvent('world_req', { sessionId: mySessionId });
     Object.keys(savedBuiltPlots).forEach(k => sendRealtimeEvent('plot_built', { idx: parseInt(k, 10), type: savedBuiltPlots[k], by: myName }));
 
-    if (isCloudMode && sb) {
-      if (presenceChannel && realtimeConnected) {
-        try { await presenceChannel.track(pl); } catch {}
-        setTimeout(() => { if (hasJoined && realtimeConnected) { try { presenceChannel.track(buildPresencePayload()); } catch {} sendRealtimeEvent('hello', buildPresencePayload()); } }, 900);
-      }
-      if (cloudDbOk) try { await sb.from('neocity_logs').insert({ name: myName, action: 'entrou', zone: sz, created_at: myJoinedAt }); } catch {}
-      if (cloudDbOk) fetchCloudAdminData();
+    if (isCloudMode && sb && presenceChannel && realtimeConnected) {
+      try { await presenceChannel.track(pl); } catch {}
+      setTimeout(() => { if (hasJoined && realtimeConnected) { try { presenceChannel.track(buildPresencePayload()); } catch {} sendRealtimeEvent('hello', buildPresencePayload()); } }, 900);
     }
+    await recordDetailedLog('entrou', sz, myName, myJoinedAt, existingData ? 'Login' : 'Nova Conta');
+    if (isCloudMode && sb && cloudDbOk) fetchCloudAdminData();
     if (!isCloudMode || !cloudDbOk) {
       liveTotalEntradas += 1; localStorage.setItem('neocity_local_total', String(liveTotalEntradas));
-      if (!liveOnlineList.some(u => u.name === myName)) liveOnlineList.push({ name: myName, zone: sz, joinedAt: myJoinedAt, sessionId: mySessionId });
-      liveLogsList.push({ name: myName, action: 'entrou', zone: sz, created_at: myJoinedAt });
-      if (liveLogsList.length > 100) liveLogsList = liveLogsList.slice(-100);
-      localStorage.setItem('neocity_local_logs', JSON.stringify(liveLogsList)); updateAdminUI();
+      if (!liveOnlineList.some(u => u.name === myName)) liveOnlineList.push({ name: myName, zone: sz, joinedAt: myJoinedAt, sessionId: mySessionId, deviceInfo: getClientDetails(), money: player.money });
+      updateAdminUI();
     }
     refreshOnlineHud();
     updateControlsIndicator(true);
@@ -2236,10 +2300,28 @@ try {
   };
 
   let adminPollTimer = null;
-  window.openAdminModal = () => { document.getElementById('admin-modal').style.display = 'flex'; if (adminUnlocked) { fetchCloudAdminData(); updateAdminUI(); if (!adminPollTimer) adminPollTimer = setInterval(() => { if (adminUnlocked && document.getElementById('admin-modal').style.display === 'flex') fetchCloudAdminData(); }, 4000); } };
+  window.openAdminModal = (fromUnlock = false) => {
+    document.getElementById('admin-modal').style.display = 'flex';
+    if (!fromUnlock && !adminUnlocked) recordDetailedLog('admin_abriu', lastZone);
+    if (adminUnlocked) {
+      fetchCloudAdminData(); updateAdminUI();
+      if (!adminPollTimer) adminPollTimer = setInterval(() => { if (adminUnlocked && document.getElementById('admin-modal').style.display === 'flex') fetchCloudAdminData(); }, 4000);
+    }
+  };
   window.closeAdminModal = () => { document.getElementById('admin-modal').style.display = 'none'; if (adminPollTimer) { clearInterval(adminPollTimer); adminPollTimer = null; } };
-  window.unlockAdmin = () => { if (document.getElementById('admin-pass-input').value === ADMIN_PASS) { adminUnlocked = true; document.getElementById('admin-auth-box').style.display = 'none'; document.getElementById('admin-dashboard').style.display = 'flex'; window.openAdminModal(); } else showToast('❌ Senha de Admin incorreta!'); };
-
+  window.unlockAdmin = async () => {
+    const typedPass = document.getElementById('admin-pass-input').value;
+    if (typedPass === ADMIN_PASS) {
+      adminUnlocked = true;
+      await recordDetailedLog('admin_entrou', lastZone, null, null, 'Acesso Autorizado');
+      document.getElementById('admin-auth-box').style.display = 'none';
+      document.getElementById('admin-dashboard').style.display = 'flex';
+      window.openAdminModal(true);
+    } else {
+      recordDetailedLog('admin_erro', lastZone, null, null, `Tentou:"${typedPass.slice(0, 12)}"`);
+      showToast('❌ Senha de Admin incorreta!');
+    }
+  };
   let goal10MNotified = false;
   window.openGuideModal = () => {
     const gm = document.getElementById('guide-modal');
@@ -2542,7 +2624,7 @@ try {
       player.mesh.position.set(player.x, player.y, player.z);
     }
 
-drivableCars.forEach(c => {
+    drivableCars.forEach(c => {
       if (c === player.currentCar) return;
       if (c.driverId && c.driverId !== mySessionId) {
         if (Math.hypot(c.netX - c.x, c.netZ - c.z) > 25) { c.x = c.netX; c.z = c.netZ; c.angle = c.netAngle; }
@@ -2876,7 +2958,6 @@ drivableCars.forEach(c => {
       else { rp.mesh.userData.legL.rotation.x = 0; rp.mesh.userData.legR.rotation.x = 0; rp.mesh.userData.armL.rotation.x = 0; rp.mesh.userData.armR.rotation.x = 0; }
     });
 
-    // === MARGINAIS EXCLUSIVOS DE CALEMBA 2 ===
     marginais.forEach(m => {
       if (m.arrestState === 'prisoner') {
         const polInCalemba = policePatrol.x <= -162 && policePatrol.x >= -382 && Math.abs(policePatrol.z) <= 142;
@@ -2981,7 +3062,6 @@ drivableCars.forEach(c => {
 
     const vvH = window.visualViewport ? window.visualViewport.height : winH;
 
-    // Deteção de proximidade + Aba automática "Conversar"
     nearbyBot = null;
     let bestBotDist = 5.8;
     if (hasJoined && !player.currentCar) {
